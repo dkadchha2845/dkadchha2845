@@ -63,9 +63,9 @@ Reduced-motion is respected throughout (`prefers-reduced-motion`).
 
 ## GitHub profile README
 
-This repo doubles as the GitHub profile repo (`dhrumilkadchha/dhrumilkadchha`:
+This repo doubles as the GitHub profile repo (`dkadchha2845/dkadchha2845`:
 its name matches the username), so the root `README.md` is what
-github.com/dhrumilkadchha shows. It is generated; these notes moved here.
+github.com/dkadchha2845 shows. It is generated; these notes moved here.
 
 Every panel is an animated SVG in this site's system (same fonts, colours,
 wave, marquee, reveals) in `github-profile/assets/`, in a dark and a light

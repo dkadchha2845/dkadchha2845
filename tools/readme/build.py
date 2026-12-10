@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the GitHub profile README for github.com/dhrumilkadchha.
+"""Build the GitHub profile README for github.com/dkadchha2845.
 
 Every panel is an animated SVG drawn in the portfolio's own system: warm black
 #0c0c0a, cream ink, orange #ff4d00, Clash Display headlines, Space Mono labels,
@@ -29,9 +29,9 @@ from svgtext import REPO, Face, flow, num, wrap
 OUT = os.path.join(REPO, "github-profile")
 ASSETS = os.path.join(OUT, "assets")
 PREVIEW = os.path.join(os.path.dirname(os.path.abspath(__file__)), "preview.html")
-# The portfolio repo is also the profile repo: its name matches the username, so its
+# The portfolio repo is also the profile repo: it is named after the username, so its
 # root README.md is what github.com/<user> shows. Panels are served from github-profile/assets/.
-USER = "dhrumilkadchha"
+USER = "dkadchha2845"
 RAW = f"https://raw.githubusercontent.com/{USER}/{USER}/main/github-profile/assets/"
 SITE = "https://www.dhrumilkadchha.in"
 GH = f"https://github.com/{USER}"
@@ -1117,7 +1117,7 @@ body{{margin:0;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Helveti
 .box{{border:1px solid #d0d7de;border-radius:6px;padding:24px}}
 .box p{{margin:0 0 16px}} .box img{{max-width:100%;box-sizing:content-box}} a{{color:#4493f8}}
 .hint{{font-size:12px;opacity:.6;margin-bottom:8px}}
-</style></head><body><div class="wrap"><div class="hint">dhrumilkadchha / README.md (local preview; follows your OS theme)</div><div class="box">
+</style></head><body><div class="wrap"><div class="hint">dkadchha2845 / README.md (local preview; follows your OS theme)</div><div class="box">
 {md_to_html(md)}
 </div></div></body></html>"""
 
