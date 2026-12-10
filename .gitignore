@@ -1,2 +1,6 @@
 .vercel
 .DS_Store
+tools/readme/.cache/
+tools/readme/preview.html
+.venv/
+tools/readme/fonts/
