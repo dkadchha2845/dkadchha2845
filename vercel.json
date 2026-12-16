@@ -3,7 +3,7 @@
   "functions": {
     "api/github-stats.py": {
       "maxDuration": 15,
-      "excludeFiles": "{images/**,archive/**,css/**,js/**,data/**,fonts/mango-grotesque/**,fonts/wagon/**,fonts/pixelify-sans/**,tools/covers/**,tools/readme/fonts/**,tools/readme/.cache/**,github-profile/assets/hero-*,github-profile/assets/archive-*,github-profile/assets/repo-*,github-profile/assets/toolkit-*,github-profile/assets/marquee-*,*.png,test.js}"
+      "excludeFiles": "{images/**,archive/**,data/**,css/**,js/**,tools/covers/**,tools/readme/fonts/**,tools/readme/.cache/**,github-profile/assets/{hero,archive,repo,toolkit,marquee,work}-*}"
     }
   }
 }
