@@ -1,0 +1,52 @@
+# Redraws the GitHub stats box on the profile README once a day.
+# Only github-profile/stats.json and github-profile/assets/stats-*.svg change; the
+# README's stats image URL is stable, so the README itself is never rewritten here.
+name: Profile stats
+
+on:
+  schedule:
+    - cron: "23 0 * * *"        # daily, 05:53 IST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: profile-stats
+  cancel-in-progress: false
+
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tools/readme/requirements.txt
+
+      - run: pip install -r tools/readme/requirements.txt
+
+      - name: Cache fonts
+        uses: actions/cache@v4
+        with:
+          path: tools/readme/.cache
+          key: readme-fonts-v1
+
+      - name: Fetch stats and redraw the panel
+        run: python tools/readme/stats.py
+        env:
+          # STATS_TOKEN (optional, a fine-grained PAT) is only needed if the default token ever falls short
+          GITHUB_TOKEN: ${{ secrets.STATS_TOKEN || secrets.GITHUB_TOKEN }}
+
+      - name: Commit
+        run: |
+          git add github-profile/stats.json github-profile/assets/stats-dark.svg github-profile/assets/stats-light.svg
+          if git diff --cached --quiet; then echo "No change."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(stats): refresh GitHub stats"
+          git pull --rebase origin main
+          git push origin HEAD:main

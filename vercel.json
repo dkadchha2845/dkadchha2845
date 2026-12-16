@@ -1,0 +1,3 @@
+{
+  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- . ':(exclude)github-profile' ':(exclude)README.md' ':(exclude)tools/readme' ':(exclude).github' ':(exclude)DEVELOPMENT.md'"
+}

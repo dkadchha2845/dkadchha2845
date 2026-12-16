@@ -88,3 +88,22 @@ without it the name falls back to Clash Display.
 
 When publishing, push changed assets before the README that points at them, so
 raw.githubusercontent.com never serves an old panel under a new URL.
+
+### GitHub stats box
+
+`03 / GitHub stats` is drawn from `github-profile/stats.json`. The
+**Profile stats** Action (`.github/workflows/profile-stats.yml`) runs daily
+(and on demand from the Actions tab): it runs `tools/readme/stats.py`, which
+fetches public numbers from the GitHub API (`ghstats.py`) and redraws only
+`github-profile/assets/stats-*.svg`, then commits as github-actions[bot].
+The stats image URL in the README has no version tag, so the README never
+needs rewriting for a refresh. Pull before pushing: the bot commits to `main` daily.
+
+Profile views come from a 1px counter image (komarev.com) inside the intro
+line; `ghstats.py` reads the count back once a day and subtracts its own reads.
+`vercel.json` skips site deploys for commits that only touch the README files.
+
+```bash
+.venv/bin/python tools/readme/stats.py            # fetch fresh numbers locally (uses `gh auth token`)
+.venv/bin/python tools/readme/stats.py --offline  # redraw from the saved stats.json
+```

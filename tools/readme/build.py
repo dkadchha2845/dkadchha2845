@@ -16,7 +16,9 @@ SVG (GitHub allows that in <img>) and it stops under prefers-reduced-motion.
 """
 from __future__ import annotations
 
+import datetime as _dt
 import hashlib
+import json
 import base64
 import io
 import math
@@ -34,6 +36,7 @@ PREVIEW = os.path.join(os.path.dirname(os.path.abspath(__file__)), "preview.html
 USER = "dkadchha2845"
 RAW = f"https://raw.githubusercontent.com/{USER}/{USER}/main/github-profile/assets/"
 SITE = "https://www.dhrumilkadchha.in"
+VIEWS_PIXEL = f"https://komarev.com/ghpvc/?username={USER}"   # counts profile views; read back by ghstats.py
 GH = f"https://github.com/{USER}"
 
 W = 1200
@@ -279,7 +282,7 @@ def label(d, x, y, text, delay=0.0, size=16):
 def odometer(d, face, text, x, y, size, color, delay=0.0, track=0.0):
     """Rolls each digit up into place (the preloader count, as numbers)."""
     glyphs, w = face.shape(text, size, track)
-    defs = {}
+    defs = d.__dict__.setdefault("_odo", {})   # digit shapes shared by every counter in the panel
     lh = size * 1.0
     out = []
     cap = face.cap * size
@@ -816,7 +819,7 @@ def archive(theme):
     foot_y = btn_y + 52 + 40                    # footer hairline (the README's sign-off lives here now)
     foot_text_y = foot_y + 44
     H = int(foot_text_y + 38)
-    d = Doc(W, H, theme, "03 / Photo archives",
+    d = Doc(W, H, theme, "04 / Photo archives",
             "Captures: 60 frames from the photo archive, three ways to view (Orbit, Scatter, Flow). Enter the archive.")
     t = d.t
     d.boxed = True
@@ -825,7 +828,7 @@ def archive(theme):
     d.defs.append(f'<radialGradient id="ag"><stop offset="0" stop-color="{t["acc"]}" stop-opacity="{t["glow"] * 0.8}"/>'
                   f'<stop offset="1" stop-color="{t["acc"]}" stop-opacity="0"/></radialGradient>')
     d.add(f'<ellipse cx="{PAD + 160}" cy="{num(title_y - cap / 2)}" rx="420" ry="120" fill="url(#ag)" style="{an(d.fade(), 1.6, 0.1)}"/>')
-    lp, _ = label(d, PAD, lab_y, "03 / Photo archives", 0.1)
+    lp, _ = label(d, PAD, lab_y, "04 / Photo archives", 0.1)
     d.add(lp)
 
     # title, left-aligned under the label, letters rising in a line mask
@@ -994,6 +997,201 @@ def contact(theme):
 
 
 # ---------------------------------------------------------------- README
+# ---------------------------------------------------------------- GitHub stats
+STATS_JSON = os.path.join(OUT, "stats.json")
+
+
+def fmt_day(iso, year=True):
+    d = _dt.date.fromisoformat(iso)
+    return f"{d.day} {d.strftime('%b').upper()}" + (f" {d.year}" if year else "")
+
+
+def fmt_range(a, b):
+    if not a:
+        return "—"
+    da, db = _dt.date.fromisoformat(a), _dt.date.fromisoformat(b)
+    if da == db:
+        return fmt_day(a)
+    if da.year == db.year:
+        return f"{fmt_day(a, False)} – {fmt_day(b, False)} {db.year}"
+    return f"{fmt_day(a)} – {fmt_day(b)}"
+
+
+def gh_stats(theme, s):
+    """03 / GitHub stats: rolling counters, the contribution graph with a light sweeping across it,
+    a streak ring and a language bar. Data from github-profile/stats.json (refreshed daily)."""
+    sk = s["streak"]
+    y0 = 164                                   # under the heading
+    y1 = y0 + 176                              # under the counters
+    weeks = s["weeks"][-53:]
+    gap = 4
+    pitch = (W - 2 * PAD + gap) / 53
+    cell = pitch - gap
+    hm_head = y1 + 52
+    months_y = y1 + 90
+    gy = y1 + 106
+    gy2 = gy + 7 * pitch - gap
+    y2 = gy2 + 48                              # under the graph
+    H = int(y2 + 296)
+    desc = (f"{s['contributions_year']:,} contributions and {s['commits_year']:,} commits in the last year, "
+            f"{s['repos']} public repositories, {s['stars']} stars, {s['views']:,} profile views. "
+            f"{s['contributions_all']:,} contributions in total; current streak {sk['current']} days, "
+            f"longest {sk['longest']} days. Languages: " + ", ".join(f"{n} {p}%" for n, p in s["languages"]) + ".")
+    d = Doc(W, H, theme, "03 / GitHub stats", desc)
+    t = d.t
+    d.boxed = True
+    plate(d)
+    d.defs.append(f'<radialGradient id="sgl" cx="1" cy="0" r="1"><stop offset="0" stop-color="{t["acc"]}" stop-opacity="{t["glow"] * 0.9}"/>'
+                  f'<stop offset=".55" stop-color="{t["acc"]}" stop-opacity="0"/></radialGradient>')
+    d.add(f'<rect width="{W}" height="{H}" fill="url(#sgl)" style="{an(d.fade(), 1.6, 0.1)}"/>')
+
+    # heading
+    lp, _ = label(d, PAD, 64, "03 / GitHub stats", 0.1)
+    cid = d.clip(0, 72, W, 60)
+    tp, _ = GAMB.path("The work, in numbers.", PAD, 116, 38, fill=t["ink"])
+    d.add(lp, f'<g clip-path="url(#{cid})"><g style="{an(d.rise(50), 1, 0.25)}">{tp}</g></g>')
+    m1, w1 = MONO.path("LIVE FROM GITHUB", W - PAD, 92, 13, 0.14, "end", fill=t["acc_t"])
+    m2, _ = MONO.path(f"SYNCED {fmt_day(s['synced'])}", W - PAD, 116, 13, 0.14, "end", fill=t["dim"])
+    ping = d.kf("ping", "0%{opacity:.7;transform:scale(1)}70%,100%{opacity:0;transform:scale(3.2)}")
+    dx, dy = W - PAD - w1 - 16, 92 - 4.5
+    d.add(f'<g style="{an(d.fadeup(12), 0.9, 0.4)}">{m1}'
+          f'<circle cx="{num(dx)}" cy="{dy}" r="4" fill="{t["acc"]}"/>'
+          f'<circle cx="{num(dx)}" cy="{dy}" r="4" fill="{t["acc"]}" style="{st(an(ping, 2.2, 1.2, "ease-out", "infinite"), tb())}"/></g>'
+          f'<g style="{an(d.fadeup(12), 0.9, 0.48)}">{m2}</g>')
+    d.add(d.line(0, y0, W, y0, extra=f' style="{st(an(d.growx(), 1.2, 0.3), tb("0 50%"))}"'))
+
+    # counters, rolling into place
+    cols = [(f"{s['contributions_year']:,}", "CONTRIBUTIONS", "LAST 12 MONTHS"),
+            (f"{s['commits_year']:,}", "COMMITS", "LAST 12 MONTHS"),
+            (f"{s['repos']:,}", "REPOSITORIES", "PUBLIC"),
+            (f"{s['stars']:,}", "STARS EARNED", "ACROSS REPOS"),
+            (f"{s['views']:,}", "PROFILE VIEWS", "ALL TIME")]
+    cw = (W - 2 * PAD) / len(cols)
+    NS = 60
+    ny = y0 + 48 + CLASH.cap * NS
+    gy_ = d.kf("gy", "from{transform:scaleY(0)}")
+    for i, (val, lab, sub) in enumerate(cols):
+        x = PAD + i * cw + (0 if i == 0 else 28)
+        if i:
+            sx = PAD + i * cw
+            d.add(f'<path d="M{num(sx)} {y0 + 40}V{y1 - 40}" stroke="{t["line"]}" stroke-opacity="{t["line_o"]}" '
+                  f'style="{st(an(gy_, 1, 0.5 + i * 0.06), tb("50% 0"))}"/>')
+        num_svg, _ = odometer(d, CLASH, val, x, ny, NS, t["acc"] if i == 0 else t["ink"], 0.45 + i * 0.09)
+        l1, _ = MONO.path(lab, x, ny + 38, 12, 0.14, fill=t["ink"])
+        l2, _ = MONO.path(sub, x, ny + 58, 11, 0.14, fill=t["dim"])
+        d.add(num_svg, f'<g style="{an(d.fadeup(10), 0.9, 0.9 + i * 0.07)}">{l1}{l2}</g>')
+    d.add(d.line(0, y1, W, y1, extra=f' style="{st(an(d.growx(), 1.2, 0.6), tb("0 50%"))}"'))
+
+    # contribution graph
+    hl, _ = label(d, PAD, hm_head, "Contribution graph · last 12 months", 0.9, size=13)
+    d.add(hl)
+    tones = {"NONE": (t["ink"], 0.07), "FIRST_QUARTILE": (t["acc"], 0.3), "SECOND_QUARTILE": (t["acc"], 0.52),
+             "THIRD_QUARTILE": (t["acc"], 0.76), "FOURTH_QUARTILE": (t["acc"], 1.0)}
+    mp, mw = MONO.path("MORE", W - PAD, hm_head, 11, 0.14, "end", fill=t["dim"])
+    lx = W - PAD - mw - 10 - 5 * 18
+    lg = "".join(f'<rect x="{num(lx + k * 18)}" y="{hm_head - 12}" width="14" height="14" rx="3.5" fill="{c}" fill-opacity="{o}"/>'
+                 for k, (c, o) in enumerate(tones.values()))
+    lsp, _ = MONO.path("LESS", lx - 10, hm_head, 11, 0.14, "end", fill=t["dim"])
+    d.add(f'<g style="{an(d.fadeup(10), 0.9, 1.0)}">{lsp}{lg}{mp}</g>')
+
+    hp = d.kf("hp", "from{opacity:0;transform:scale(.15)}")
+    d.css.append(f".h{{animation:{hp} .7s {EASE} both;transform-box:fill-box;transform-origin:50% 50%}}")
+    d.css.append("".join(f".w{i}{{animation-delay:{1.0 + i * 0.016:.3f}s}}" for i in range(len(weeks))))
+    cells, mask, months, last_m, last_x = [], [], [], None, -99
+    for wi, wk in enumerate(weeks):
+        x = PAD + wi * pitch
+        for date, count, level in wk:
+            row = (_dt.date.fromisoformat(date).weekday() + 1) % 7      # Sunday first, like GitHub
+            y = gy + row * pitch
+            c, o = tones.get(level, tones["NONE"])
+            cells.append(f'<rect class="h w{wi}" x="{num(x)}" y="{num(y)}" width="{num(cell)}" height="{num(cell)}" rx="3.5" fill="{c}" fill-opacity="{o}"/>')
+            mask.append(f"M{num(x)} {num(y)}h{num(cell)}v{num(cell)}h{num(-cell)}z")
+        m = _dt.date.fromisoformat(wk[0][0]).month
+        if m != last_m and x - last_x > pitch * 3:
+            if last_m is not None or wk[0][0][8:] <= "07":
+                mt, _ = MONO.path(_dt.date(2000, m, 1).strftime("%b").upper(), x, months_y, 11, 0.12, fill=t["dim"])
+                months.append(mt)
+                last_x = x
+        last_m = m
+    d.add(f'<g style="{an(d.fade(), 1, 1.0)}">{"".join(months)}</g>', "".join(cells))
+    # a light sweeping across the graph every few seconds, only where there are cells
+    d.defs.append(f'<mask id="hm" maskUnits="userSpaceOnUse" x="0" y="{num(gy - 4)}" width="{W}" height="{num(gy2 - gy + 8)}">'
+                  f'<path d="{"".join(mask)}" fill="#fff"/></mask>'
+                  f'<linearGradient id="shg" x1="0" x2="1"><stop offset="0" stop-color="{t["acc"]}" stop-opacity="0"/>'
+                  f'<stop offset=".5" stop-color="{t["acc"]}" stop-opacity="{0.55 if theme == "dark" else 0.42}"/>'
+                  f'<stop offset="1" stop-color="{t["acc"]}" stop-opacity="0"/></linearGradient>')
+    sw = d.kf("sweep", f"0%{{transform:translateX(0)}}60%,100%{{transform:translateX({W + 320}px)}}")
+    d.add(f'<g mask="url(#hm)"><rect x="-280" y="{num(gy - 4)}" width="240" height="{num(gy2 - gy + 8)}" fill="url(#shg)" '
+          f'style="{an(sw, 6.5, 2.4, "linear", "infinite")}"/></g>')
+    # today: a ring that keeps pinging
+    td, _, _ = weeks[-1][-1]
+    tx = PAD + (len(weeks) - 1) * pitch
+    ty = gy + ((_dt.date.fromisoformat(td).weekday() + 1) % 7) * pitch
+    d.add(f'<rect x="{num(tx)}" y="{num(ty)}" width="{num(cell)}" height="{num(cell)}" rx="3.5" fill="none" stroke="{t["acc"]}" '
+          f'stroke-width="1.5" style="{st(an(d.kf("tping", "0%{opacity:.9;transform:scale(1)}80%,100%{opacity:0;transform:scale(1.9)}"), 2.4, 2.0, "ease-out", "infinite"), tb())}"/>')
+    d.add(d.line(0, y2, W, y2, extra=f' style="{st(an(d.growx(), 1.2, 1.2), tb("0 50%"))}"'))
+
+    # streaks: total, current (ring), longest
+    d.add(f'<path d="M{W / 2} {y2 + 36}V{H - 36}" stroke="{t["line"]}" stroke-opacity="{t["line_o"]}" style="{st(an(gy_, 1, 1.3), tb("50% 0"))}"/>')
+    sw_ = W / 2 - 40 - PAD
+    yc = y2 + 126
+    R = 60
+    BS = 50
+    by = yc + CLASH.cap * BS / 2
+    ly = yc + R + 40
+    trio = [(PAD + sw_ / 6, f"{s['contributions_all']:,}", "TOTAL CONTRIBUTIONS", f"SINCE {fmt_day(s['created'])}", False),
+            (PAD + sw_ / 2, f"{sk['current']:,}", "CURRENT STREAK", fmt_range(sk["current_start"], sk["current_end"]), True),
+            (PAD + sw_ * 5 / 6, f"{sk['longest']:,}", "LONGEST STREAK", fmt_range(sk["longest_start"], sk["longest_end"]), False)]
+    for i, (cx, val, lab, sub, ring) in enumerate(trio):
+        delay = 1.4 + i * 0.12
+        if ring:
+            C = 2 * math.pi * R
+            frac = min(sk["current"] / sk["longest"], 1) if sk["longest"] else 0
+            off = C * (1 - frac)
+            rk = d.kf(f"ring{int(off)}", f"from{{stroke-dashoffset:{num(C)}}}")
+            tw = d.kf("tw", "0%,100%{transform:scale(.75) rotate(0)}50%{transform:scale(1.1) rotate(45deg)}")
+            d.add(f'<circle cx="{num(cx)}" cy="{num(yc)}" r="{R}" fill="none" stroke="{t["ink"]}" stroke-opacity=".1" stroke-width="7"/>'
+                  f'<circle cx="{num(cx)}" cy="{num(yc)}" r="{R}" fill="none" stroke="{t["acc"]}" stroke-width="7" stroke-linecap="round" '
+                  f'stroke-dasharray="{num(C)}" stroke-dashoffset="{num(off)}" transform="rotate(-90 {num(cx)} {num(yc)})" '
+                  f'style="{an(rk, 1.8, delay + 0.2, "cubic-bezier(.16,1,.3,1)")}"/>'
+                  f'<circle cx="{num(cx)}" cy="{num(yc - R)}" r="14" fill="{t["bg"]}"/>'
+                  f'<path d="{star4(cx, yc - R, 10)}" fill="{t["acc"]}" style="{st(an(tw, 3.2, 0, "ease-in-out", "infinite"), tb())}"/>')
+        nw = CLASH.width(val, BS)
+        ns, _ = odometer(d, CLASH, val, cx - nw / 2, by, BS, t["acc"] if ring else t["ink"], delay)
+        l1, _ = MONO.path(lab, cx, ly, 11, 0.12, "middle", fill=t["acc_t"] if ring else t["ink"])
+        l2, _ = MONO.path(sub, cx, ly + 20, 11, 0.1, "middle", fill=t["dim"])
+        d.add(ns, f'<g style="{an(d.fadeup(10), 0.9, delay + 0.4)}">{l1}{l2}</g>')
+
+    # languages
+    x0, x1 = W / 2 + 48, W - PAD
+    ll, _ = label(d, x0, y2 + 64, "Most used languages", 1.4, size=13)
+    rp, _ = MONO.path(f"{s['repos']} PUBLIC REPOS", x1, y2 + 64, 11, 0.14, "end", fill=t["dim"])
+    d.add(ll, f'<g style="{an(d.fadeup(10), 0.9, 1.6)}">{rp}</g>')
+    langs = s["languages"]
+    shades = [(t["acc"], 1), (t["acc"], 0.62), (t["acc"], 0.36), (t["ink"], 0.62), (t["ink"], 0.36), (t["ink"], 0.18)]
+    tot = sum(p for _, p in langs) or 1
+    bw, bh, bgap, bar_y = x1 - x0, 14, 3, y2 + 92
+    bcid = d.uid("k")
+    d.defs.append(f'<clipPath id="{bcid}"><rect x="{num(x0)}" y="{bar_y}" width="{num(bw)}" height="{bh}" rx="{bh / 2}"/></clipPath>')
+    segs, bx = [], x0
+    for i, (n, p) in enumerate(langs):
+        sw2 = bw * p / tot
+        c, o = shades[i]
+        segs.append(f'<rect x="{num(bx)}" y="{bar_y}" width="{num(max(sw2 - (bgap if i < len(langs) - 1 else 0), 1))}" height="{bh}" fill="{c}" fill-opacity="{o}"/>')
+        bx += sw2
+    d.add(f'<g clip-path="url(#{bcid})"><g style="{st(an(d.growx(), 1.6, 1.6, "cubic-bezier(.16,1,.3,1)"), tb("0 50%"))}">{"".join(segs)}</g></g>')
+    colw = bw / 2
+    for i, (n, p) in enumerate(langs):
+        cx_ = x0 + (i % 2) * (colw + 12)
+        ry = bar_y + 64 + (i // 2) * 40
+        c, o = shades[i]
+        nm, _ = SANSM.path(n, cx_ + 18, ry, 17, fill=t["ink"])
+        pc, _ = MONO.path(f"{p:.1f}%", cx_ + colw - 12 - (0 if i % 2 else 12), ry, 13, 0.06, "end", fill=t["dim"])
+        d.add(f'<g style="{an(d.fadeup(10), 0.9, 1.9 + i * 0.07)}"><circle cx="{num(cx_ + 5)}" cy="{num(ry - 6)}" r="5" fill="{c}" fill-opacity="{o}"/>{nm}{pc}</g>')
+    return d
+
+
+GHSTATS = None
 VERSIONS = {}   # "<name>-<theme>" -> short content hash, appended to image URLs so every change is a new URL
 
 
@@ -1024,6 +1222,8 @@ def build():
              ("INSTAGRAM", "https://www.instagram.com/photos.labyrinth/", "ne"), ("X", "https://x.com/dhrumil_kadchha", "ne"),
              ("EMAIL", "mailto:dhrumilkadchha@gmail.com", "e")]
     sizes = {}
+    global GHSTATS
+    GHSTATS = json.load(open(STATS_JSON)) if os.path.exists(STATS_JSON) else None
     for theme in THEMES:
         jobs = [("hero", hero(theme)),
                 ("marquee", marquee(theme, main_terms, "Disciplines", speed=62, accent_words=main_terms[1::2])),
@@ -1036,6 +1236,8 @@ def build():
                                              ["LANGUAGES · FRAMEWORKS", "AI/ML · DATA · MOTION"]))),
                 ("archive", archive(theme)),
                 ]
+        if GHSTATS:
+            jobs.append(("stats", gh_stats(theme, GHSTATS)))
         jobs += [(f"chip-{c[0].lower()}", chip(theme, c[0], i, c[2])) for i, c in enumerate(chips)]
         jobs += [(repo_slug(r), repo_card(theme, r, i)) for i, r in enumerate(REPOS)]
         for name, doc in jobs:
@@ -1057,10 +1259,10 @@ def build():
     print(f"  total {total / 1024:.0f} KB -> {ASSETS}")
 
 
-def pic(base, name, alt, width=None, height=None, align=None):
+def pic(base, name, alt, width=None, height=None, align=None, versioned=True):
     size = (f' width="{width}"' if width else "") + (f' height="{height}"' if height else "") + (f' align="{align}"' if align else "")
     def url(theme):   # ?v=<hash> busts the browser's 5-minute cache whenever the panel changes
-        v = VERSIONS.get(f"{name}-{theme}")
+        v = VERSIONS.get(f"{name}-{theme}") if versioned else None
         return f"{base}{name}-{theme}.svg" + (f"?v={v}" if v else "")
     return (f'<picture><source media="(prefers-color-scheme: dark)" srcset="{url("dark")}">'
             f'<source media="(prefers-color-scheme: light)" srcset="{url("light")}">'
@@ -1078,7 +1280,7 @@ def readme(base, chips):
     a("<!-- Generated by tools/readme/build.py. Edit the generator, not this file; see DEVELOPMENT.md. -->")
     a(f'<a href="{SITE}/">{pic(base, "hero", "Dhrumil Kadchha: Full-Stack Developer (SDE), Generative AI Engineer, AI/ML and Agentic AI Engineer, Product Designer", "100%")}</a>')
     a("")
-    a(DESCRIPTION)
+    a(DESCRIPTION + (f'<img src="{VIEWS_PIXEL}" width="1" height="1" alt="">' if GHSTATS else ""))
     a("")
     a('<p align="center">' + "&nbsp;".join(
         f'<a href="{href}">{pic(base, "chip-" + n.lower(), ALT.get(n, n.title()), height=40)}</a>' for n, href, _ in chips) + "</p>")
@@ -1093,7 +1295,10 @@ def readme(base, chips):
     a("")
     a(pic(base, "toolkit", "02 / Tech stack: " + ", ".join(TOOLKIT), "100%"))
     a("")
-    a(f'<a href="{SITE}/archive">{pic(base, "archive", "03 / Photo archives: Captures. Enter the archive. © 2026 Dhrumil Kadchha, Bengaluru, India.", "100%")}</a>')
+    if GHSTATS:   # stable URL: the daily Action redraws this panel without touching the README
+        a(f'<a href="{GH}">{pic(base, "stats", "03 / GitHub stats: contributions, commits, repositories, stars and profile views; contribution graph; streaks; most used languages", "100%", versioned=False)}</a>')
+        a("")
+    a(f'<a href="{SITE}/archive">{pic(base, "archive", "04 / Photo archives: Captures. Enter the archive. © 2026 Dhrumil Kadchha, Bengaluru, India.", "100%")}</a>')
     a("")
     a("")
     # every full-width section: its own <p>, images top-aligned, so the gap between boxes is
