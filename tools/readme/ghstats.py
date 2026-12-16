@@ -12,6 +12,7 @@ import os
 import re
 import subprocess
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 
 API = "https://api.github.com/graphql"
 VIEWS = "https://komarev.com/ghpvc/?username={user}"   # the same counter the README's hidden pixel feeds
@@ -76,24 +77,50 @@ def profile_views(user, prev):
     return max(int(nums[-1].replace(",", "")) - reads, 0), reads
 
 
-def fetch(user, prev=None):
+def read_views(user):
+    """Live view count (this read is itself one view: the live endpoint is the counter). None if unreachable."""
+    try:
+        req = urllib.request.Request(VIEWS.format(user=user), headers={"User-Agent": "profile-readme-stats"})
+        with urllib.request.urlopen(req, timeout=4) as r:
+            nums = re.findall(r">\s*([\d,]+)\s*</text>", r.read().decode("utf-8", "replace"))
+        return int(nums[-1].replace(",", "")) if nums else None
+    except Exception:
+        return None
+
+
+def fetch(user, prev=None, views=True):
+    """views=False keeps the previous count (the live endpoint reads views on every load instead)."""
     prev = prev or {}
     tok = token()
-    base = gql(f"""query{{user(login:"{user}"){{
+    base_q = f"""query{{user(login:"{user}"){{
       createdAt
       repositories(ownerAffiliations:OWNER, privacy:PUBLIC, isFork:false, first:100){{
         totalCount nodes{{stargazerCount languages(first:10, orderBy:{{field:SIZE, direction:DESC}}){{edges{{size node{{name}}}}}}}}}}
       contributionsCollection{{totalCommitContributions {CAL}}}
-    }}}}""", tok)["user"]
+    }}}}"""
 
-    created = dt.datetime.fromisoformat(base["createdAt"].replace("Z", "+00:00"))
+    def history(created):
+        now_ = dt.datetime.now(dt.timezone.utc)
+        aliases = "".join(
+            f'y{y}:contributionsCollection(from:"{max(created, dt.datetime(y, 1, 1, tzinfo=dt.timezone.utc)).isoformat()}",'
+            f'to:"{min(now_, dt.datetime(y, 12, 31, 23, 59, 59, tzinfo=dt.timezone.utc)).isoformat()}"){{{CAL}}}'
+            for y in range(created.year, now_.year + 1))
+        return gql(f'query{{user(login:"{user}"){{{aliases}}}}}', tok)["user"]
+
+    # the yearly history needs the account's start date: with a saved one, ask both questions at once
+    known = prev.get("created")
+    if known:
+        created = dt.datetime.fromisoformat(known + "T00:00:00+00:00")
+        with ThreadPoolExecutor(2) as ex:
+            fb, fh = ex.submit(gql, base_q, tok), ex.submit(history, created)
+            base, hist = fb.result()["user"], fh.result()
+        created = dt.datetime.fromisoformat(base["createdAt"].replace("Z", "+00:00"))
+    else:
+        base = gql(base_q, tok)["user"]
+        created = dt.datetime.fromisoformat(base["createdAt"].replace("Z", "+00:00"))
+        hist = history(created)
     now = dt.datetime.now(dt.timezone.utc)
     years = range(created.year, now.year + 1)
-    aliases = "".join(
-        f'y{y}:contributionsCollection(from:"{max(created, dt.datetime(y, 1, 1, tzinfo=dt.timezone.utc)).isoformat()}",'
-        f'to:"{min(now, dt.datetime(y, 12, 31, 23, 59, 59, tzinfo=dt.timezone.utc)).isoformat()}"){{{CAL}}}'
-        for y in years)
-    hist = gql(f'query{{user(login:"{user}"){{{aliases}}}}}', tok)["user"]
 
     every = {}
     for y in years:
@@ -114,7 +141,7 @@ def fetch(user, prev=None):
     total = sum(sizes.values()) or 1
     langs = [(n, round(100 * s / total, 1)) for n, s in sorted(sizes.items(), key=lambda kv: -kv[1])[:6]]
 
-    views, reads = profile_views(user, prev)
+    views, reads = profile_views(user, prev) if views else (prev.get("views", 0), prev.get("view_reads", 0))
     return {
         "user": user,
         "synced": now.strftime("%Y-%m-%d"),

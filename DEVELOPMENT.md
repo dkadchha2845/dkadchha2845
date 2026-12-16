@@ -89,21 +89,31 @@ without it the name falls back to Clash Display.
 When publishing, push changed assets before the README that points at them, so
 raw.githubusercontent.com never serves an old panel under a new URL.
 
-### GitHub stats box
+### GitHub stats box (live)
 
-`01 / GitHub stats` is drawn from `github-profile/stats.json`. The
-**Profile stats** Action (`.github/workflows/profile-stats.yml`) runs daily
-(and on demand from the Actions tab): it runs `tools/readme/stats.py`, which
-fetches public numbers from the GitHub API (`ghstats.py`) and redraws only
-`github-profile/assets/stats-*.svg`, then commits as github-actions[bot].
-The stats image URL in the README has no version tag, so the README never
-needs rewriting for a refresh. Pull before pushing: the bot commits to `main` daily.
+`01 / GitHub stats` is drawn **live on every load** by a Vercel function on
+this site: `api/github-stats.py` serves
+`https://www.dhrumilkadchha.in/api/github-stats?theme=dark|light` with
+no-cache headers, rendering the same panel as `gh_stats()` in
+`tools/readme/build.py`. The README's stats image points there.
 
-Profile views come from a 1px counter image (komarev.com) inside the intro
-line; `ghstats.py` reads the count back once a day and subtracts its own reads.
-`vercel.json` skips site deploys for commits that only touch the README files.
+- **Numbers:** with a `GITHUB_TOKEN` environment variable set in the Vercel
+  project, it asks GitHub's API directly (at most once a minute per
+  instance). Without one, it uses `github-profile/stats.json`, which the
+  daily **Profile stats** Action (`.github/workflows/profile-stats.yml`)
+  refreshes and commits as github-actions[bot]. Pull before pushing.
+- **Profile views:** read from the komarev.com counter on each load, so
+  every load of the stats image counts one view.
+- **Fallback:** if anything fails, it serves the last panel the Action drew.
+- `vercel.json` skips site deploys for commits that only touch the README
+  files, and keeps the function bundle small.
+
+To make the numbers live (not daily): create a GitHub fine-grained token
+with **Public repositories (read-only)** access and no extra permissions,
+then add it in Vercel → dhrumil-portfolio → Settings → Environment
+Variables as `GITHUB_TOKEN` (Production), and redeploy.
 
 ```bash
-.venv/bin/python tools/readme/stats.py            # fetch fresh numbers locally (uses `gh auth token`)
+.venv/bin/python tools/readme/stats.py            # refresh stats.json + the fallback panels (uses `gh auth token`)
 .venv/bin/python tools/readme/stats.py --offline  # redraw from the saved stats.json
 ```

@@ -1,3 +1,9 @@
 {
-  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- . ':(exclude)github-profile' ':(exclude)README.md' ':(exclude)tools/readme' ':(exclude).github' ':(exclude)DEVELOPMENT.md'"
+  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- . ':(exclude)github-profile' ':(exclude)README.md' ':(exclude).github' ':(exclude)DEVELOPMENT.md'",
+  "functions": {
+    "api/github-stats.py": {
+      "maxDuration": 15,
+      "excludeFiles": "{images/**,archive/**,css/**,js/**,data/**,fonts/mango-grotesque/**,fonts/wagon/**,fonts/pixelify-sans/**,tools/covers/**,tools/readme/fonts/**,tools/readme/.cache/**,github-profile/assets/hero-*,github-profile/assets/archive-*,github-profile/assets/repo-*,github-profile/assets/toolkit-*,github-profile/assets/marquee-*,*.png,test.js}"
+    }
+  }
 }

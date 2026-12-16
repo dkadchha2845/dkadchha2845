@@ -15,7 +15,7 @@ from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CACHE = os.path.join(HERE, ".cache", "fonts")
+CACHE = os.environ.get("FONT_CACHE") or os.path.join(HERE, ".cache", "fonts")   # FONT_CACHE: e.g. /tmp on Vercel
 REPO = os.path.dirname(os.path.dirname(HERE))
 
 # The same files the live site loads (Fontshare + Google Fonts), plus local ones.
@@ -25,8 +25,8 @@ FONT_SOURCES = {
     "Gambarino-400.ttf": "https://cdn.fontshare.com/wf/ZINX7PW4XMYISLZAZKYY4QHYYHYNPKAV/Z54IGKTR4PBLA5KTYL3IDQZHFQPJJVNZ/6KBHT5NXCZVM6GHTPKGIR6DXZLQAYIFK.ttf",
     "SpaceMono-400.ttf": "https://fonts.gstatic.com/s/spacemono/v17/i7dPIFZifjKcF5UAWdDRUEY.ttf",
     "SpaceMono-700.ttf": "https://fonts.gstatic.com/s/spacemono/v17/i7dMIFZifjKcF5UAWdDRaPpZYFI.ttf",
-    "Satoshi-Regular.ttf": os.path.expanduser("~/Library/Fonts/Satoshi-Regular.ttf"),
-    "Satoshi-Medium.ttf": os.path.expanduser("~/Library/Fonts/Satoshi-Medium.ttf"),
+    "Satoshi-Regular.ttf": "https://cdn.fontshare.com/wf/TTX2Z3BF3P6Y5BQT3IV2VNOK6FL22KUT/7QYRJOI3JIMYHGY6CH7SOIFRQLZOLNJ6/KFIAZD4RUMEZIYV6FQ3T3GP5PDBDB6JY.ttf",
+    "Satoshi-Medium.ttf": "https://cdn.fontshare.com/wf/P2LQKHE6KA6ZP4AAGN72KDWMHH6ZH3TA/ZC32TK2P7FPS5GFTL46EU6KQJA24ZYDB/7AHDUZ4A7LFLVFUIFSARGIWCRQJHISQP.ttf",
     "InstrumentSerif-Italic.ttf": os.path.join(REPO, "fonts", "InstrumentSerif-Italic.ttf"),
 }
 

@@ -16,7 +16,8 @@ import ghstats    # noqa: E402
 
 def main():
     prev = json.load(open(build.STATS_JSON)) if os.path.exists(build.STATS_JSON) else {}
-    s = prev if "--offline" in sys.argv else ghstats.fetch(build.USER, prev)
+    # views are counted live by api/github-stats.py on every load; reading them here would add a view a day
+    s = prev if "--offline" in sys.argv else ghstats.fetch(build.USER, prev, views=False)
     os.makedirs(build.ASSETS, exist_ok=True)
     with open(build.STATS_JSON, "w") as f:
         json.dump(s, f, indent=1)
