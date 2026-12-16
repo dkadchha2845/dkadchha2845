@@ -102,8 +102,12 @@ no-cache headers, rendering the same panel as `gh_stats()` in
   instance). Without one, it uses `github-profile/stats.json`, which the
   daily **Profile stats** Action (`.github/workflows/profile-stats.yml`)
   refreshes and commits as github-actions[bot]. Pull before pushing.
-- **Profile views:** read from the komarev.com counter on each load, so
-  every load of the stats image counts one view.
+- **Profile views:** the komarev.com counter only counts requests from
+  GitHub's image proxy (`User-Agent: github-camo…`). When that proxy loads
+  the stats image, the endpoint passes its User-Agent on, so each README
+  load counts one view; any other request (tests, direct visits) only reads
+  the number. The `X-Stats-Source` response header says whether the
+  numbers came from GitHub live or from the saved `stats.json`.
 - **Fallback:** if anything fails, it serves the last panel the Action drew.
 - `vercel.json` skips site deploys for commits that only touch the README
   files, and keeps the function bundle small.

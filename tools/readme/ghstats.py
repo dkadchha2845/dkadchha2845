@@ -77,10 +77,16 @@ def profile_views(user, prev):
     return max(int(nums[-1].replace(",", "")) - reads, 0), reads
 
 
-def read_views(user):
-    """Live view count (this read is itself one view: the live endpoint is the counter). None if unreachable."""
+def read_views(user, camo_ua=None):
+    """Live view count, or None if unreachable.
+
+    The counter only adds a view when the request comes from GitHub's image proxy (User-Agent
+    "github-camo..."). The live endpoint passes the proxy's own User-Agent through when GitHub's
+    proxy is the one loading the stats image, so each real README load counts once; any other
+    request only reads the number."""
+    ua = camo_ua if camo_ua and camo_ua.startswith("github-camo") else "profile-readme-stats"
     try:
-        req = urllib.request.Request(VIEWS.format(user=user), headers={"User-Agent": "profile-readme-stats"})
+        req = urllib.request.Request(VIEWS.format(user=user), headers={"User-Agent": ua})
         with urllib.request.urlopen(req, timeout=4) as r:
             nums = re.findall(r">\s*([\d,]+)\s*</text>", r.read().decode("utf-8", "replace"))
         return int(nums[-1].replace(",", "")) if nums else None

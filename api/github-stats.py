@@ -5,7 +5,8 @@ GET /api/github-stats?theme=dark|light  ->  image/svg+xml, never cached
 Every load draws the same panel as tools/readme/build.py:gh_stats, from:
   - GitHub's API, if GITHUB_TOKEN is set in the Vercel project (re-fetched at most once a minute),
   - else the stats.json the daily Action keeps fresh in the repo.
-Profile views are read from the counter on every load, so each README view counts once.
+Profile views: when GitHub's image proxy loads this, its User-Agent is passed on to the counter
+(which only counts github-camo requests), so each README load counts once; other requests just read it.
 Anything failing falls back to the last panel the Action drew, never a broken image.
 """
 import json
@@ -39,7 +40,7 @@ def saved_stats():
             return json.load(f)
 
 
-def current_stats():
+def current_stats(ua=None):
     if time.time() - _cache["at"] > TTL or _cache["stats"] is None:
         base = saved_stats()
         try:
@@ -52,9 +53,9 @@ def current_stats():
             _cache["stats"], _cache["source"] = _cache["stats"] or base, "saved (GitHub fetch failed)"
         _cache["at"] = time.time()
     s = dict(_cache["stats"])
-    v = ghstats.read_views(build.USER)
+    v = ghstats.read_views(build.USER, ua)
     if v is not None:
-        s["views"] = max(v - s.get("view_reads", 0), 0)    # minus the reads the daily job made before it stopped
+        s["views"] = v
     return s
 
 
@@ -64,7 +65,7 @@ class handler(BaseHTTPRequestHandler):
         theme = q.get("theme", ["dark"])[0]
         theme = theme if theme in build.THEMES else "dark"
         try:
-            return build.gh_stats(theme, current_stats()).render().encode()
+            return build.gh_stats(theme, current_stats(self.headers.get("User-Agent"))).render().encode()
         except Exception:
             traceback.print_exc()
             try:
