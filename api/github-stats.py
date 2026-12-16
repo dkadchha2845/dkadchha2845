@@ -26,7 +26,7 @@ import ghstats    # noqa: E402
 
 RAW = f"https://raw.githubusercontent.com/{build.USER}/{build.USER}/main/github-profile/"
 TTL = 60          # seconds between GitHub API fetches on a warm instance
-_cache = {"at": 0.0, "stats": None}
+_cache = {"at": 0.0, "stats": None, "source": "saved"}
 
 
 def saved_stats():
@@ -43,10 +43,13 @@ def current_stats():
     if time.time() - _cache["at"] > TTL or _cache["stats"] is None:
         base = saved_stats()
         try:
-            _cache["stats"] = ghstats.fetch(build.USER, base, views=False) if os.environ.get("GITHUB_TOKEN") else base
+            if os.environ.get("GITHUB_TOKEN"):
+                _cache["stats"], _cache["source"] = ghstats.fetch(build.USER, base, views=False), "live"
+            else:
+                _cache["stats"], _cache["source"] = base, "saved (no GITHUB_TOKEN)"
         except Exception:
             traceback.print_exc()
-            _cache["stats"] = _cache["stats"] or base
+            _cache["stats"], _cache["source"] = _cache["stats"] or base, "saved (GitHub fetch failed)"
         _cache["at"] = time.time()
     s = dict(_cache["stats"])
     v = ghstats.read_views(build.USER)
@@ -78,6 +81,7 @@ class handler(BaseHTTPRequestHandler):
         self.send_header("Pragma", "no-cache")
         self.send_header("Expires", "0")
         self.send_header("Content-Length", str(len(body)))
+        self.send_header("X-Stats-Source", _cache["source"])   # live | saved (...): which numbers this panel shows
         self.end_headers()
         if with_body:
             self.wfile.write(body)
