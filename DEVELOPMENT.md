@@ -91,7 +91,7 @@ raw.githubusercontent.com never serves an old panel under a new URL.
 
 ### GitHub stats box
 
-`03 / GitHub stats` is drawn from `github-profile/stats.json`. The
+`01 / GitHub stats` is drawn from `github-profile/stats.json`. The
 **Profile stats** Action (`.github/workflows/profile-stats.yml`) runs daily
 (and on demand from the Actions tab): it runs `tools/readme/stats.py`, which
 fetches public numbers from the GitHub API (`ghstats.py`) and redraws only

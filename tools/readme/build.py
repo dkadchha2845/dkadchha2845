@@ -440,7 +440,7 @@ def hero(theme):
 
 def marquee(theme, items, name, outline=False, reverse=False, speed=58, size=40, accent_words=(), heading=None):
     SH = 112
-    top = 164 if heading else 0
+    top = int(84 + 50 + CLASH.cap * HS + 48) if heading else 0
     H = top + SH
     d = Doc(W, H, theme, heading[0] if heading else name, " · ".join(items))
     t = d.t
@@ -448,14 +448,8 @@ def marquee(theme, items, name, outline=False, reverse=False, speed=58, size=40,
     plate(d)
     if heading:
         lab, title, meta = heading
-        lp, _ = label(d, PAD, 64, lab, 0.1)
-        cid = d.clip(0, 72, W, 60)
-        tp, _ = GAMB.path(title, PAD, 116, 38, fill=t["ink"])
-        d.add(lp, f'<g clip-path="url(#{cid})"><g style="{an(d.rise(50), 1, 0.25)}">{tp}</g></g>')
-        for i, m in enumerate(meta):
-            mp, _ = MONO.path(m, W - PAD, 92 + i * 24, 13, 0.14, "end",
-                              fill=t["acc_t"] if i == 0 else t["dim"], style=an(d.fadeup(12), 0.9, 0.4 + i * 0.08))
-            d.add(mp)
+        work_head(d, lab, title, meta=meta)
+        d.add(d.line(0, top, W, top, extra=f' style="{st(an(d.growx(), 1.2, 0.4), tb("0 50%"))}"'))
     base = top + SH / 2 + CLASH.cap * size / 2
     gap = 34
     parts, x = [], 0.0
@@ -616,6 +610,29 @@ def stats(theme):
                              style=an(d.fadeup(12), 0.9, 0.7 + i * 0.14))
             d.add(p)
     return d
+
+
+HS = 110          # section title size for the boxed sections (Work's own title is larger, 196)
+
+
+def work_head(d, lab, title, S=HS, meta=(), y_label=84):
+    """The Work heading, smaller: index label, a Clash Display title in capitals rising letter by letter,
+    and mono notes on the right (first one orange). Returns (title baseline, cap height)."""
+    t = d.t
+    cap = CLASH.cap * S
+    yb = y_label + 50 + cap
+    lp, _ = label(d, PAD, y_label, lab, 0.1)
+    d.add(lp)
+    cid = d.clip(0, yb - cap - 0.08 * S, W, cap + 0.16 * S)
+    rise = d.rise(S)
+    g, _, _ = CLASH.chars(title.upper().replace(" ", "  "), PAD - 4, yb, S, -0.015,   # wider word gap at display size
+                          each=lambda i, ch: {"style": an(rise, 1.1, 0.25 + i * 0.05)}, fill=t["ink"])
+    d.add(f'<g clip-path="url(#{cid})">{g}</g>')
+    for i, m in enumerate(meta):
+        p, _ = MONO.path(m, W - PAD, yb - cap + 14 + i * 24, 14, 0.14, "end",
+                         fill=t["acc_t"] if i == 0 else t["dim"], style=an(d.fadeup(12), 0.9, 0.6 + i * 0.08))
+        d.add(p)
+    return yb, cap
 
 
 def section_head(theme, lab, title, meta, sub, desc, framed=False):
@@ -809,12 +826,10 @@ REEL = ["p001", "p014", "p027", "p033", "p047", "p008", "p021", "p039"]
 
 def archive(theme):
     """03 / Photo archives: a centred 'Captures' title, an endless reel of real frames, and the way in."""
-    lab_y = 84
-    TS = 64                                    # 'Captures' size, Gambarino like the repo names
-    cap = GAMB.cap * TS
-    title_y = lab_y + 30 + cap
+    cap = CLASH.cap * HS
+    title_y = 84 + 50 + cap                    # same heading as work_head()
     fh = 236                                   # frame height
-    fy = title_y + 62                          # reel top (holes sit 22px above)
+    fy = title_y + 70                          # reel top (holes sit 22px above)
     btn_y = fy + fh + 12 + 8 + 36
     foot_y = btn_y + 52 + 40                    # footer hairline (the README's sign-off lives here now)
     foot_text_y = foot_y + 44
@@ -827,17 +842,8 @@ def archive(theme):
     # soft bloom behind the title
     d.defs.append(f'<radialGradient id="ag"><stop offset="0" stop-color="{t["acc"]}" stop-opacity="{t["glow"] * 0.8}"/>'
                   f'<stop offset="1" stop-color="{t["acc"]}" stop-opacity="0"/></radialGradient>')
-    d.add(f'<ellipse cx="{PAD + 160}" cy="{num(title_y - cap / 2)}" rx="420" ry="120" fill="url(#ag)" style="{an(d.fade(), 1.6, 0.1)}"/>')
-    lp, _ = label(d, PAD, lab_y, "04 / Photo archives", 0.1)
-    d.add(lp)
-
-    # title, left-aligned under the label, letters rising in a line mask
-    tw = GAMB.width("Captures", TS, -0.01)
-    cid = d.clip(0, title_y - cap - 0.3 * TS, W, cap + 0.55 * TS)
-    rise = d.rise(TS)
-    glyphs, _, _ = GAMB.chars("Captures", PAD - 2, title_y, TS, -0.01,
-                              each=lambda i, ch: {"style": an(rise, 1.0, 0.2 + i * 0.045)}, fill=t["ink"])
-    d.add(f'<g clip-path="url(#{cid})">{glyphs}</g>')
+    d.add(f'<ellipse cx="{PAD + 300}" cy="{num(title_y - cap / 2)}" rx="520" ry="150" fill="url(#ag)" style="{an(d.fade(), 1.6, 0.1)}"/>')
+    work_head(d, "04 / Photo archives", "Captures")
 
     # the reel: every frame defined once, two copies scrolling end to end so the loop never shows a seam
     frames, x = [], 0.0
@@ -1018,10 +1024,10 @@ def fmt_range(a, b):
 
 
 def gh_stats(theme, s):
-    """03 / GitHub stats: rolling counters, the contribution graph with a light sweeping across it,
-    a streak ring and a language bar. Data from github-profile/stats.json (refreshed daily)."""
+    """01 / GitHub stats: rolling counters, the contribution graph with a light sweeping across it,
+    and a full-width streak row around a ring. Data from github-profile/stats.json (refreshed daily)."""
     sk = s["streak"]
-    y0 = 164                                   # under the heading
+    y0 = int(84 + 50 + CLASH.cap * HS + 48)    # under the Work-style heading
     y1 = y0 + 176                              # under the counters
     weeks = s["weeks"][-53:]
     gap = 4
@@ -1032,12 +1038,15 @@ def gh_stats(theme, s):
     gy = y1 + 106
     gy2 = gy + 7 * pitch - gap
     y2 = gy2 + 48                              # under the graph
-    H = int(y2 + 296)
+    R = 66                                     # streak ring
+    yc = y2 + 54 + R
+    ly = yc + R + 40
+    H = int(ly + 20 + 50)
     desc = (f"{s['contributions_year']:,} contributions and {s['commits_year']:,} commits in the last year, "
             f"{s['repos']} public repositories, {s['stars']} stars, {s['views']:,} profile views. "
             f"{s['contributions_all']:,} contributions in total; current streak {sk['current']} days, "
-            f"longest {sk['longest']} days. Languages: " + ", ".join(f"{n} {p}%" for n, p in s["languages"]) + ".")
-    d = Doc(W, H, theme, "03 / GitHub stats", desc)
+            f"longest {sk['longest']} days.")
+    d = Doc(W, H, theme, "01 / GitHub stats", desc)
     t = d.t
     d.boxed = True
     plate(d)
@@ -1045,19 +1054,13 @@ def gh_stats(theme, s):
                   f'<stop offset=".55" stop-color="{t["acc"]}" stop-opacity="0"/></radialGradient>')
     d.add(f'<rect width="{W}" height="{H}" fill="url(#sgl)" style="{an(d.fade(), 1.6, 0.1)}"/>')
 
-    # heading
-    lp, _ = label(d, PAD, 64, "03 / GitHub stats", 0.1)
-    cid = d.clip(0, 72, W, 60)
-    tp, _ = GAMB.path("The work, in numbers.", PAD, 116, 38, fill=t["ink"])
-    d.add(lp, f'<g clip-path="url(#{cid})"><g style="{an(d.rise(50), 1, 0.25)}">{tp}</g></g>')
-    m1, w1 = MONO.path("LIVE FROM GITHUB", W - PAD, 92, 13, 0.14, "end", fill=t["acc_t"])
-    m2, _ = MONO.path(f"SYNCED {fmt_day(s['synced'])}", W - PAD, 116, 13, 0.14, "end", fill=t["dim"])
+    # heading, as Work's; a live dot pings beside the first note
+    yb, hcap = work_head(d, "01 / GitHub stats", "Stats", meta=["LIVE FROM GITHUB", f"SYNCED {fmt_day(s['synced'])}"])
+    w1 = MONO.width("LIVE FROM GITHUB", 14, 0.14)
     ping = d.kf("ping", "0%{opacity:.7;transform:scale(1)}70%,100%{opacity:0;transform:scale(3.2)}")
-    dx, dy = W - PAD - w1 - 16, 92 - 4.5
-    d.add(f'<g style="{an(d.fadeup(12), 0.9, 0.4)}">{m1}'
-          f'<circle cx="{num(dx)}" cy="{dy}" r="4" fill="{t["acc"]}"/>'
-          f'<circle cx="{num(dx)}" cy="{dy}" r="4" fill="{t["acc"]}" style="{st(an(ping, 2.2, 1.2, "ease-out", "infinite"), tb())}"/></g>'
-          f'<g style="{an(d.fadeup(12), 0.9, 0.48)}">{m2}</g>')
+    dx, dy = W - PAD - w1 - 16, yb - hcap + 14 - 5
+    d.add(f'<g style="{an(d.fadeup(12), 0.9, 0.6)}"><circle cx="{num(dx)}" cy="{num(dy)}" r="4" fill="{t["acc"]}"/>'
+          f'<circle cx="{num(dx)}" cy="{num(dy)}" r="4" fill="{t["acc"]}" style="{st(an(ping, 2.2, 1.2, "ease-out", "infinite"), tb())}"/></g>')
     d.add(d.line(0, y0, W, y0, extra=f' style="{st(an(d.growx(), 1.2, 0.3), tb("0 50%"))}"'))
 
     # counters, rolling into place
@@ -1131,19 +1134,25 @@ def gh_stats(theme, s):
           f'stroke-width="1.5" style="{st(an(d.kf("tping", "0%{opacity:.9;transform:scale(1)}80%,100%{opacity:0;transform:scale(1.9)}"), 2.4, 2.0, "ease-out", "infinite"), tb())}"/>')
     d.add(d.line(0, y2, W, y2, extra=f' style="{st(an(d.growx(), 1.2, 1.2), tb("0 50%"))}"'))
 
-    # streaks: total, current (ring), longest
-    d.add(f'<path d="M{W / 2} {y2 + 36}V{H - 36}" stroke="{t["line"]}" stroke-opacity="{t["line_o"]}" style="{st(an(gy_, 1, 1.3), tb("50% 0"))}"/>')
-    sw_ = W / 2 - 40 - PAD
-    yc = y2 + 126
-    R = 60
-    BS = 50
+    # streaks, across the full width, the current streak ringed in the middle
+    days = [day for wk in weeks for day in wk]
+    active = sum(1 for _, c, _ in days if c > 0)
+    best_d, best_c, _ = max(days, key=lambda x: x[1])
+    row = [(f"{s['contributions_all']:,}", "TOTAL CONTRIBUTIONS", f"SINCE {fmt_day(s['created'])}", False),
+           (f"{sk['longest']:,}", "LONGEST STREAK", fmt_range(sk["longest_start"], sk["longest_end"]), False),
+           (f"{sk['current']:,}", "CURRENT STREAK", fmt_range(sk["current_start"], sk["current_end"]), True),
+           (f"{active:,}", "ACTIVE DAYS", "LAST 12 MONTHS", False),
+           (f"{best_c:,}", "BEST DAY", fmt_day(best_d) if best_c else "—", False)]
+    cw5 = (W - 2 * PAD) / len(row)
+    BS = 52
     by = yc + CLASH.cap * BS / 2
-    ly = yc + R + 40
-    trio = [(PAD + sw_ / 6, f"{s['contributions_all']:,}", "TOTAL CONTRIBUTIONS", f"SINCE {fmt_day(s['created'])}", False),
-            (PAD + sw_ / 2, f"{sk['current']:,}", "CURRENT STREAK", fmt_range(sk["current_start"], sk["current_end"]), True),
-            (PAD + sw_ * 5 / 6, f"{sk['longest']:,}", "LONGEST STREAK", fmt_range(sk["longest_start"], sk["longest_end"]), False)]
-    for i, (cx, val, lab, sub, ring) in enumerate(trio):
-        delay = 1.4 + i * 0.12
+    for i, (val, lab, sub, ring) in enumerate(row):
+        cx = PAD + cw5 * (i + 0.5)
+        delay = 1.4 + abs(i - 2) * 0.1
+        if i in (1, 3):     # hairlines framing the ring column
+            sx = PAD + cw5 * (2 if i == 1 else 3)
+            d.add(f'<path d="M{num(sx)} {y2 + 40}V{H - 40}" stroke="{t["line"]}" stroke-opacity="{t["line_o"]}" '
+                  f'style="{st(an(gy_, 1, 1.3), tb("50% 0"))}"/>')
         if ring:
             C = 2 * math.pi * R
             frac = min(sk["current"] / sk["longest"], 1) if sk["longest"] else 0
@@ -1158,36 +1167,9 @@ def gh_stats(theme, s):
                   f'<path d="{star4(cx, yc - R, 10)}" fill="{t["acc"]}" style="{st(an(tw, 3.2, 0, "ease-in-out", "infinite"), tb())}"/>')
         nw = CLASH.width(val, BS)
         ns, _ = odometer(d, CLASH, val, cx - nw / 2, by, BS, t["acc"] if ring else t["ink"], delay)
-        l1, _ = MONO.path(lab, cx, ly, 11, 0.12, "middle", fill=t["acc_t"] if ring else t["ink"])
-        l2, _ = MONO.path(sub, cx, ly + 20, 11, 0.1, "middle", fill=t["dim"])
+        l1, _ = MONO.path(lab, cx, ly, 12, 0.14, "middle", fill=t["acc_t"] if ring else t["ink"])
+        l2, _ = MONO.path(sub, cx, ly + 21, 11, 0.12, "middle", fill=t["dim"])
         d.add(ns, f'<g style="{an(d.fadeup(10), 0.9, delay + 0.4)}">{l1}{l2}</g>')
-
-    # languages
-    x0, x1 = W / 2 + 48, W - PAD
-    ll, _ = label(d, x0, y2 + 64, "Most used languages", 1.4, size=13)
-    rp, _ = MONO.path(f"{s['repos']} PUBLIC REPOS", x1, y2 + 64, 11, 0.14, "end", fill=t["dim"])
-    d.add(ll, f'<g style="{an(d.fadeup(10), 0.9, 1.6)}">{rp}</g>')
-    langs = s["languages"]
-    shades = [(t["acc"], 1), (t["acc"], 0.62), (t["acc"], 0.36), (t["ink"], 0.62), (t["ink"], 0.36), (t["ink"], 0.18)]
-    tot = sum(p for _, p in langs) or 1
-    bw, bh, bgap, bar_y = x1 - x0, 14, 3, y2 + 92
-    bcid = d.uid("k")
-    d.defs.append(f'<clipPath id="{bcid}"><rect x="{num(x0)}" y="{bar_y}" width="{num(bw)}" height="{bh}" rx="{bh / 2}"/></clipPath>')
-    segs, bx = [], x0
-    for i, (n, p) in enumerate(langs):
-        sw2 = bw * p / tot
-        c, o = shades[i]
-        segs.append(f'<rect x="{num(bx)}" y="{bar_y}" width="{num(max(sw2 - (bgap if i < len(langs) - 1 else 0), 1))}" height="{bh}" fill="{c}" fill-opacity="{o}"/>')
-        bx += sw2
-    d.add(f'<g clip-path="url(#{bcid})"><g style="{st(an(d.growx(), 1.6, 1.6, "cubic-bezier(.16,1,.3,1)"), tb("0 50%"))}">{"".join(segs)}</g></g>')
-    colw = bw / 2
-    for i, (n, p) in enumerate(langs):
-        cx_ = x0 + (i % 2) * (colw + 12)
-        ry = bar_y + 64 + (i // 2) * 40
-        c, o = shades[i]
-        nm, _ = SANSM.path(n, cx_ + 18, ry, 17, fill=t["ink"])
-        pc, _ = MONO.path(f"{p:.1f}%", cx_ + colw - 12 - (0 if i % 2 else 12), ry, 13, 0.06, "end", fill=t["dim"])
-        d.add(f'<g style="{an(d.fadeup(10), 0.9, 1.9 + i * 0.07)}"><circle cx="{num(cx_ + 5)}" cy="{num(ry - 6)}" r="5" fill="{c}" fill-opacity="{o}"/>{nm}{pc}</g>')
     return d
 
 
@@ -1227,12 +1209,12 @@ def build():
     for theme in THEMES:
         jobs = [("hero", hero(theme)),
                 ("marquee", marquee(theme, main_terms, "Disciplines", speed=62, accent_words=main_terms[1::2])),
-                ("work", section_head(theme, "01 / Selected work", "WORK", ["03 REPOSITORIES", "AI · FULL-STACK"],
+                ("work", section_head(theme, "02 / Selected work", "WORK", ["03 REPOSITORIES", "AI · FULL-STACK"],
                                       ["Built end to end, tested,", "and honest about the numbers."],
                                       "Selected work: AegisAI, Traffic.AI, FinWise.", framed=True)),
                 ("work-more", work_more(theme)),
                 ("toolkit", marquee(theme, TOOLKIT, "Tech stack", outline=True, reverse=True, speed=46, size=34,
-                                    heading=("02 / Tech stack", "The stack behind the work.",
+                                    heading=("03 / Tech stack", "Tech stack",
                                              ["LANGUAGES · FRAMEWORKS", "AI/ML · DATA · MOTION"]))),
                 ("archive", archive(theme)),
                 ]
@@ -1287,17 +1269,17 @@ def readme(base, chips):
     a("")
     a(pic(base, "marquee", ", ".join(["Product design", "generative AI", "full-stack", "agentic AI", "UX research", "machine learning", "design systems", "RAG", "photography", "LLMs", "interaction", "multi-agent systems", "computer vision", "fine-tuning", "deep learning", "NLP"]), "100%"))
     a("")
+    if GHSTATS:   # stable URL: the daily Action redraws this panel without touching the README
+        a(f'<a href="{GH}">{pic(base, "stats", "01 / GitHub stats: contributions, commits, repositories, stars and profile views; contribution graph; streaks", "100%", versioned=False)}</a>')
+        a("")
     # the work box: panels on one line, top-aligned, so they stack flush with no gaps
-    box = [f'<a href="{GH}?tab=repositories">{pic(base, "work", "01 / Selected work", "100%", align="top")}</a>']
+    box = [f'<a href="{GH}?tab=repositories">{pic(base, "work", "02 / Selected work", "100%", align="top")}</a>']
     box += [f'<a href="{GH}/{r["repo"]}">{pic(base, repo_slug(r), r["name"] + ": " + r["desc"], "100%", align="top")}</a>' for r in REPOS]
     box += [f'<a href="{GH}?tab=repositories">{pic(base, "work-more", "View all repositories", "100%", align="top")}</a>']
     a("".join(box))
     a("")
-    a(pic(base, "toolkit", "02 / Tech stack: " + ", ".join(TOOLKIT), "100%"))
+    a(pic(base, "toolkit", "03 / Tech stack: " + ", ".join(TOOLKIT), "100%"))
     a("")
-    if GHSTATS:   # stable URL: the daily Action redraws this panel without touching the README
-        a(f'<a href="{GH}">{pic(base, "stats", "03 / GitHub stats: contributions, commits, repositories, stars and profile views; contribution graph; streaks; most used languages", "100%", versioned=False)}</a>')
-        a("")
     a(f'<a href="{SITE}/archive">{pic(base, "archive", "04 / Photo archives: Captures. Enter the archive. © 2026 Dhrumil Kadchha, Bengaluru, India.", "100%")}</a>')
     a("")
     a("")
