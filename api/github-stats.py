@@ -5,8 +5,10 @@ GET /api/github-stats?theme=dark|light  ->  image/svg+xml, never cached
 Every load draws the same panel as tools/readme/build.py:gh_stats, from:
   - GitHub's API, if GITHUB_TOKEN is set in the Vercel project (re-fetched at most once a minute),
   - else the stats.json the daily Action keeps fresh in the repo.
-Profile views: when GitHub's image proxy loads this, its User-Agent is passed on to the counter
-(which only counts github-camo requests), so each README load counts once; other requests just read it.
+Speed: Vercel's CDN keeps the last panel and answers instantly, redrawing in the background at most
+every few seconds (stale-while-revalidate); browsers and GitHub's image proxy are told not to cache.
+Profile views are counted by a hidden komarev pixel in the README (loaded by GitHub's proxy); this only
+reads the count, so a panel shows the count as of its last redraw.
 Anything failing falls back to the last panel the Action drew, never a broken image.
 """
 import json
@@ -40,7 +42,7 @@ def saved_stats():
             return json.load(f)
 
 
-def current_stats(ua=None):
+def current_stats():
     if time.time() - _cache["at"] > TTL or _cache["stats"] is None:
         base = saved_stats()
         try:
@@ -53,7 +55,7 @@ def current_stats(ua=None):
             _cache["stats"], _cache["source"] = _cache["stats"] or base, "saved (GitHub fetch failed)"
         _cache["at"] = time.time()
     s = dict(_cache["stats"])
-    v = ghstats.read_views(build.USER, ua)
+    v = ghstats.read_views(build.USER)
     if v is not None:
         s["views"] = v
     return s
@@ -65,7 +67,7 @@ class handler(BaseHTTPRequestHandler):
         theme = q.get("theme", ["dark"])[0]
         theme = theme if theme in build.THEMES else "dark"
         try:
-            return build.gh_stats(theme, current_stats(self.headers.get("User-Agent"))).render().encode()
+            return build.gh_stats(theme, current_stats()).render().encode()
         except Exception:
             traceback.print_exc()
             try:
@@ -78,6 +80,9 @@ class handler(BaseHTTPRequestHandler):
     def _send(self, body, with_body=True):
         self.send_response(200)
         self.send_header("Content-Type", "image/svg+xml; charset=utf-8")
+        # Vercel's CDN: serve the cached panel at once, refresh it in the background when older than 5 s
+        self.send_header("Vercel-CDN-Cache-Control", "max-age=5, stale-while-revalidate=31536000")
+        # everyone after it (GitHub's image proxy, browsers): always ask again
         self.send_header("Cache-Control", "no-cache, no-store, must-revalidate, max-age=0")
         self.send_header("Pragma", "no-cache")
         self.send_header("Expires", "0")
