@@ -6,7 +6,7 @@ Every load draws the same panel as tools/readme/build.py:gh_stats, from:
   - GitHub's API, if GITHUB_TOKEN is set in the Vercel project (re-fetched at most once a minute),
   - else the stats.json the daily Action keeps fresh in the repo.
 Speed: Vercel's CDN keeps the last panel and answers instantly, redrawing in the background at most
-every few seconds (stale-while-revalidate); browsers and GitHub's image proxy are told not to cache.
+every few seconds (stale-while-revalidate); GitHub's image CDN does the same with a 10 s window.
 Profile views are counted by a hidden komarev pixel in the README (loaded by GitHub's proxy); this only
 reads the count, so a panel shows the count as of its last redraw.
 Anything failing falls back to the last panel the Action drew, never a broken image.
@@ -82,8 +82,9 @@ class handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "image/svg+xml; charset=utf-8")
         # Vercel's CDN: serve the cached panel at once, refresh it in the background when older than 5 s
         self.send_header("Vercel-CDN-Cache-Control", "max-age=5, stale-while-revalidate=31536000")
-        # everyone after it (GitHub's image proxy, browsers): always ask again
-        self.send_header("Cache-Control", "no-cache, no-store, must-revalidate, max-age=0")
+        # GitHub's image CDN (in front of its camo proxy): keep it 10 s, then serve the cached copy while
+        # it fetches a fresh one, so visitors get it from an edge near them; browsers always revalidate
+        self.send_header("Cache-Control", "public, max-age=0, s-maxage=10, stale-while-revalidate=86400")
         self.send_header("Pragma", "no-cache")
         self.send_header("Expires", "0")
         self.send_header("Content-Length", str(len(body)))
