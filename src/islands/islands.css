@@ -1,0 +1,8 @@
+/* Tailwind for the React islands only.
+   The site has its own design system (css/site.css), so there is no
+   preflight here: just the theme variables and the utilities that
+   components/ui actually uses. Build: npm run build:css */
+@layer theme, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "../../components";

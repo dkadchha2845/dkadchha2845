@@ -1,316 +1,552 @@
 <!DOCTYPE html>
-<html lang="en" class="no-js">
+<html lang="en" class="no-js" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <script>
-    /* Swap no-js -> js before first paint so "hidden until revealed" states
-       only ever apply when JS is actually running. Hard failsafe below. */
+    /* Before first paint: JS gate, saved theme, and whether the boot
+       sequence already played this session (then only the short iris
+       plays). Hard failsafe: the page can never stay blank. */
     (function () {
       var d = document.documentElement;
       d.classList.remove("no-js");
       d.classList.add("js");
-      /* If the intro never completes (throttled rAF, script error, slow CDN),
-         force everything visible after 6s so the page is never stuck blank. */
-      window.__failsafe = setTimeout(function () { d.classList.add("fx-failsafe"); }, 6000);
-      window.addEventListener("error", function () {
-        /* Only force-reveal while the page could still be blank (pre-intro). */
-        if (!window.__introDone) d.classList.add("fx-failsafe");
-      });
+      var t = null;
+      try { t = localStorage.getItem("dk-theme"); } catch (e) {}
+      d.dataset.theme = t === "light" ? "light" : "dark";
+      try { if (sessionStorage.getItem("dk-booted") === "1") d.classList.add("is-rebooted"); } catch (e) {}
+      window.__failsafe = setTimeout(function () { d.classList.add("fx-failsafe"); }, 7000);
+      window.addEventListener("error", function () { if (!window.__introDone) d.classList.add("fx-failsafe"); });
     })();
   </script>
-  <title>Dhrumil Kadchha — UI/UX Designer & Photographer</title>
-  <meta name="description" content="Portfolio of Dhrumil Kadchha — UI/UX designer and photographer. Crafting interfaces, capturing light." />
+  <title>Dhrumil Kadchha — Designer, Developer &amp; Photographer</title>
+  <meta name="description" content="Dhrumil Kadchha: UI/UX and product designer, full-stack and AI engineer, and photographer in Bengaluru. Selected work, experience and a photography archive." />
+  <meta name="color-scheme" content="dark light" />
+  <meta name="theme-color" content="#080808" />
+  <meta property="og:title" content="Dhrumil Kadchha — Designer, Developer & Photographer" />
+  <meta property="og:description" content="Interfaces with intent, the AI behind them, and light in between." />
+  <meta property="og:image" content="/images/og/og-cover.jpg" />
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
   <link rel="icon" type="image/png" sizes="512x512" href="favicon-512.png" />
   <link rel="apple-touch-icon" href="favicon-180.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
   <link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&display=swap" rel="stylesheet" />
   <link href="https://api.fontshare.com/v2/css?f[]=gambarino@400&display=swap" rel="stylesheet" />
-  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400&display=swap" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=16" />
+  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="preload" href="images/about/portrait.jpg" as="image" />
+  <link rel="stylesheet" href="css/islands.css?v=2" />
+  <link rel="stylesheet" href="css/site.css?v=2" />
 </head>
 <body>
+  <a class="skip mono" href="#work">Skip to work</a>
 
-  <!-- Preloader -->
-  <div class="preloader" id="preloader">
-    <div class="preloader__inner">
-      <div class="preloader__name" aria-hidden="true">
-        <span>D</span><span>H</span><span>R</span><span>U</span><span>M</span><span>I</span><span>L</span>
-      </div>
-      <div class="preloader__count"><span id="loadCount">00</span></div>
+  <!-- ============ 00 · BOOT ============
+       A tape tunes in (snow, tracking roll, OSD), the picture locks to
+       a red signal field, the DK. mark is traced then filled, and a
+       six-blade aperture opens onto the page (js/boot.js). -->
+  <div class="boot" id="boot" role="status" aria-label="Loading">
+    <canvas class="boot__snow" id="bootSnow" aria-hidden="true"></canvas>
+    <div class="boot__field" aria-hidden="true"></div>
+    <div class="boot__mark" aria-hidden="true">
+      <svg class="boot__word" viewBox="0 0 420 200" role="presentation">
+        <text class="boot__trace" x="210" y="150" text-anchor="middle">DK.</text>
+      </svg>
+      <p class="boot__sub mono"><span>Dhrumil Kadchha</span><span>Portfolio · MMXXVI</span></p>
     </div>
-    <div class="preloader__panel preloader__panel--top"></div>
-    <div class="preloader__panel preloader__panel--bottom"></div>
+    <div class="boot__scan" aria-hidden="true"></div>
+    <div class="boot__roll" aria-hidden="true"></div>
+    <div class="boot__osd mono" aria-hidden="true">
+      <div class="boot__row"><span class="boot__play"><b>▶</b> Play</span><span>CH 00 · Boot</span><span id="bootTc">SP 00:00:00</span></div>
+      <div class="boot__foot">
+        <div class="boot__row"><span id="bootState">No signal</span><span id="bootCount">000</span></div>
+        <div class="boot__ticks" id="bootTicks"></div>
+      </div>
+    </div>
   </div>
 
-  <!-- Grain -->
-  <!-- <div class="grain" aria-hidden="true"></div> -->
+  <!-- Film grain + scanlines (one fixed layer each, pointer-events: none) -->
+  <div class="grain" aria-hidden="true"></div>
+  <div class="scanlines" aria-hidden="true"></div>
 
-  <!-- Custom cursor -->
+  <!-- Cursor (fine pointers only) -->
   <div class="cursor" id="cursor" aria-hidden="true">
     <div class="cursor__dot"></div>
-    <div class="cursor__label"><span id="cursorLabel">VIEW</span></div>
+    <div class="cursor__ring"><span id="cursorLabel">View</span></div>
   </div>
 
-  <!-- Header -->
-  <header class="header" id="header">
-    <a href="#top" class="header__logo" id="headerLogo" data-hover aria-label="Dhrumil Kadchha — Home">
-      <span class="header__logo-short" aria-hidden="true">DK<span class="header__logo-dot">.</span></span>
-      <span class="header__logo-full" aria-hidden="true">Dhrumil Kadchha<span class="header__logo-dot">.</span></span>
-    </a>
-
-    <nav class="header__nav" aria-label="Primary">
-      <a href="#about" class="nav-link" data-nav data-hover>
-        <span class="nav-link__num">01</span>
-        <span class="nav-link__label"><span>About</span><span aria-hidden="true">About</span></span>
-      </a>
-      <a href="#work" class="nav-link" data-nav data-hover>
-        <span class="nav-link__num">02</span>
-        <span class="nav-link__label"><span>Work</span><span aria-hidden="true">Work</span></span>
-      </a>
-      <a href="#archive" class="nav-link" data-nav data-hover>
-        <span class="nav-link__num">03</span>
-        <span class="nav-link__label"><span>Archive</span><span aria-hidden="true">Archive</span></span>
-      </a>
-      <a href="#contact" class="nav-link" data-nav data-hover>
-        <span class="nav-link__num">04</span>
-        <span class="nav-link__label"><span>Contact</span><span aria-hidden="true">Contact</span></span>
-      </a>
+  <!-- ============ BAR ============ -->
+  <header class="bar" id="bar">
+    <a href="#top" class="bar__logo" data-hover aria-label="Dhrumil Kadchha, back to top">DK<i>.</i></a>
+    <p class="bar__rec mono" aria-hidden="true"><i class="rec-dot"></i><span>Rec</span><span id="recTc">00:00:00:00</span></p>
+    <nav class="bar__tabs" id="tabs" aria-label="Primary">
+      <a href="#work" data-nav data-hover><span class="bar__n">01</span>Work</a>
+      <a href="#about" data-nav data-hover><span class="bar__n">02</span>About</a>
+      <a href="#experience" data-nav data-hover><span class="bar__n">03</span>Experience</a>
+      <a href="#archive" data-nav data-hover><span class="bar__n">04</span>Archive</a>
+      <a href="#contact" data-nav data-hover><span class="bar__n">05</span>Contact</a>
+      <span class="bar__ink" id="tabInk" aria-hidden="true"></span>
     </nav>
-
-    <div class="header__clock" id="headerClock" aria-hidden="true"></div>
-
-    <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="menu" data-hover>
-      <span class="nav-toggle__txt"><span>Menu</span><span aria-hidden="true">Close</span></span>
-      <span class="nav-toggle__icon"><i></i><i></i></span>
+    <button class="bar__theme mono" id="themeToggle" type="button" data-hover aria-pressed="false">
+      <span class="bar__theme-lamp" aria-hidden="true"></span><span>Lights</span><b id="themeState">[Off]</b>
+      <span class="sr-only" id="themeLabel">Switch to light theme</span>
     </button>
+    <button class="bar__menu mono" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu" data-hover>
+      <span class="bar__menu-txt"><span>Menu</span><span aria-hidden="true">Close</span></span>
+      <span class="bar__menu-ico" aria-hidden="true"><i></i><i></i></span>
+    </button>
+    <div class="bar__tape" aria-hidden="true"><span id="tapeBar"></span></div>
   </header>
 
-  <!-- Scroll progress -->
-  <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
-
-  <!-- Fullscreen overlay menu (mobile) -->
+  <!-- Menu (small screens): a red signal field -->
   <nav class="menu" id="menu" aria-label="Menu" aria-hidden="true">
-    <div class="menu__bg"></div>
+    <div class="menu__field" aria-hidden="true"></div>
     <div class="menu__inner">
+      <p class="menu__osd mono"><span>Channel select</span><span id="menuClock">--:--:-- IST</span></p>
       <ul class="menu__list">
-        <li class="menu__item"><a href="#about" data-menu data-hover><span class="menu__num">01</span><span class="menu__txt">About</span></a></li>
-        <li class="menu__item"><a href="#work" data-menu data-hover><span class="menu__num">02</span><span class="menu__txt">Work</span></a></li>
-        <li class="menu__item"><a href="#archive" data-menu data-hover><span class="menu__num">03</span><span class="menu__txt">Archive</span></a></li>
-        <li class="menu__item"><a href="#contact" data-menu data-hover><span class="menu__num">04</span><span class="menu__txt">Contact</span></a></li>
+        <li><a href="#work" data-menu><span class="mono">01</span><span class="menu__txt">Work</span></a></li>
+        <li><a href="#about" data-menu><span class="mono">02</span><span class="menu__txt">About</span></a></li>
+        <li><a href="#experience" data-menu><span class="mono">03</span><span class="menu__txt">Experience</span></a></li>
+        <li><a href="#archive" data-menu><span class="mono">04</span><span class="menu__txt">Archive</span></a></li>
+        <li><a href="#contact" data-menu><span class="mono">05</span><span class="menu__txt">Contact</span></a></li>
       </ul>
       <div class="menu__foot">
-        <a class="menu__mail" href="mailto:dhrumilkadchha@gmail.com" data-hover>dhrumilkadchha@gmail.com</a>
-        <div class="menu__socials">
-          <a href="https://www.instagram.com/photos.labyrinth/" target="_blank" rel="noopener" data-hover>Instagram</a>
-          <a href="https://www.linkedin.com/in/dhrumilkadchha/" target="_blank" rel="noopener" data-hover>LinkedIn</a>
-          <a href="https://x.com/dhrumil_kadchha" target="_blank" rel="noopener" data-hover>X</a>
+        <a class="menu__mail" href="mailto:dhrumilkadchha@gmail.com">dhrumilkadchha@gmail.com</a>
+        <div class="menu__socials mono">
+          <a href="https://github.com/dkadchha2845" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://www.linkedin.com/in/dhrumilkadchha/" target="_blank" rel="noopener">LinkedIn</a>
+          <a href="https://www.instagram.com/photos.labyrinth/" target="_blank" rel="noopener">Instagram</a>
+          <a href="https://x.com/dhrumil_kadchha" target="_blank" rel="noopener">X</a>
         </div>
-        <span class="menu__clock mono" id="menuClock">--:--:-- IST</span>
       </div>
     </div>
   </nav>
 
   <main id="top">
-    <!-- Interactive Background Glow -->
-    <div class="cursor-glow" id="cursorGlow"></div>
 
-    <!-- ============ HERO ============ -->
-    <section class="hero" id="hero">
-      <canvas id="webgl" aria-hidden="true"></canvas>
+    <!-- ============ 01 · SIGNAL (hero) ============ -->
+    <section class="hero" id="hero" aria-label="Introduction">
+      <div class="hero__vignette" aria-hidden="true"></div>
 
-      <div class="hero__content">
-        <div class="hero__eyebrow reveal-line">
-          <span>UI/UX Designer</span>
-          <span class="hero__eyebrow-divider">&</span>
-          <span>Photographer</span>
-        </div>
-        <h1 class="hero__title" aria-label="Dhrumil Kadchha">
-          <span class="hero__line"><span class="split" data-split>DHRUMIL</span></span>
-          <span class="hero__line hero__line--offset"><span class="split" data-split>KADCHHA</span></span>
+      <!-- technical annotations, like a figure on a drawing sheet -->
+      <div class="hero__osd mono" aria-hidden="true">
+        <p class="osd osd--tl"><span>Fig. 01 — Portfolio</span><span>Design / Code / Lens</span><span>Operator: D. Kadchha</span></p>
+        <p class="osd osd--tr"><span>12°58′N 77°35′E</span><span>Bengaluru, IN</span><span id="heroClock">--:--:-- IST</span></p>
+        <p class="osd osd--bl"><span>Since 2023</span><span>B.Tech CSE ’27 · DSU</span></p>
+        <p class="osd osd--br"><span>Trk 01 / 07</span><span>Chk: Pass</span></p>
+      </div>
+
+      <div class="hero__grid">
+        <p class="hero__kicker mono"><span class="hero__ch">CH 01</span><span>Signal</span><span class="hero__kicker-rule" aria-hidden="true"></span><span>Portfolio MMXXVI</span></p>
+
+        <h1 class="hero__name" aria-label="Dhrumil Kadchha">
+          <span class="hero__line hero__line--a" aria-hidden="true"><span class="hero__word" data-echo="DHRUMIL">DHRUMIL</span></span>
+          <span class="hero__line hero__line--b" aria-hidden="true"><span class="hero__word" data-echo="KADCHHA">KADCHHA</span></span>
         </h1>
-        <div class="hero__bottom">
-          <p class="hero__desc reveal-line">Designing interfaces with intent.<br/>Capturing light in between.</p>
-          <div class="hero__scroll reveal-line">
-            <span>Scroll</span>
-            <div class="hero__scroll-track"><div class="hero__scroll-thumb"></div></div>
+
+        <!-- The monitor: the portrait as a dithered signal. The cursor is a
+             loupe that develops the real photograph under it (js/lens.js). -->
+        <figure class="monitor" id="monitor" data-hover-label="Develop">
+          <div class="monitor__screen">
+            <img class="monitor__img" id="lensImg" src="images/about/portrait.jpg" alt="Portrait of Dhrumil Kadchha in a black leather jacket" width="1200" height="1600" decoding="async" />
+            <canvas class="monitor__gl" id="lensGl" aria-hidden="true"></canvas>
+            <span class="monitor__cross monitor__cross--tl" aria-hidden="true"></span>
+            <span class="monitor__cross monitor__cross--tr" aria-hidden="true"></span>
+            <span class="monitor__cross monitor__cross--bl" aria-hidden="true"></span>
+            <span class="monitor__cross monitor__cross--br" aria-hidden="true"></span>
           </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ MARQUEE ============ -->
-    <div class="marquee" aria-hidden="true">
-      <div class="marquee__track" id="marqueeTrack">
-        <div class="marquee__group">
-          <span>Product Design</span><em>✦</em><span>UX Research</span><em>✦</em><span>Photography</span><em>✦</em><span>Interaction</span><em>✦</em><span>Design Systems</span><em>✦</em>
-        </div>
-        <div class="marquee__group">
-          <span>Product Design</span><em>✦</em><span>UX Research</span><em>✦</em><span>Photography</span><em>✦</em><span>Interaction</span><em>✦</em><span>Design Systems</span><em>✦</em>
-        </div>
-      </div>
-    </div>
-
-    <!-- ============ ABOUT ============ -->
-    <section class="about" id="about">
-      <div class="about__index mono">01 / Manifesto</div>
-      <p class="about__text" data-lines>
-        I'm a designer who believes the best interfaces feel inevitable — and a photographer who knows the best frames are never planned. Two crafts, one obsession: <span class="serif">noticing what others miss.</span>
-      </p>
-      <div class="about__meta">
-        <div class="about__meta-item reveal-line"><span class="mono">Based in</span><strong>Bangalore, India ・ Working worldwide</strong></div>
-        <div class="about__meta-item reveal-line"><span class="mono">Focus</span><strong>Product, Brand, Lens</strong></div>
-        <div class="about__meta-item reveal-line"><span class="mono">Since</span><strong>2023</strong></div>
-      </div>
-
-      <!-- Profile -->
-      <div class="profile">
-        <figure class="profile__media" id="profileMedia">
-          <div class="profile__imgwrap">
-            <img src="images/about/portrait.jpg" alt="Portrait of Dhrumil Kadchha" width="1200" height="1600" loading="lazy" decoding="async"/>
-          </div>
-          <figcaption class="meta-text">Dhrumil Kadchha&nbsp;· Bangalore&nbsp;· 2026</figcaption>
+          <span class="flag" style="--fx:-12%;--fy:6%"><i></i>Product designer</span>
+          <span class="flag" style="--fx:-20%;--fy:34%"><i></i>Full-stack · SDE</span>
+          <span class="flag" style="--fx:-9%;--fy:58%"><i></i>Agentic AI engineer</span>
+          <span class="flag flag--solid" style="--fx:38%;--fy:80%"><i></i>Photographer</span>
+          <figcaption class="monitor__cap mono"><span><i class="rec-dot"></i>Cam 01</span><span class="monitor__hint">Hover to develop</span></figcaption>
         </figure>
 
-        <div class="profile__body">
-          <div class="profile__block reveal-line">
-            <h3 class="mono">What I do</h3>
-            <p>I design digital experiences that balance clarity, aesthetics, and usability — creating interfaces, systems, and visual identities that feel intuitive and meaningful.</p>
-          </div>
-          <div class="profile__block reveal-line">
-            <h3 class="mono">My background</h3>
-            <p>Coming from a technology and creative background, I've worked across interface design, development, branding, and experience-driven projects — combining structured thinking with creative exploration.</p>
-          </div>
-          <div class="profile__block reveal-line">
-            <h3 class="mono">My approach</h3>
-            <p>Design is more than aesthetics — it is communication, intention, and problem-solving. I listen, experiment, and refine to create experiences that feel simple, thoughtful, and lasting.</p>
-          </div>
+        <div class="hero__intro">
+          <p class="hero__lead">I design interfaces with intent, build the AI products behind them end to end, and <em>capture light in between.</em></p>
+          <p class="hero__now mono" aria-live="off"><span class="hero__now-k">Now showing</span><span class="hero__now-v" id="roleSlot">UI/UX Designer</span></p>
+          <p class="hero__status"><i class="rec-dot"></i><span>Open for freelance &amp; collaborations<span class="hero__status-loc">Bengaluru, India · working worldwide</span></span></p>
+        </div>
 
-          <ol class="profile__career" aria-label="Career timeline">
-            <li class="career-row"><span class="career-row__year mono">2023 — Present</span><span class="career-row__what">Computer Engineering + Creative Design Exploration</span></li>
-            <li class="career-row"><span class="career-row__year mono">2024 — Present</span><span class="career-row__what">UI/UX, Web &amp; Product Design Projects</span></li>
-            <li class="career-row"><span class="career-row__year mono">2025 — Present</span><span class="career-row__what">Creative Direction &amp; Event Experience — <span class="serif">Blends</span></span></li>
-            <li class="career-row"><span class="career-row__year mono">Present</span><span class="career-row__what">Independent Designer &amp; Digital Creator</span></li>
-          </ol>
+        <nav class="hero__keys" aria-label="Jump to a section">
+          <a class="key" href="#work" data-hover><span class="key__n mono">01</span><span class="key__t">Selected work</span><span class="key__a" aria-hidden="true">↓</span></a>
+          <a class="key" href="#about" data-hover><span class="key__n mono">02</span><span class="key__t">About</span><span class="key__a" aria-hidden="true">↓</span></a>
+          <a class="key key--red" href="#contact" data-hover><span class="key__n mono">05</span><span class="key__t">Contact</span><span class="key__a" aria-hidden="true">↗</span></a>
+        </nav>
+
+        <a class="hero__scroll mono" href="#darkroom" data-hover aria-label="Scroll to the next chapter">
+          <span class="hero__scroll-t">Scroll</span>
+          <span class="hero__scroll-track" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="hero__scroll-t">to tune in</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- ============ 02 · DARKROOM ============
+         Chapter transition. The safelight is the ScrollGradientReveal
+         component (components/ui, mounted by js/islands/darkroom.js); the
+         prints on the line are lit only where the light has reached them
+         (they multiply against it) and develop as you scroll
+         (js/darkroom.js). No text: the room tells it. -->
+    <section class="darkroom" id="darkroom" aria-label="Darkroom: two crafts developing side by side" style="--len:3.2">
+      <div class="darkroom__track">
+        <div id="darkroom-root" class="darkroom__gl" data-scroll="3.2"></div>
+        <div class="darkroom__fallback" aria-hidden="true"></div>
+
+        <!-- layer 1: the prints (multiply against the light) -->
+        <div class="darkroom__layer darkroom__layer--prints" aria-hidden="true">
+          <div class="darkroom__stage">
+            <div class="dr-line" id="drLine">
+              <figure class="print" style="--i:0"><div class="print__paper"><img src="images/archive/thumb/p016.jpg" alt="" decoding="async" /></div></figure>
+              <figure class="print print--ui" style="--i:1"><div class="print__paper"><img src="images/work/traffic-ai.jpg?v=6" alt="" decoding="async" /></div></figure>
+              <figure class="print" style="--i:2"><div class="print__paper"><img src="images/archive/thumb/p021.jpg" alt="" decoding="async" /></div></figure>
+              <figure class="print print--ui" style="--i:3"><div class="print__paper"><img src="images/work/meteor-madness.jpg?v=6" alt="" decoding="async" /></div></figure>
+              <figure class="print" style="--i:4"><div class="print__paper"><img src="images/archive/thumb/p025.jpg" alt="" decoding="async" /></div></figure>
+            </div>
+            <!-- the last print, still in the tray: the portrait from the monitor, developed -->
+            <div class="tray"><i></i></div>
+            <figure class="tray-print" id="drTrayPrint"><div class="print__paper"><img src="images/about/portrait.jpg" alt="" decoding="async" /></div></figure>
+          </div>
+        </div>
+
+        <!-- layer 2: wire, pegs, marks and the room's read-outs (normal blend) -->
+        <div class="darkroom__layer darkroom__layer--ui">
+          <div class="darkroom__stage">
+            <svg class="wire" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path id="drWire" d="M-20 14 Q 500 92 1020 14" /></svg>
+            <div class="pegs" id="drPegs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="dr-osd mono" aria-hidden="true">
+              <p class="dr-osd__tl"><span>CH 02</span><span>Darkroom</span></p>
+              <p class="dr-osd__tr"><span class="dr-lamp" id="drLamp"><i></i>Safelight <b>Off</b></span></p>
+              <p class="dr-osd__bl"><span>Dev</span><span id="drTimer">00:00</span><span class="dr-osd__dim">20°C · Tray 1</span></p>
+              <p class="dr-osd__br"><span>Prints</span><span id="drCount">00 / 06</span></p>
+            </div>
+            <div class="dr-end" id="drEnd">
+              <a class="dr-end__link mono" href="#work" data-hover>Interfaces <span aria-hidden="true">↓</span></a>
+              <span class="dr-end__x" aria-hidden="true">×</span>
+              <a class="dr-end__link mono" href="#archive" data-hover>Photographs <span aria-hidden="true">↓</span></a>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- ============ SELECTED WORK ============ -->
-    <section class="work" id="work">
-      <div class="work__head">
-        <div class="about__index mono">02 / Selected Work</div>
-        <h2 class="section-title"><span class="split" data-split>WORK</span></h2>
-      </div>
+    <!-- ============ 03 · WORK ============ -->
+    <section class="work" id="work" aria-labelledby="workTitle">
+      <div class="bands" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 
-      <!-- Liquid-glass carousel (js/glass-carousel.js). The cards below stay as the
-           no-WebGL fallback and as the source of each project's copy. -->
-      <div class="glass" id="workGlass" hidden>
-        <div class="glass__stage" id="glassStage" tabindex="0" role="region" aria-roledescription="carousel"
-             aria-label="Selected work. Left and right arrows browse, Enter focuses and opens a project, Escape steps back."></div>
-        <p class="glass__title" id="glassTitle" aria-hidden="true"></p>
-        <p class="glass__count mono" id="glassCount" aria-hidden="true"></p>
-        <div class="glass__info" id="glassInfo" aria-hidden="true">
-          <p class="glass__desc" id="glassDesc"></p>
-          <div class="glass__row">
-            <div class="glass__tags" id="glassTags"></div>
-            <button class="glass__open" id="glassOpen" type="button" tabindex="-1" data-hover>
-              <span>Open case study</span>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      <header class="sec-head">
+        <p class="sec-head__label mono"><span>(03)</span><span>Work</span></p>
+        <h2 class="sec-title" id="workTitle"><span class="sec-title__l" data-split>Selected</span> <span class="sec-title__l sec-title__l--i"><em>work</em></span></h2>
+        <p class="sec-head__meta mono"><span>04 case studies</span><span>13 repositories</span><span>2024 — 2026</span></p>
+      </header>
+
+      <div class="cases">
+        <!-- 01 · Traffic AI: the widest slot -->
+        <article class="slot slot--a" data-project="traffic-ai">
+          <button class="slot__media" type="button" data-open="traffic-ai" data-hover-label="Open" aria-label="Open case study: Traffic AI">
+            <span class="slot__img"><img src="images/work/traffic-ai-wide.jpg?v=6" alt="Traffic AI command map of Bengaluru with congestion, an emergency corridor and a 24-hour forecast" width="1600" height="1000" loading="lazy" decoding="async" /></span>
+            <span class="slot__frame" aria-hidden="true"></span>
+            <span class="flag flag--on" style="--fx:28px;--fy:-12px"><i></i>Live system</span>
+          </button>
+          <div class="slot__body">
+            <p class="slot__index mono"><span class="slot__no">01</span><span>AI · Dashboard · Data viz</span></p>
+            <h3 class="slot__title">Traffic AI</h3>
+            <p class="slot__kind">Neural traffic command for Bengaluru</p>
+            <p class="slot__desc">An AI-powered traffic platform that predicts, monitors and optimizes urban mobility in real time: live telemetry across junctions, emergency green-wave corridors for ambulances, and a RAG assistant over the city's traffic history.</p>
+            <dl class="slot__stats">
+              <div><dt>Vehicles tracked</dt><dd>3.2M+</dd></div>
+              <div><dt>Avg wait time</dt><dd>−24%</dd></div>
+              <div><dt>Vision</dt><dd>YOLOv8</dd></div>
+            </dl>
+            <p class="slot__tags mono"><span>React</span><span>FastAPI</span><span>Supabase</span><span>YOLOv8</span></p>
+            <p class="slot__links">
+              <button class="link-btn" type="button" data-open="traffic-ai" data-hover>Case study</button>
+              <a class="link-btn" href="https://traffic-ai-two.vercel.app" target="_blank" rel="noopener" data-hover>Live <span aria-hidden="true">↗</span></a>
+              <a class="link-btn" href="https://github.com/dkadchha2845/Traffic.AI" target="_blank" rel="noopener" data-hover>GitHub <span aria-hidden="true">↗</span></a>
+            </p>
+          </div>
+        </article>
+
+        <!-- 02 · Meteor Madness: the award, mirrored -->
+        <article class="slot slot--b" data-project="meteor-madness">
+          <button class="slot__media" type="button" data-open="meteor-madness" data-hover-label="Open" aria-label="Open case study: Meteor Madness">
+            <span class="slot__img"><img src="images/work/meteor-madness-wide.jpg?v=6" alt="Meteor Madness impact model: asteroid trajectory to Earth with crater and energy readouts" width="1600" height="1000" loading="lazy" decoding="async" /></span>
+            <span class="slot__frame" aria-hidden="true"></span>
+            <span class="flag flag--solid" style="--fx:28px;--fy:-12px"><i></i>NASA Space Apps 2025 · Global Nominee</span>
+          </button>
+          <div class="slot__body">
+            <p class="slot__index mono"><span class="slot__no">02</span><span>Simulation · Data viz · WebGL</span></p>
+            <h3 class="slot__title">Meteor Madness</h3>
+            <p class="slot__kind">Asteroid impact simulator</p>
+            <p class="slot__desc">Built for the NASA Space Apps Challenge 2025 with team NULL and Void: real-time near-Earth-object tracking and impact prediction, from real NASA data. Configure size, velocity, angle and composition, and watch the outcome.</p>
+            <dl class="slot__stats">
+              <div><dt>Space Apps</dt><dd>2025</dd></div>
+              <div><dt>Result</dt><dd>Global nominee</dd></div>
+              <div><dt>Orbital sim</dt><dd>3D</dd></div>
+            </dl>
+            <p class="slot__tags mono"><span>TypeScript</span><span>WebGL</span><span>NASA NEO data</span></p>
+            <p class="slot__links">
+              <button class="link-btn" type="button" data-open="meteor-madness" data-hover>Case study</button>
+              <a class="link-btn" href="https://github.com/dkadchha2845/Meteor-Madness-NASA-Space-Apps-2025-NULL-and-Void" target="_blank" rel="noopener" data-hover>GitHub <span aria-hidden="true">↗</span></a>
+            </p>
+          </div>
+        </article>
+
+        <!-- 03 + 04 · Blends: a staggered pair -->
+        <div class="pair">
+          <article class="slot slot--c" data-project="blends-website">
+            <button class="slot__media" type="button" data-open="blends-website" data-hover-label="Open" aria-label="Open case study: Blends">
+              <span class="slot__img"><img src="images/work/blends-website.jpg?v=6" alt="Blends landing page drawn as a spec sheet: hero, event cards and campus clubs" width="1080" height="1320" loading="lazy" decoding="async" /></span>
+              <span class="slot__frame" aria-hidden="true"></span>
             </button>
-          </div>
+            <div class="slot__body">
+              <p class="slot__index mono"><span class="slot__no">03</span><span>Product · Web · System</span></p>
+              <h3 class="slot__title">Blends</h3>
+              <p class="slot__kind">Campus event ecosystem</p>
+              <p class="slot__desc">A college event platform that connects students with experiences, clubs and communities in one place, designed from the ground up.</p>
+              <dl class="slot__stats">
+                <div><dt>Colleges</dt><dd>20+</dd></div>
+                <div><dt>Partners</dt><dd>50+</dd></div>
+                <div><dt>Students</dt><dd>10k+</dd></div>
+              </dl>
+              <p class="slot__links"><button class="link-btn" type="button" data-open="blends-website" data-hover>Case study</button></p>
+            </div>
+          </article>
+
+          <article class="slot slot--d" data-project="blends-app">
+            <button class="slot__media" type="button" data-open="blends-app" data-hover-label="Open" aria-label="Open case study: Blends App">
+              <span class="slot__img"><img src="images/work/blends-app.jpg?v=6" alt="Blends App flow from the Explore screen to a ticket in My Tickets" width="1080" height="1320" loading="lazy" decoding="async" /></span>
+              <span class="slot__frame" aria-hidden="true"></span>
+            </button>
+            <div class="slot__body">
+              <p class="slot__index mono"><span class="slot__no">04</span><span>Mobile · Prototype · iOS</span></p>
+              <h3 class="slot__title">Blends App</h3>
+              <p class="slot__kind">The campus experience, screen by screen</p>
+              <p class="slot__desc">One app to discover events, join clubs, access perks and keep digital passes, prototyped flow by flow from Explore to My Tickets.</p>
+              <p class="slot__links"><button class="link-btn" type="button" data-open="blends-app" data-hover>Case study</button></p>
+            </div>
+          </article>
         </div>
-        <button class="glass__close mono" id="glassClose" type="button" tabindex="-1" data-hover aria-label="Back to all projects">Close</button>
-        <p class="glass__hint mono" aria-hidden="true">Drag or click a project</p>
-        <p class="sr-only" id="glassLive" aria-live="polite"></p>
       </div>
 
-      <div class="work__pin" id="workPin">
-        <div class="work__track" id="workTrack">
-          <article class="work-card" data-project="blends-website" data-hover-label="OPEN" tabindex="0" role="button" aria-label="Open case study: Blends">
-            <div class="work-card__img"><img src="images/work/blends-website.jpg?v=4" alt="Blends landing page drawn as a spec sheet: hero, event cards and campus clubs" width="1080" height="1320" loading="eager" decoding="async"/></div>
-            <div class="work-card__info">
-              <span class="mono work-card__num">001</span>
-              <h3>Blends</h3>
-              <p>Designing a campus event discovery platform from the ground up</p>
-              <div class="work-card__tags"><span>Product</span><span>Web</span><span>System</span></div>
-            </div>
-          </article>
-          <article class="work-card" data-project="traffic-ai" data-hover-label="OPEN" tabindex="0" role="button" aria-label="Open case study: Traffic AI">
-            <div class="work-card__img"><img src="images/work/traffic-ai.jpg?v=4" alt="Traffic AI command map of Bengaluru with congestion, an emergency corridor and a 24-hour forecast" width="1080" height="1320" loading="lazy" decoding="async"/></div>
-            <div class="work-card__info">
-              <span class="mono work-card__num">002</span>
-              <h3>Traffic AI</h3>
-              <p>Orchestrating city traffic with autonomous agentic AI</p>
-              <div class="work-card__tags"><span>AI</span><span>Dashboard</span><span>DataViz</span></div>
-            </div>
-          </article>
-          <article class="work-card" data-project="meteor-madness" data-hover-label="OPEN" tabindex="0" role="button" aria-label="Open case study: Meteor Madness">
-            <div class="work-card__img"><img src="images/work/meteor-madness.jpg?v=4" alt="Meteor Madness impact model: asteroid trajectory to Earth with crater and energy readouts" width="1080" height="1320" loading="lazy" decoding="async"/></div>
-            <div class="work-card__info">
-              <span class="mono work-card__num">003</span>
-              <h3>Meteor Madness</h3>
-              <p>Simulating asteroid impacts with real NASA data</p>
-              <div class="work-card__tags"><span>DataViz</span><span>Simulation</span><span>NASA</span></div>
-            </div>
-          </article>
-          <article class="work-card" data-project="blends-app" data-hover-label="OPEN" tabindex="0" role="button" aria-label="Open case study: Blends App">
-            <div class="work-card__img"><img src="images/work/blends-app.jpg?v=4" alt="Blends App flow from the Explore screen to a ticket in My Tickets" width="1080" height="1320" loading="lazy" decoding="async"/></div>
-            <div class="work-card__info">
-              <span class="mono work-card__num">004</span>
-              <h3>Blends App</h3>
-              <p>Prototyping the campus event experience, screen by screen</p>
-              <div class="work-card__tags"><span>Mobile</span><span>Prototype</span><span>iOS</span></div>
-            </div>
-          </article>
-        
+      <!-- Build log: every public repository, in order of weight -->
+      <div class="builds" id="builds">
+        <header class="builds__head">
+          <p class="sec-head__label mono"><span>(03.2)</span><span>Build log</span></p>
+          <h3 class="builds__title">Everything on <em>GitHub</em></h3>
+          <a class="link-btn link-btn--red" href="https://github.com/dkadchha2845?tab=repositories" target="_blank" rel="noopener" data-hover>All repositories <span aria-hidden="true">↗</span></a>
+        </header>
+        <ol class="builds__list" id="buildList"></ol>
+        <noscript><p class="meta-text">The full list lives at <a href="https://github.com/dkadchha2845?tab=repositories">github.com/dkadchha2845</a>.</p></noscript>
+      </div>
+    </section>
+
+    <!-- ============ 04 · ABOUT ============ -->
+    <section class="about" id="about" aria-labelledby="aboutTitle">
+      <header class="sec-head sec-head--tight">
+        <p class="sec-head__label mono"><span>(04)</span><span>About</span></p>
+        <h2 class="sr-only" id="aboutTitle">About Dhrumil</h2>
+      </header>
+
+      <div class="about__grid">
+        <p class="manifesto" data-lines>I'm a designer who believes the best interfaces feel inevitable — and a photographer who knows the best frames are never planned. Two crafts, one obsession: <em>noticing what others miss.</em></p>
+
+        <div class="about__side">
+          <p class="about__bio">Full-stack developer and AI engineer in Bengaluru, final-year B.Tech CSE at DSU. I build agentic AI and LLM-powered products end to end, and design the interfaces people use them through.</p>
+
+          <!-- where design, product and code overlap -->
+          <figure class="venn" aria-label="Where I work: the overlap of design, product thinking and code">
+            <svg viewBox="0 0 300 262" aria-hidden="true">
+              <circle class="venn__c" cx="110" cy="96" r="78" />
+              <circle class="venn__c" cx="190" cy="96" r="78" />
+              <circle class="venn__c" cx="150" cy="164" r="78" />
+              <path class="venn__core" d="M112 95.9 A78 78 0 0 1 188 95.9 A78 78 0 0 1 150 162.96 A78 78 0 0 1 112 95.9 Z" />
+              <text class="venn__t" x="4" y="14">Design</text>
+              <text class="venn__t" x="296" y="14" text-anchor="end">Product</text>
+              <text class="venn__t" x="150" y="258" text-anchor="middle">Code</text>
+              <text class="venn__k" x="150" y="123" text-anchor="middle">DK</text>
+            </svg>
+          </figure>
+        </div>
+      </div>
+
+      <!-- spec sheet -->
+      <dl class="spec" aria-label="At a glance">
+        <span class="spec__x spec__x--tl" aria-hidden="true"></span><span class="spec__x spec__x--tr" aria-hidden="true"></span>
+        <span class="spec__x spec__x--bl" aria-hidden="true"></span><span class="spec__x spec__x--br" aria-hidden="true"></span>
+        <div class="spec__cell"><dt class="mono">Based in</dt><dd>Bengaluru, India<span>Working worldwide</span></dd></div>
+        <div class="spec__cell"><dt class="mono">Education</dt><dd>B.Tech, Computer Science &amp; Engineering<span>DSU · Class of ’27</span></dd></div>
+        <div class="spec__cell"><dt class="mono">Focus</dt><dd>Product · Code · Lens<span>Since 2023</span></dd></div>
+        <div class="spec__cell"><dt class="mono">Cameras</dt><dd>Nikon D5100 · iPhone 15<span>50mm f/1.8 · 55–200mm</span></dd></div>
+        <div class="spec__cell spec__cell--red"><dt class="mono">Status</dt><dd><i class="rec-dot"></i>Open for work<span>Freelance &amp; collaborations</span></dd></div>
+      </dl>
+
+      <div class="blocks">
+        <article class="tenet">
+          <p class="tenet__n mono">A / What I do</p>
+          <h3 class="tenet__h">Interfaces that feel intuitive</h3>
+          <p class="tenet__p">I design digital experiences that balance clarity, aesthetics and usability — interfaces, systems and visual identities that feel intuitive and meaningful.</p>
+        </article>
+        <article class="tenet">
+          <p class="tenet__n mono">B / Background</p>
+          <h3 class="tenet__h">Technology and craft</h3>
+          <p class="tenet__p">Coming from a technology and creative background, I've worked across interface design, development, branding and experience-driven projects — structured thinking with creative exploration.</p>
+        </article>
+        <article class="tenet">
+          <p class="tenet__n mono">C / Approach</p>
+          <h3 class="tenet__h">Listen, experiment, refine</h3>
+          <p class="tenet__p">Design is more than aesthetics — it is communication, intention and problem-solving. I listen, experiment and refine to make experiences that feel simple, thoughtful and lasting.</p>
+        </article>
+      </div>
+
+      <div class="interests">
+        <div class="interests__col">
+          <p class="mono">Design interests</p>
+          <ul><li>Product &amp; interface design</li><li>Design systems</li><li>Interaction &amp; motion</li><li>Visual identity</li><li>Night, street &amp; travel photography</li></ul>
+        </div>
+        <div class="interests__col">
+          <p class="mono">Development interests</p>
+          <ul><li>Agentic AI &amp; multi-agent systems</li><li>LLM products you can verify</li><li>Real-time data &amp; dashboards</li><li>Creative WebGL on the web</li><li>Honest evaluation of AI</li></ul>
         </div>
       </div>
     </section>
 
-    
-    <!-- ============ PHOTO ARCHIVE ============ -->
-    <section class="archive" id="archive">
-      <div class="archive__head">
-        <div class="about__index mono">03 / Photo Archives</div>
-        <h2 class="section-title"><span class="split" data-split>ARCHIVES</span></h2>
-        <p class="archive__sub reveal-line">Frames collected between projects. <span class="serif">Scroll to develop the contact sheet.</span></p>
+    <!-- ============ 05 · EXPERIENCE ============ -->
+    <section class="xp" id="experience" aria-labelledby="xpTitle">
+      <div class="xp__grid">
+        <header class="xp__label">
+          <p class="sec-head__label mono"><span>(05)</span><span>Experience</span></p>
+          <h2 class="xp__title" id="xpTitle">Experience</h2>
+          <p class="xp__note meta-text">Roles, recognition and study, newest first.</p>
+        </header>
+
+        <ol class="xp__list" id="xpList">
+          <span class="xp__rail" aria-hidden="true"><i id="xpRail"></i></span>
+          <li class="xp-row">
+            <span class="xp-row__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M14 7v10" stroke-dasharray="2 2"/></svg></span>
+            <div class="xp-row__main">
+              <p class="xp-row__head"><b>Blends</b><span> · Creative Direction &amp; Event Experience</span></p>
+              <p class="xp-row__desc">Designing a campus event discovery platform from the ground up: the website and the app, for 20+ colleges, 50+ partners and 10k+ students.</p>
+              <p class="xp-row__tech mono">Product design · Design system · Web · iOS prototype</p>
+            </div>
+            <p class="xp-row__date mono">2025 — Now</p>
+          </li>
+          <li class="xp-row">
+            <span class="xp-row__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 19l4-1 10-10-3-3L6 15z"/><path d="M14 7l3 3"/></svg></span>
+            <div class="xp-row__main">
+              <p class="xp-row__head"><b>Independent</b><span> · Designer &amp; Digital Creator</span></p>
+              <p class="xp-row__desc">UI/UX, web and product design projects, built end to end: client sites like MedHire, internal tools like Mindteck Workspace Central, and AI products like AegisAI and FinWise.</p>
+              <p class="xp-row__tech mono">Figma · Next.js · React · FastAPI · LangGraph</p>
+            </div>
+            <p class="xp-row__date mono">2024 — Now</p>
+          </li>
+          <li class="xp-row">
+            <span class="xp-row__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-25 12 12)"/><circle cx="19.5" cy="8.6" r="1.2" fill="currentColor" stroke="none"/></svg></span>
+            <div class="xp-row__main">
+              <p class="xp-row__head"><b>NASA Space Apps Challenge</b><span> · Global Nominee</span></p>
+              <p class="xp-row__desc">Meteor Madness with team NULL and Void: an asteroid impact simulator built on real NASA near-Earth-object data.</p>
+              <p class="xp-row__tech mono">TypeScript · WebGL · NASA NEO data</p>
+            </div>
+            <p class="xp-row__date mono">2025</p>
+          </li>
+          <li class="xp-row">
+            <span class="xp-row__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg></span>
+            <div class="xp-row__main">
+              <p class="xp-row__head"><b>DSU</b><span> · B.Tech, Computer Science &amp; Engineering</span></p>
+              <p class="xp-row__desc">Final-year computer engineering in Bengaluru, alongside creative design exploration.</p>
+              <p class="xp-row__tech mono">Class of ’27 · Bengaluru</p>
+            </div>
+            <p class="xp-row__date mono">2023 — 2027</p>
+          </li>
+          <li class="xp-row">
+            <span class="xp-row__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3l3.5 7.5M21 12l-7.5 3.5M12 21l-3.5-7.5M3 12l7.5-3.5"/></svg></span>
+            <div class="xp-row__main">
+              <p class="xp-row__head"><b>Photography</b><span> · @photos.labyrinth</span></p>
+              <p class="xp-row__desc">Night, street and travel frames on a Nikon D5100 and an iPhone 15. Sixty of them live in the archive.</p>
+              <p class="xp-row__tech mono">Nikon D5100 · 50mm f/1.8 · iPhone 15</p>
+            </div>
+            <p class="xp-row__date mono">2021 — Now</p>
+          </li>
+        </ol>
       </div>
 
-      <!-- Scatter -> contact sheet (scroll experience) -->
+      <!-- recognition, by the numbers -->
+      <div class="numbers" aria-label="By the numbers">
+        <div class="num"><p class="num__v" data-count="10" data-suffix="K+">10K+</p><p class="num__k mono">Students on Blends</p></div>
+        <div class="num"><p class="num__v" data-count="20" data-suffix="+">20+</p><p class="num__k mono">Colleges onboarded</p></div>
+        <div class="num num--red"><p class="num__v" data-count="2025">2025</p><p class="num__k mono">NASA Space Apps · Global Nominee</p></div>
+        <div class="num"><p class="num__v" data-count="60">60</p><p class="num__k mono">Frames in the archive</p></div>
+      </div>
+
+      <!-- capabilities: what I reach for, grouped -->
+      <div class="caps" id="capabilities">
+        <header class="caps__head">
+          <p class="sec-head__label mono"><span>(05.2)</span><span>Capabilities</span></p>
+          <h3 class="caps__title">What I reach for</h3>
+        </header>
+        <ol class="caps__list">
+          <li class="cap">
+            <p class="cap__n mono">01</p>
+            <h4 class="cap__h">Product &amp; UI/UX design</h4>
+            <p class="cap__tools"><span>Figma</span><span>Design systems</span><span>Prototyping</span><span>UX research</span><span>Interaction design</span><span>Visual identity</span></p>
+          </li>
+          <li class="cap">
+            <p class="cap__n mono">02</p>
+            <h4 class="cap__h">Frontend</h4>
+            <p class="cap__tools"><span>React</span><span>Next.js</span><span>TypeScript</span><span>JavaScript</span><span>Tailwind CSS</span><span>GSAP</span><span>Framer Motion</span><span>Lenis</span></p>
+          </li>
+          <li class="cap">
+            <p class="cap__n mono">03</p>
+            <h4 class="cap__h">Backend &amp; data</h4>
+            <p class="cap__tools"><span>Python</span><span>FastAPI</span><span>Node.js</span><span>Express</span><span>Supabase</span><span>PostgreSQL</span><span>MongoDB</span><span>Redis</span><span>Celery</span><span>BullMQ</span><span>Elasticsearch</span></p>
+          </li>
+          <li class="cap">
+            <p class="cap__n mono">04</p>
+            <h4 class="cap__h">AI &amp; machine learning</h4>
+            <p class="cap__tools"><span>LangGraph</span><span>LangChain</span><span>PyTorch</span><span>Transformers</span><span>scikit-learn</span><span>YOLOv8</span><span>RAG</span><span>Tool calling</span><span>Ollama</span></p>
+          </li>
+          <li class="cap">
+            <p class="cap__n mono">05</p>
+            <h4 class="cap__h">Creative tech &amp; workflow</h4>
+            <p class="cap__tools"><span>Three.js</span><span>WebGL / GLSL</span><span>Photography</span><span>Git &amp; GitHub</span><span>GitHub Actions</span><span>Vercel</span><span>Docker</span></p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ 06 · ARCHIVE ============ -->
+    <section class="archive" id="archive" aria-labelledby="archiveTitle">
+      <header class="sec-head">
+        <p class="sec-head__label mono"><span>(06)</span><span>Archive</span></p>
+        <h2 class="sec-title" id="archiveTitle"><span class="sec-title__l" data-split>Captures</span></h2>
+        <p class="sec-head__meta mono"><span>Contact sheet</span><span>35mm · 2021 — 2026</span><span>Scroll to develop</span></p>
+      </header>
+
+      <!-- Scatter -> contact sheet (pinned, scroll-driven) -->
       <div class="sheet" id="sheet">
         <div class="sheet__grid" id="sheetGrid">
-          <figure class="sheet__cell" data-frame="0" role="button" tabindex="0" aria-label="Open photograph — iPhone 15 ・ 6mm ・ f/1.6" data-hover-label="OPEN"><img src="images/archive/thumb/p003.jpg" alt="iPhone 15 ・ 6mm ・ f/1.6"/></figure>
-          <figure class="sheet__cell" data-frame="1" role="button" tabindex="0" aria-label="Open photograph — iPhone 15 ・ 6mm ・ f/1.6" data-hover-label="OPEN"><img src="images/archive/thumb/p004.jpg" alt="iPhone 15 ・ 6mm ・ f/1.6"/></figure>
-          <figure class="sheet__cell" data-frame="2" role="button" tabindex="0" aria-label="Open photograph — Nikon D5100 ・ 50mm ・ f/9.0" data-hover-label="OPEN"><img src="images/archive/thumb/p005.jpg" alt="Nikon D5100 ・ 50mm ・ f/9.0"/></figure>
-          <figure class="sheet__cell" data-frame="3" role="button" tabindex="0" aria-label="Open photograph — iPhone 15 ・ 6mm ・ f/1.6" data-hover-label="OPEN"><img src="images/archive/thumb/p006.jpg" alt="iPhone 15 ・ 6mm ・ f/1.6"/></figure>
-          <figure class="sheet__cell" data-frame="4" role="button" tabindex="0" aria-label="Open photograph — iPhone 15 ・ 6mm ・ f/1.6" data-hover-label="OPEN"><img src="images/archive/thumb/p007.jpg" alt="iPhone 15 ・ 6mm ・ f/1.6"/></figure>
-          <figure class="sheet__cell" data-frame="5" role="button" tabindex="0" aria-label="Open photograph — iPhone 15 ・ 6mm ・ f/1.6" data-hover-label="OPEN"><img src="images/archive/thumb/p008.jpg" alt="iPhone 15 ・ 6mm ・ f/1.6"/></figure>
-          <figure class="sheet__cell" data-frame="6" role="button" tabindex="0" aria-label="Open photograph — iPhone 15 ・ 6mm ・ f/1.6" data-hover-label="OPEN"><img src="images/archive/thumb/p009.jpg" alt="iPhone 15 ・ 6mm ・ f/1.6"/></figure>
-          <figure class="sheet__cell" data-frame="7" role="button" tabindex="0" aria-label="Open photograph — iPhone 15 ・ 6mm ・ f/1.6" data-hover-label="OPEN"><img src="images/archive/thumb/p010.jpg" alt="iPhone 15 ・ 6mm ・ f/1.6"/></figure>
-          <figure class="sheet__cell" data-frame="8" role="button" tabindex="0" aria-label="Open photograph — iPhone 15 ・ 6mm ・ f/1.6" data-hover-label="OPEN"><img src="images/archive/thumb/p011.jpg" alt="iPhone 15 ・ 6mm ・ f/1.6"/></figure>
-          <figure class="sheet__cell" data-frame="9" role="button" tabindex="0" aria-label="Open photograph — iPhone 15 ・ 6mm ・ f/1.6" data-hover-label="OPEN"><img src="images/archive/thumb/p012.jpg" alt="iPhone 15 ・ 6mm ・ f/1.6"/></figure>
-        
+          <figure class="sheet__cell" data-frame="0" role="button" tabindex="0" aria-label="Open photograph — iPhone 15 ・ 6mm ・ f/1.6" data-hover-label="Open"><img src="images/archive/thumb/p003.jpg" alt="iPhone 15 ・ 6mm ・ f/1.6" loading="lazy" decoding="async"/></figure>
+          <figure class="sheet__cell" data-frame="1" role="button" tabindex="0" aria-label="Open photograph — iPhone 15 ・ 6mm ・ f/1.6" data-hover-label="Open"><img src="images/archive/thumb/p004.jpg" alt="iPhone 15 ・ 6mm ・ f/1.6" loading="lazy" decoding="async"/></figure>
+          <figure class="sheet__cell" data-frame="2" role="button" tabindex="0" aria-label="Open photograph — Nikon D5100 ・ 50mm ・ f/9.0" data-hover-label="Open"><img src="images/archive/thumb/p005.jpg" alt="Nikon D5100 ・ 50mm ・ f/9.0" loading="lazy" decoding="async"/></figure>
+          <figure class="sheet__cell" data-frame="3" role="button" tabindex="0" aria-label="Open photograph — iPhone 15 ・ 6mm ・ f/1.6" data-hover-label="Open"><img src="images/archive/thumb/p006.jpg" alt="iPhone 15 ・ 6mm ・ f/1.6" loading="lazy" decoding="async"/></figure>
+          <figure class="sheet__cell" data-frame="4" role="button" tabindex="0" aria-label="Open photograph — iPhone 15 ・ 6mm ・ f/1.6" data-hover-label="Open"><img src="images/archive/thumb/p007.jpg" alt="iPhone 15 ・ 6mm ・ f/1.6" loading="lazy" decoding="async"/></figure>
+          <figure class="sheet__cell" data-frame="5" role="button" tabindex="0" aria-label="Open photograph — iPhone 15 ・ 6mm ・ f/1.6" data-hover-label="Open"><img src="images/archive/thumb/p008.jpg" alt="iPhone 15 ・ 6mm ・ f/1.6" loading="lazy" decoding="async"/></figure>
+          <figure class="sheet__cell" data-frame="6" role="button" tabindex="0" aria-label="Open photograph — iPhone 15 ・ 6mm ・ f/1.6" data-hover-label="Open"><img src="images/archive/thumb/p009.jpg" alt="iPhone 15 ・ 6mm ・ f/1.6" loading="lazy" decoding="async"/></figure>
+          <figure class="sheet__cell" data-frame="7" role="button" tabindex="0" aria-label="Open photograph — iPhone 15 ・ 6mm ・ f/1.6" data-hover-label="Open"><img src="images/archive/thumb/p010.jpg" alt="iPhone 15 ・ 6mm ・ f/1.6" loading="lazy" decoding="async"/></figure>
+          <figure class="sheet__cell" data-frame="8" role="button" tabindex="0" aria-label="Open photograph — iPhone 15 ・ 6mm ・ f/1.6" data-hover-label="Open"><img src="images/archive/thumb/p011.jpg" alt="iPhone 15 ・ 6mm ・ f/1.6" loading="lazy" decoding="async"/></figure>
+          <figure class="sheet__cell" data-frame="9" role="button" tabindex="0" aria-label="Open photograph — iPhone 15 ・ 6mm ・ f/1.6" data-hover-label="Open"><img src="images/archive/thumb/p012.jpg" alt="iPhone 15 ・ 6mm ・ f/1.6" loading="lazy" decoding="async"/></figure>
         </div>
-        <div class="sheet__caption mono" id="sheetCaption">CONTACT SHEET — 35MM ・ 2021—2026</div>
+        <p class="sheet__caption mono" id="sheetCaption"><span>Contact sheet — 35mm</span><span>2021 — 2026</span><span>Click a frame</span></p>
       </div>
 
-      
-
-      
       <div class="archive-cta">
         <a href="/archive" class="ex-card" id="exCard" data-hover aria-label="Enter the photography exhibition: 60 frames, three ways to view">
           <span class="ex-card__text">
             <span class="ex-card__kicker mono">The full archive</span>
-            <span class="ex-card__title">Enter the <span class="ex-card__accent">exhibition</span></span>
+            <span class="ex-card__title">Enter the <em>exhibition</em></span>
             <span class="ex-card__meta mono"><span>60 frames</span><i aria-hidden="true"></i><span>Orbit · Scatter · Flow</span></span>
-            <span class="ex-card__cta" aria-hidden="true">
-              <span class="mono">Enter</span>
-              <span class="ex-card__arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-            </span>
           </span>
           <span class="ex-card__strip" aria-hidden="true">
             <span class="ex-card__reel">
@@ -332,103 +568,115 @@
               <img src="images/archive/thumb/p039.jpg" alt="" loading="lazy" decoding="async" />
             </span>
           </span>
+          <span class="ex-card__cta mono" aria-hidden="true">Enter <b>→</b></span>
         </a>
       </div>
-  
     </section>
-  
-    <!-- ============ CONTACT ============ -->
-    <footer class="contact" id="contact">
-      <div class="about__index mono">04 / Contact</div>
-      <h2 class="contact__title">
-        <span class="contact__line"><span class="split" data-split>LET'S</span></span>
-        <span class="contact__line contact__line--serif"><span class="serif">create</span></span>
-        <span class="contact__line"><span class="split" data-split>TOGETHER</span></span>
-      </h2>
-      <a href="mailto:dhrumilkadchha@gmail.com" class="contact__btn" id="magnetBtn" data-hover>
-        <span class="contact__btn-fill"></span>
-        <span class="contact__btn-text">dhrumilkadchha@gmail.com</span>
-      </a>
 
-      <!-- Contact detail grid -->
+    <!-- ============ 07 · CONTACT ============ -->
+    <footer class="contact" id="contact">
+      <header class="sec-head sec-head--tight">
+        <p class="sec-head__label mono"><span>(07)</span><span>Contact</span></p>
+      </header>
+
+      <h2 class="contact__title" aria-label="Let's create together">
+        <span class="contact__line" aria-hidden="true"><span data-split>LET'S</span></span>
+        <span class="contact__line contact__line--i" aria-hidden="true"><em>create</em></span>
+        <span class="contact__line" aria-hidden="true"><span data-split>TOGETHER</span></span>
+      </h2>
+
+      <div class="contact__cta">
+        <a href="mailto:dhrumilkadchha@gmail.com" class="mailbtn" id="mailBtn" data-hover>
+          <span class="mailbtn__fill" aria-hidden="true"></span>
+          <span class="mailbtn__k mono">Write to</span>
+          <span class="mailbtn__v">dhrumilkadchha@gmail.com</span>
+          <span class="mailbtn__a" aria-hidden="true">↗</span>
+        </a>
+        <button class="copybtn mono" id="copyMail" type="button" data-hover data-copy="dhrumilkadchha@gmail.com">Copy address</button>
+      </div>
+
       <div class="contact__grid">
-        <div class="contact__cell reveal-line">
-          <h3 class="mono">Contact</h3>
+        <div class="contact__cell">
+          <p class="mono">Contact</p>
           <a class="contact__link" href="mailto:dhrumilkadchha@gmail.com" data-hover>dhrumilkadchha@gmail.com</a>
-          <span class="contact__sub meta-text">Bangalore, India&nbsp;· Working worldwide</span>
+          <span class="meta-text">Bengaluru, India · Working worldwide</span>
         </div>
-        <div class="contact__cell reveal-line">
-          <h3 class="mono">Availability</h3>
-          <p class="contact__val"><span class="contact__dot"></span>Open for freelance &amp; collaborations</p>
-          <span class="contact__sub meta-text">Product&nbsp;· Brand&nbsp;· Photography</span>
+        <div class="contact__cell">
+          <p class="mono">Availability</p>
+          <p class="contact__val"><i class="rec-dot"></i>Open for freelance &amp; collaborations</p>
+          <span class="meta-text">Product · Code · Photography</span>
         </div>
-        <div class="contact__cell reveal-line">
-          <h3 class="mono">Socials</h3>
+        <div class="contact__cell">
+          <p class="mono">Elsewhere</p>
           <div class="contact__links">
-            <a class="contact__link" href="https://www.instagram.com/photos.labyrinth/" target="_blank" rel="noopener" data-hover>Instagram</a>
+            <a class="contact__link" href="https://github.com/dkadchha2845" target="_blank" rel="noopener" data-hover>GitHub</a>
             <a class="contact__link" href="https://www.linkedin.com/in/dhrumilkadchha/" target="_blank" rel="noopener" data-hover>LinkedIn</a>
+            <a class="contact__link" href="https://www.instagram.com/photos.labyrinth/" target="_blank" rel="noopener" data-hover>Instagram</a>
             <a class="contact__link" href="https://x.com/dhrumil_kadchha" target="_blank" rel="noopener" data-hover>X (Twitter)</a>
           </div>
-          <span class="contact__sub meta-text">@photos.labyrinth</span>
         </div>
-        <div class="contact__cell reveal-line">
-          <h3 class="mono">Local time</h3>
+        <div class="contact__cell">
+          <p class="mono">Local time</p>
           <p class="contact__val"><span id="clockGrid">—</span></p>
-          <span class="contact__sub meta-text">Usually replies within 48h</span>
+          <span class="meta-text">Usually replies within 48h</span>
         </div>
+      </div>
+
+      <!-- end of transmission: a test card in the three colours -->
+      <div class="eot" aria-hidden="true">
+        <div class="eot__bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <p class="eot__label mono"><span>End of transmission</span><span id="eotTc">00:00:00:00</span></p>
       </div>
 
       <div class="contact__foot">
-        <span class="meta-text">© 2026 Dhrumil Kadchha — Bangalore, India</span>
-        <div class="contact__socials">
-          <a href="https://www.instagram.com/photos.labyrinth/" target="_blank" rel="noopener" data-hover>Instagram</a>
-          <a href="https://www.linkedin.com/in/dhrumilkadchha/" target="_blank" rel="noopener" data-hover>LinkedIn</a>
-          <a href="https://x.com/dhrumil_kadchha" target="_blank" rel="noopener" data-hover>X</a>
-        </div>
+        <span class="meta-text">© 2026 Dhrumil Kadchha — Bengaluru, India</span>
+        <a class="mono contact__top" href="#top" data-hover>Rewind <span aria-hidden="true">↑</span></a>
         <span class="mono" id="clock">--:--:-- IST</span>
       </div>
     </footer>
-
   </main>
 
   <!-- Project case study (detail view) -->
   <div class="case" id="case" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Project case study">
     <div class="case__backdrop" id="caseBackdrop"></div>
-    <button class="case__close" id="caseClose" aria-label="Close case study" data-hover><span></span><span></span></button>
+    <button class="case__close mono" id="caseClose" type="button" aria-label="Close case study" data-hover><span>Close</span><b aria-hidden="true">×</b></button>
     <div class="case__scroll" id="caseScroll" data-lenis-prevent><div class="case__inner" id="caseInner"></div></div>
   </div>
 
   <!-- Lightbox (photo viewer) -->
   <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Photo viewer">
     <div class="lightbox__backdrop" id="lightboxBackdrop"></div>
-    <button class="lightbox__close" id="lightboxClose" aria-label="Close viewer" data-hover>
-      <span></span><span></span>
-    </button>
+    <button class="lightbox__close mono" id="lightboxClose" type="button" aria-label="Close viewer" data-hover><span>Close</span><b aria-hidden="true">×</b></button>
     <figure class="lightbox__stage">
-      <div class="lightbox__imgwrap"><img id="lightboxImg" src="" alt=""/></div>
+      <div class="lightbox__imgwrap"><img id="lightboxImg" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt=""/></div>
       <figcaption class="lightbox__meta">
-        <span class="mono" id="lightboxNum">A·-1</span>
+        <span class="mono" id="lightboxNum">A·01</span>
         <h3 id="lightboxTitle">—</h3>
         <span class="meta-text" id="lightboxPlace">—</span>
       </figcaption>
     </figure>
     <div class="lightbox__nav">
-      <button class="lightbox__arrow" id="lightboxPrev" aria-label="Previous photo" data-hover>←</button>
-      <button class="lightbox__arrow" id="lightboxNext" aria-label="Next photo" data-hover>→</button>
+      <button class="lightbox__arrow" id="lightboxPrev" type="button" aria-label="Previous photo" data-hover>←</button>
+      <button class="lightbox__arrow" id="lightboxNext" type="button" aria-label="Next photo" data-hover>→</button>
     </div>
   </div>
 
-  <!-- Floating way in: appears once you reach the archive and stays to the end of the page -->
+  <!-- Floating way in to the exhibition (appears from the archive onwards) -->
   <a href="/archive" class="ex-pill" id="exPill" data-hover aria-label="Enter the photography exhibition" tabindex="-1" aria-hidden="true">
     <span class="ex-pill__thumb" aria-hidden="true"><img src="images/archive/thumb/p001.jpg" alt="" /></span>
-    <span class="ex-pill__label mono">ENTER EXHIBITION</span>
-    <span class="ex-pill__arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    <span class="ex-pill__label mono">Enter exhibition</span>
+    <span class="ex-pill__arrow" aria-hidden="true">→</span>
   </a>
+
+  <!-- Iris used for page transitions (to /archive) -->
+  <div class="iris" id="iris" aria-hidden="true"><div class="iris__field"></div><p class="iris__label mono">Changing channel</p></div>
+
+  <p class="sr-only" id="liveRegion" aria-live="polite"></p>
 
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
-  <script type="importmap">{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }</script>
-  <script type="module" src="js/main.js?v=12"></script>
+  <script type="module" src="js/main.js?v=21"></script>
+  <script type="module" src="js/islands/darkroom.js?v=2"></script>
 </body>
 </html>

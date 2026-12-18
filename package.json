@@ -1,0 +1,23 @@
+{
+  "name": "dhrumil-portfolio",
+  "private": true,
+  "description": "Dhrumil Kadchha's portfolio. The site is static HTML/CSS/JS (no build step on deploy); this package only builds the React island in components/ui into js/islands/ and css/islands.css, which are committed. Run `npm run islands` after editing components/ or src/islands/.",
+  "type": "module",
+  "scripts": {
+    "islands": "npm run islands:js && npm run islands:css",
+    "islands:js": "esbuild src/islands/darkroom.tsx --bundle --minify --format=esm --target=es2020 --jsx=automatic --define:process.env.NODE_ENV='\"production\"' --outfile=js/islands/darkroom.js --legal-comments=none",
+    "islands:css": "tailwindcss -i src/islands/islands.css -o css/islands.css --minify",
+    "typecheck": "tsc --noEmit",
+    "dev": "python3 -m http.server 4173 --directory ."
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.1.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "esbuild": "^0.25.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tailwindcss": "^4.1.0",
+    "typescript": "^5.6.0"
+  }
+}

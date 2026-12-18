@@ -106,9 +106,9 @@
     var splitAmt = opts.split === undefined ? 1 : opts.split;
     var parallax = opts.parallax === undefined ? 1 : opts.parallax;
     var ratio = opts.ratio || 1.48;
-    var accent = opts.accent || "#eae6dd";
-    var ink = opts.ink || "rgba(234,230,221,0.6)";
-    var mark = opts.mark || "#ff4d00";
+    var accent = opts.accent || "#f2f2f2";
+    var ink = opts.ink || "rgba(242,242,242,0.6)";
+    var mark = opts.mark || "#e52525";
     var titleFont = opts.titleFont || "sans-serif";
     var captionFont = opts.captionFont || "monospace";
     var titleWeight = opts.titleWeight || 500;
