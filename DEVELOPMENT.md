@@ -33,7 +33,7 @@ caches — hard-refresh (⌘⇧R) after edits.
 ├── data/archive.json     # generated photo catalogue (EXIF, dims, blur placeholders)
 ├── images/
 │   ├── work/             # project mockups (Blends, Traffic AI, Meteor Madness, Blends App)
-│   ├── about/portrait.jpg
+│   ├── about/            # the photos About shows (600 x 800); portrait.jpg is for the GitHub README
 │   ├── og/og-cover.jpg
 │   └── archive/          # full-size photos (+ thumb/ auto-generated)
 └── tools/build-archive.py
@@ -49,6 +49,10 @@ caches — hard-refresh (⌘⇧R) after edits.
 - **Liquid glass:** `js/flow.js`. The red hill of the darkroom as thick glass: a backdrop blur and a
   WebGL canvas share one outline. It crosses the window together with the line between two sections
   (no extra scroll length), and it fades out on fast jumps so the menu never makes the page flash.
+- **About:** `#about` in `index.html`, moved by `js/about.js`. Its text follows the resume, so change both
+  together. The small photos land one after another while the big words change. They are in `images/about/`
+  (3:4 crop); each word can have any number of them, and the scroll length follows. They show in black and white,
+  and in colour under the pointer (or after a tap on a touch screen).
 - **First screen:** the hero plus the marquee are exactly one window high (`--strip` is the marquee's
   height). `fitHero()` makes the title as big as the width and the height allow.
 - **Nav logo hover:** `js/nav-logo.js`, for any `<a data-chrome-logo>` with an `<img>`: the eight

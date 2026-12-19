@@ -8,6 +8,7 @@ import * as THREE from "three";
 import { createGlassCarousel, webglAvailable } from "./glass-carousel.js?v=5";
 import { runBoot } from "./boot.js?v=18";
 import { initFlow } from "./flow.js?v=2";
+import { initAbout } from "./about.js?v=8";
 import { initTheme, getTheme } from "./theme.js?v=7";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -42,54 +43,6 @@ function splitChars(el) {
   }
   el.appendChild(frag);
   return el.querySelectorAll(".char");
-}
-
-function splitLines(el) {
-  // Restore from a cached source so re-splitting (on resize) is clean.
-  if (!el.dataset.source) el.dataset.source = el.innerHTML;
-  else el.innerHTML = el.dataset.source;
-
-  const words = [];
-  [...el.childNodes].forEach((node) => {
-    if (node.nodeType === Node.TEXT_NODE) {
-      node.textContent.split(/\s+/).filter(Boolean).forEach((w) => {
-        const s = document.createElement("span");
-        s.className = "word"; s.style.display = "inline-block";
-        s.textContent = w; words.push(s);
-      });
-    } else if (node.nodeType === Node.ELEMENT_NODE) {
-      const s = document.createElement("span");
-      s.className = "word"; s.style.display = "inline-block";
-      s.appendChild(node.cloneNode(true)); words.push(s);
-    }
-  });
-  el.textContent = "";
-  words.forEach((w, i) => {
-    el.appendChild(w);
-    if (i < words.length - 1) el.appendChild(document.createTextNode(" "));
-  });
-  // group into visual lines by offsetTop
-  let lines = [], current = [], lastTop = null;
-  words.forEach((w) => {
-    const top = w.offsetTop;
-    if (lastTop !== null && Math.abs(top - lastTop) > 2) { lines.push(current); current = []; }
-    current.push(w); lastTop = top;
-  });
-  if (current.length) lines.push(current);
-
-  el.textContent = "";
-  return lines.map((lineWords) => {
-    const wrap = document.createElement("span");
-    wrap.className = "line-wrap";
-    const line = document.createElement("span");
-    line.className = "line";
-    lineWords.forEach((w, i) => {
-      line.appendChild(w);
-      if (i < lineWords.length - 1) line.appendChild(document.createTextNode(" "));
-    });
-    wrap.appendChild(line); el.appendChild(wrap);
-    return line;
-  });
 }
 
 /* ------------------------------------------------------------
@@ -190,7 +143,6 @@ document.addEventListener("click", (e) => { // delegated: the nav links are re-r
 ------------------------------------------------------------ */
 const heroChars = [];
 let introDone = false;
-let aboutReveal = null;
 
 function initType() {
   // Character splitting is width-independent, so it's safe to run immediately.
@@ -244,7 +196,8 @@ initType();
     if (started) return;
     started = true;
     fitHeadlines();
-    buildScrollReveals(); // hoisted; includes about line-splitting (needs fonts)
+    initAbout({ reduced: REDUCED }); // before the rest: it settles how long the page is
+    buildScrollReveals();
     runIntro();
   };
   if (document.fonts && document.fonts.ready) {
@@ -474,8 +427,7 @@ initType();
 function buildScrollReveals() {
   if (REDUCED) {
     gsap.set(".reveal-line", { opacity: 1, y: 0 });
-    document.querySelectorAll(".about__text .line, .contact__line--hand .hand").forEach((el) => (el.style.transform = "none"));
-    document.querySelectorAll(".profile__imgwrap").forEach((el) => (el.style.clipPath = "none"));
+    document.querySelectorAll(".contact__line--hand .hand").forEach((el) => (el.style.transform = "none"));
     document.querySelectorAll(".contact__line .char").forEach((el) => {
       el.style.setProperty("--fill", "100");
     });
@@ -494,33 +446,10 @@ function buildScrollReveals() {
     });
   });
 
-  const aboutEl = document.querySelector("[data-lines]");
-  if (aboutEl) {
-    const aboutLines = splitLines(aboutEl);
-    gsap.set(aboutLines, { y: "110%" });
-    aboutReveal = gsap.to(aboutLines, {
-      y: "0%", duration: 1.3, ease: EASE, stagger: 0.12,
-      scrollTrigger: { trigger: ".about__text", start: "top 80%" },
-    });
-  }
-
-  // Profile — portrait curtain reveal + settle, then career rows cascade
-  const pWrap = document.querySelector(".profile__imgwrap");
-  if (pWrap) {
-    const pImg = pWrap.querySelector("img");
-    const cap = document.querySelector(".profile__media figcaption");
-    const ptl = gsap.timeline({ scrollTrigger: { trigger: ".profile", start: "top 78%" }, defaults: { ease: EASE } });
-    ptl.to(pWrap, { clipPath: "inset(0 0 0% 0)", duration: 1.25 })
-       .from(pImg, { scale: 1.22, duration: 1.7 }, 0);
-    if (cap) ptl.from(cap, { opacity: 0, y: 14, duration: 0.7 }, 0.55);
-  }
-  const careerRows = gsap.utils.toArray(".career-row");
-  if (careerRows.length) {
-    gsap.from(careerRows, {
-      y: 30, opacity: 0, duration: 0.9, ease: EASE, stagger: 0.09,
-      scrollTrigger: { trigger: ".profile__career", start: "top 88%" },
-    });
-  }
+  // the facts in About come up row by row
+  gsap.utils.toArray(".log, .nums").forEach((list) => {
+    gsap.from(list.children, { y: 34, opacity: 0, duration: 0.9, ease: EASE, stagger: 0.08, clearProps: "transform,opacity", scrollTrigger: { trigger: list, start: "top 86%" } });
+  });
 
   const contactTl = gsap.timeline({ scrollTrigger: { trigger: ".contact__title", start: "top 80%" }, defaults: { ease: EASE } });
   contactTl
@@ -1467,21 +1396,13 @@ if (!TOUCH) {
 })();
 
 /* ------------------------------------------------------------
-   Resize: refit headlines + re-split about lines, then refresh ST
+   Resize: refit headlines, then refresh ST
 ------------------------------------------------------------ */
 let resizeT;
 window.addEventListener("resize", () => {
   clearTimeout(resizeT);
   resizeT = setTimeout(() => {
     fitHeadlines();
-    const aboutEl = document.querySelector("[data-lines]");
-    if (aboutEl && !REDUCED) {
-      if (aboutReveal && aboutReveal.scrollTrigger) aboutReveal.scrollTrigger.kill();
-      if (aboutReveal) aboutReveal.kill();
-      const lines = splitLines(aboutEl);
-      gsap.set(lines, { y: "0%" }); // keep visible after a resize
-      window.dispatchEvent(new CustomEvent("dk:write"));
-    }
     ScrollTrigger.refresh();
   }, 250);
 });

@@ -173,47 +173,81 @@
     </div>
 
     <!-- ============ ABOUT ============ -->
-    <section class="about" id="about">
-      <div class="about__index mono">01 / Manifesto</div>
-      <p class="about__text" data-lines>
-        I'm a designer who believes the best interfaces feel inevitable — and a photographer who knows the best frames are never planned. Two crafts, one obsession: <span class="hand" data-write>noticing what others miss.</span>
-      </p>
-      <div class="about__meta">
-        <div class="about__meta-item reveal-line"><span class="mono">Based in</span><strong>Bangalore, India ・ Working worldwide</strong></div>
-        <div class="about__meta-item reveal-line"><span class="mono">Focus</span><strong>Product, Brand, Lens</strong></div>
-        <div class="about__meta-item reveal-line"><span class="mono">Since</span><strong>2023</strong></div>
+    <section class="about" id="about" aria-labelledby="aboutTitle">
+      <h2 class="sr-only" id="aboutTitle">About Dhrumil Kadchha</h2>
+      <div class="about__index mono">01 / About</div>
+
+      <!-- Everything from here to the end of the section follows the resume. When it changes, change both. -->
+      <p class="say">Dhrumil Kadchha is a full-stack and AI/ML engineer, designer and photographer based in Bangalore, India. I'm in my final year of Computer Science, building full-stack products and agentic AI systems. At Mindteck I shipped a single sign-on portal, timesheet and vendor management, and received its Special Spot Award, normally reserved for full-time employees. Now I'm leading AegisAI, where AI agents investigate cyber fraud. One obsession: <span class="hand" data-write>noticing what others miss.</span></p>
+
+      <!-- What I do (js/about.js): a big word, what it means, and small photos that land on each other.
+           A word can have any number of photos: copy or remove a <figure>. They are cut to 3:4 (600 x 800)
+           and shown in black and white until the pointer is on them, so use colour files.
+           Optional per photo: --zoom (1 = whole photo) and --at (which part of it stays in view). -->
+      <div class="prints">
+        <div class="prints__stage">
+          <ul class="prints__list">
+            <li class="craft">
+              <h3 class="craft__word"><span>Developer</span></h3>
+              <div class="craft__prints">
+                <figure class="print"><div class="print__in"><img src="images/about/devfest.webp" alt="Dhrumil Kadchha taking a selfie with a DevFest Bengaluru badge" width="600" height="800" loading="lazy" decoding="async"/></div></figure>
+                <figure class="print"><div class="print__in"><img src="images/about/night.webp" alt="Dhrumil Kadchha laughing beside a lamp at night" width="600" height="800" loading="lazy" decoding="async"/></div></figure>
+              </div>
+              <p class="craft__text">Interfaces, APIs and the data behind them. On Blends I rebuilt the front end, ran payments and the back end, and led 20 security and QA fixes.</p>
+            </li>
+            <li class="craft">
+              <h3 class="craft__word"><span>AI Engineer</span></h3>
+              <div class="craft__prints">
+                <figure class="print"><div class="print__in"><img src="images/about/garden.webp" alt="Dhrumil Kadchha looking up, arms crossed, in a garden" width="600" height="800" loading="lazy" decoding="async"/></div></figure>
+              </div>
+              <p class="craft__text">Agents that have to show their evidence. Traffic AI pairs vehicle detection with agents that learn to time the signals, and answers operators in plain language.</p>
+            </li>
+            <li class="craft">
+              <h3 class="craft__word"><span>Designer</span></h3>
+              <div class="craft__prints">
+                <figure class="print"><div class="print__in"><img src="images/about/booth.webp" alt="Dhrumil Kadchha on the phone in a red telephone box" width="600" height="800" loading="lazy" decoding="async"/></div></figure>
+                <figure class="print"><div class="print__in"><img src="images/about/booth-side.webp" alt="Dhrumil Kadchha in a telephone box, seen from the side" width="600" height="800" loading="lazy" decoding="async"/></div></figure>
+              </div>
+              <p class="craft__text">Interfaces, systems and visual identities that balance clarity, aesthetics and usability, worked out from how people really browse.</p>
+            </li>
+            <li class="craft">
+              <h3 class="craft__word"><span>Photographer</span></h3>
+              <div class="craft__prints">
+                <figure class="print"><div class="print__in"><img src="images/about/camera.webp" alt="Dhrumil Kadchha taking a photo, camera to the eye" width="600" height="800" loading="lazy" decoding="async"/></div></figure>
+              </div>
+              <p class="craft__text">The best frames are never planned. Sixty of them live in the archive. On film, director of photography for The White Door and RUSH.</p>
+            </li>
+          </ul>
+        </div>
       </div>
 
-      <!-- Profile -->
-      <div class="profile">
-        <figure class="profile__media" id="profileMedia">
-          <div class="profile__imgwrap">
-            <img src="images/about/portrait.jpg" alt="Portrait of Dhrumil Kadchha" width="1200" height="1600" loading="lazy" decoding="async"/>
-          </div>
-          <figcaption class="meta-text">Dhrumil Kadchha&nbsp;· Bangalore&nbsp;· 2026</figcaption>
-        </figure>
+      <!-- Recognition, and what is being built now -->
+      <ul class="nums" aria-label="Recognition and current work">
+        <li class="num"><p class="num__v">18,860</p><h3 class="num__h">NASA Space Apps, Global Nominee</h3><p class="num__p">Meteor Madness was selected among 18,860 teams worldwide in 2025.</p><button type="button" class="num__go" data-case="meteor-madness">See the project<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10"/></svg></button></li>
+        <li class="num"><p class="num__v">4</p><h3 class="num__h">Special Spot Award, Mindteck</h3><p class="num__p">Four company systems in one internship. The award, signed by the CEO, is normally kept for full-time employees.</p></li>
+        <li class="num"><p class="num__v">6+1</p><h3 class="num__h">AegisAI, in progress</h3><p class="num__p">Six specialist agents, and one that tries to prove them wrong, turn fraud reports into case files.</p><a class="num__go" href="https://www.aegisai.co.in/" target="_blank" rel="noopener">Visit AegisAI<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10"/></svg></a></li>
+      </ul>
 
-        <div class="profile__body">
-          <div class="profile__block reveal-line">
-            <h3 class="mono">What I do</h3>
-            <p>I design digital experiences that balance clarity, aesthetics, and usability — creating interfaces, systems, and visual identities that feel intuitive and meaningful.</p>
-          </div>
-          <div class="profile__block reveal-line">
-            <h3 class="mono">My background</h3>
-            <p>Coming from a technology and creative background, I've worked across interface design, development, branding, and experience-driven projects — combining structured thinking with creative exploration.</p>
-          </div>
-          <div class="profile__block reveal-line">
-            <h3 class="mono">My approach</h3>
-            <p>Design is more than aesthetics — it is communication, intention, and problem-solving. I listen, experiment, and refine to create experiences that feel simple, thoughtful, and lasting.</p>
-          </div>
-
-          <ol class="profile__career" aria-label="Career timeline">
-            <li class="career-row"><span class="career-row__year mono">2023 — Present</span><span class="career-row__what">Computer Engineering + Creative Design Exploration</span></li>
-            <li class="career-row"><span class="career-row__year mono">2024 — Present</span><span class="career-row__what">UI/UX, Web &amp; Product Design Projects</span></li>
-            <li class="career-row"><span class="career-row__year mono">2025 — Present</span><span class="career-row__what">Creative Direction &amp; Event Experience — <span class="hand" data-write>Blends</span></span></li>
-            <li class="career-row"><span class="career-row__year mono">Present</span><span class="career-row__what">Independent Designer &amp; Digital Creator</span></li>
+      <div class="facts">
+        <section class="facts__row" aria-labelledby="factsXp">
+          <div class="facts__side"><h3 class="facts__label mono" id="factsXp">Experience</h3></div>
+          <ol class="log">
+            <li class="log__row"><span class="log__name">Mindteck</span><span class="log__what">Software Development Intern<small>Single sign-on portal, timesheet and vendor management, inventory front end</small></span><span class="log__when mono">Jun to Sep 2026</span></li>
+            <li class="log__row"><button type="button" class="log__name" data-case="blends-website">Blends<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10"/></svg></button><span class="log__what">Full-Stack Developer &amp; Creative Lead<small>Campus event discovery platform, web and mobile</small></span><span class="log__when mono">Sep 2025 to May 2026</span></li>
           </ol>
-        </div>
+        </section>
+        <section class="facts__row" aria-labelledby="factsEdu">
+          <h3 class="facts__label mono" id="factsEdu">Education</h3>
+          <ol class="log log--small">
+            <li class="log__row"><span class="log__name">Dayananda Sagar University</span><span class="log__what">B.Tech, Computer Science &amp; Engineering<small>Lateral entry, CGPA 8.3</small></span><span class="log__when mono">2024 to 2027</span></li>
+            <li class="log__row"><span class="log__name">Marwadi University</span><span class="log__what">Diploma<small>CGPA 9.11</small></span><span class="log__when mono">2021 to 2024</span></li>
+          </ol>
+        </section>
+        <dl class="facts__row facts__small">
+          <div><dt class="mono">Certifications</dt><dd>AWS Academy Graduate, Cloud Architecting</dd><dd>AWS Architecture (Forage)</dd><dd>IBM Web Development</dd></div>
+          <div><dt class="mono">Film and theatre</dt><dd>Co-producer &amp; DOP, The White Door</dd><dd>DOP, RUSH</dd><dd>Theatre, CPA at DSU</dd></div>
+          <div><dt class="mono">Based in</dt><dd>Bangalore, India</dd></div>
+        </dl>
       </div>
     </section>
 
