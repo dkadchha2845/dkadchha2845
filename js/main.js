@@ -78,7 +78,7 @@ function fitHero() {
   if (roles && !REDUCED) roles.style.whiteSpace = "nowrap";
   const over = title.closest(".hero__content").offsetHeight - room, tall = title.offsetHeight;
   if (roles) roles.style.whiteSpace = "";
-  if (over > 0) title.style.fontSize = Math.max(30, parseFloat(title.style.fontSize) * Math.max(0.5, (tall - over) / tall)) + "px";
+  if (over > 0) title.style.fontSize = Math.max(30, parseFloat(title.style.fontSize) * Math.max(0.4, (tall - over) / tall)) + "px";
 }
 
 function fitHeadlines() {

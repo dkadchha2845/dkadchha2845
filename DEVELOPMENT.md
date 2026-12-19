@@ -53,6 +53,7 @@ caches — hard-refresh (⌘⇧R) after edits.
   together. The small photos land one after another while the big words change. They are in `images/about/`
   (3:4 crop); each word can have any number of them, and the scroll length follows. They show in black and white,
   and in colour under the pointer (or after a tap on a touch screen).
+- **Resume:** `Dhrumil-Kadchha-Resume.pdf` in the root folder. To update it, replace the file and keep the name.
 - **Tools:** `components/ui/icon-folder.tsx` (React) drawn by `src/islands/tools.tsx`. Which tools and
   folders there are is the list `#toolFolders` in `index.html`; the logos are in
   `src/islands/tool-icons.tsx`. Run `npm run islands` after changing the logos.
