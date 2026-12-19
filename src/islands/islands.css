@@ -1,5 +1,6 @@
 /* Tailwind for components/ui only: no preflight, just the utilities it uses. */
-@layer theme, utilities;
+@layer theme, base, utilities; /* base is the reset in css/style.css: it must not undo the utilities */
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities) source(none);
 @source inline("inline-block");
+@source "../../components/ui/icon-folder.tsx";

@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "islands": "npm run islands:js && npm run islands:css",
-    "islands:js": "rm -f js/islands/*.js && esbuild src/islands/handwriting.tsx src/islands/nav.tsx --bundle --splitting --minify --format=esm --target=es2020 --jsx=automatic --define:process.env.NODE_ENV='\"production\"' --outdir=js/islands --legal-comments=none",
+    "islands:js": "rm -f js/islands/*.js && esbuild src/islands/handwriting.tsx src/islands/nav.tsx src/islands/tools.tsx --bundle --splitting --minify --format=esm --target=es2020 --jsx=automatic --define:process.env.NODE_ENV='\"production\"' --outdir=js/islands --legal-comments=none",
     "islands:css": "tailwindcss -i src/islands/islands.css -o css/islands.css --minify",
     "typecheck": "tsc --noEmit"
   },

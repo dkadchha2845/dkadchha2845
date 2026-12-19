@@ -67,7 +67,7 @@
   color-scheme: light;
 }
 
-* { margin: 0; padding: 0; box-sizing: border-box; }
+@layer base { * { margin: 0; padding: 0; box-sizing: border-box; } } /* in a layer, so the utilities in css/islands.css can set spacing */
 
 html { scrollbar-width: thin; scrollbar-color: var(--ink-dim) var(--bg); }
 
@@ -519,11 +519,12 @@ body:has(a:hover, button:hover) .cursor__dot { transform: scale(0); } /* links a
   .num__v { font-size: clamp(72px, 23vw, 132px); }
 }
 
-/* Experience, education and the small print */
+/* Experience, education, tools and the small print */
 .facts { margin-top: clamp(60px, 12vh, 130px); padding: 0 var(--pad); }
 .facts__row { display: grid; grid-template-columns: minmax(130px, 0.24fr) 1fr; gap: 24px; padding: clamp(26px, 4vh, 44px) 0; border-top: 1px solid var(--line); }
 .facts__label { padding-top: 0.9em; }
 .facts__side { display: flex; flex-direction: column; align-items: flex-start; gap: 22px; }
+.facts__row--wide { grid-template-columns: 1fr; gap: 8px; }
 .log { list-style: none; }
 .log__row { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) 12.5em; gap: 20px; align-items: baseline; padding: clamp(8px, 1.4vh, 14px) 0; }
 .log__name { justify-self: start; font-family: var(--font-display); font-weight: 600; font-size: clamp(30px, 3.6vw, 66px); line-height: 1.05; letter-spacing: -0.02em; text-align: left; }
@@ -535,6 +536,12 @@ button.log__name:hover svg { transform: translate(3px, -3px); }
 .log__what { font-size: clamp(16px, 1.3vw, 20px); line-height: 1.4; letter-spacing: -0.015em; }
 .log__what small { display: block; margin-top: 4px; color: var(--ink-dim); font-size: 15px; letter-spacing: -0.005em; }
 .log__when { font-size: 12px; text-align: right; white-space: nowrap; }
+/* The folders are components/ui/icon-folder.tsx; here only the grid, the site's face and its red for the glow */
+.folders { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 34px clamp(20px, 2.4vw, 32px); padding-top: 10px; }
+.folders:not(.is-on) { font-size: 18px; }
+.folders__one { display: flex; justify-content: center; min-width: 0; }
+.folders__one > [role="button"] { max-width: none; font-family: var(--font-body) !important; }
+.folders__one > [role="button"] > :first-child { background: radial-gradient(closest-side, rgba(var(--accent-rgb), 0.16), transparent) !important; }
 .facts__small { grid-template-columns: repeat(3, 1fr); padding-bottom: 0; }
 .facts__small dt { margin-bottom: 12px; }
 .facts__small dd { margin-top: 4px; font-size: 16px; letter-spacing: -0.015em; }

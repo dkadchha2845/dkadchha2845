@@ -33,7 +33,7 @@
   <link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Space+Grotesk:wght@300..600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
   <link rel="preload" href="images/brand/dk-chrome.webp" as="image" type="image/webp" />
-  <link rel="stylesheet" href="css/islands.css?v=1" />
+  <link rel="stylesheet" href="css/islands.css?v=2" />
   <link rel="stylesheet" href="css/style.css?v=45" />
 </head>
 <body>
@@ -242,6 +242,15 @@
             <li class="log__row"><span class="log__name">Dayananda Sagar University</span><span class="log__what">B.Tech, Computer Science &amp; Engineering<small>Lateral entry, CGPA 8.3</small></span><span class="log__when mono">2024 to 2027</span></li>
             <li class="log__row"><span class="log__name">Marwadi University</span><span class="log__what">Diploma<small>CGPA 9.11</small></span><span class="log__when mono">2021 to 2024</span></li>
           </ol>
+        </section>
+        <section class="facts__row facts__row--wide" aria-labelledby="factsKit">
+          <h3 class="facts__label mono" id="factsKit">Tools</h3>
+          <!-- Drawn as folders by src/islands/tools.tsx; each name needs an icon in src/islands/tool-icons.tsx -->
+          <ul class="folders" id="toolFolders">
+            <li data-folder="Design &amp; code"><b>Design &amp; code</b> <span data-tools>Figma, Claude, Git, GitHub</span></li>
+            <li data-folder="Ship &amp; host"><b>Ship &amp; host</b> <span data-tools>Vercel, Render, Docker, AWS</span></li>
+            <li data-folder="Data &amp; testing"><b>Data &amp; testing</b> <span data-tools>Firebase, Postman, MLflow, Hugging Face</span></li>
+          </ul>
         </section>
         <dl class="facts__row facts__small">
           <div><dt class="mono">Certifications</dt><dd>AWS Academy Graduate, Cloud Architecting</dd><dd>AWS Architecture (Forage)</dd><dd>IBM Web Development</dd></div>
@@ -510,5 +519,6 @@
   <script type="module" src="js/music.js?v=6"></script>
   <script type="module" src="js/islands/handwriting.js?v=6"></script>
   <script type="module" src="js/islands/nav.js?v=3"></script>
+  <script type="module" src="js/islands/tools.js?v=1"></script>
 </body>
 </html>
