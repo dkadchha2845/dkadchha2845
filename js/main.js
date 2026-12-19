@@ -6,7 +6,7 @@
    ============================================================ */
 import * as THREE from "three";
 import { createGlassCarousel, webglAvailable } from "./glass-carousel.js?v=5";
-import { runBoot } from "./boot.js?v=13";
+import { runBoot } from "./boot.js?v=14";
 import { initTheme, getTheme } from "./theme.js?v=7";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -191,7 +191,7 @@ function initType() {
   // Character splitting is width-independent, so it's safe to run immediately.
   document.querySelectorAll(".hero__title .split").forEach((el) => heroChars.push(...splitChars(el)));
   document.querySelectorAll(".section-title .split, .contact__line .split").forEach((el) => splitChars(el));
-  // the title waits in place: the loading screen's chrome letters set into it
+  // the title waits until the loading screen lets the page through
   if (!REDUCED) gsap.set(".hero__title .char", { opacity: 0 });
 }
 
@@ -222,12 +222,8 @@ function runIntro() {
   }
   runBoot({
     reduced: REDUCED,
-    chars: heroChars,
-    onOpen: () => {
-      gsap.to(".hero .reveal-line", { opacity: 1, y: 0, duration: 1, ease: EASE, stagger: 0.12 });
-      window.dispatchEvent(new CustomEvent("dk:page-open")); // the handwriting may start
-    },
-    onTitle: (i, delay) => (delay === undefined ? gsap.set(heroChars[i], { opacity: 1 }) : gsap.to(heroChars[i], { opacity: 1, duration: 0.5, ease: "power2.inOut", delay })),
+    onOpen: revealHeroFinal, // the whole page is there, behind the name
+    onNear: () => window.dispatchEvent(new CustomEvent("dk:page-open")), // the handwriting may start
     onDone: finishIntro,
   });
 }
@@ -438,7 +434,7 @@ initType();
     }
   });
 
-  // Light up behind the work and the photographs (buttons have their own hover: focus.js)
+  // Light up behind the work and the photographs (buttons have their own hover, in style.css)
   const hoverTargets = document.querySelectorAll(".work-card, .sheet__cell, .frame");
   hoverTargets.forEach(el => {
     el.addEventListener("mouseenter", () => glow.classList.add("is-hovering"));
@@ -577,7 +573,6 @@ function buildScrollReveals() {
   const showTitle = (i, animate) => {
     title.textContent = data[i].title;
     count.innerHTML = `<b>${pad(i + 1)}</b> / ${total}`;
-    if (animate && ready && !REDUCED) gsap.fromTo(title, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out", overwrite: true });
   };
   const announce = (i, focused) => {
     live.textContent = `${data[i].title}, ${pad(i + 1)} of ${total}${focused ? ". Focused. Press Enter to open the case study." : ""}`;
@@ -1091,7 +1086,7 @@ const PROJECT_ORDER = ["blends-website", "traffic-ai", "meteor-madness", "blends
       <div class="case__caps">${caps}</div>
       <div class="case__foot">
         <div class="case__tags">${tags}</div>
-        <button class="case__next" data-hover>Next project <b>→ ${PROJECTS[nextId].title}</b></button>
+        <button class="case__next">Next project <b>→ ${PROJECTS[nextId].title}</b></button>
       </div>`;
     inner.querySelector(".case__next").addEventListener("click", () => show(nextId));
     if (window.__bindHover) window.__bindHover(inner);
@@ -1159,10 +1154,6 @@ if (!TOUCH) {
       cursor.style.transform = `translate3d(${c.x}px,${c.y}px,0)`;
     });
     const bind = (root) => {
-      root.querySelectorAll("[data-hover]").forEach((el) => {
-        el.addEventListener("mouseenter", () => cursor.classList.add("is-link"));
-        el.addEventListener("mouseleave", () => cursor.classList.remove("is-link"));
-      });
       root.querySelectorAll("[data-hover-label]").forEach((el) => {
         el.addEventListener("mouseenter", () => { label.textContent = el.dataset.hoverLabel; cursor.classList.add("is-label"); });
         el.addEventListener("mouseleave", () => cursor.classList.remove("is-label"));

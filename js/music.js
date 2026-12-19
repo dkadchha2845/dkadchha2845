@@ -21,7 +21,7 @@ export const audio = (window.dkAudio = { on: false, bass: 0, mid: 0, high: 0 });
   const pill = $("playerPill"), card = $("playerCard"), title = $("trackTitle"), artist = $("trackArtist"), link = $("trackLink");
   const seek = $("trackSeek"), volume = $("trackVolume"), play = $("trackPlay"), list = $("trackList"), note = $("trackNote");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const key = grille($("playerGrille"), audio, { reduced }), dots = strip($("playerMeter")), playing = $("playerNow"), bars = new Float32Array(24);
+  const key = grille($("playerGrille"), audio, { reduced }), dots = strip($("playerMeter")), bars = new Float32Array(24);
 
   const player = new Audio();
   player.preload = "none";
@@ -56,7 +56,6 @@ export const audio = (window.dkAudio = { on: false, bass: 0, mid: 0, high: 0 });
     box.classList.toggle("is-on", want); toggle.classList.toggle("is-on", want);
     toggle.setAttribute("aria-pressed", want); toggle.setAttribute("aria-label", want ? "Turn music off" : "Turn music on");
     play.setAttribute("aria-label", want ? "Pause" : "Play"); play.classList.toggle("is-on", want);
-    if (want) playing.textContent = tracks[now].title;
     key.wake();
   }
   async function start() {

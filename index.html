@@ -34,16 +34,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Space+Grotesk:wght@300..600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
   <link rel="preload" href="images/brand/dk-chrome.webp" as="image" type="image/webp" />
   <link rel="stylesheet" href="css/islands.css?v=1" />
-  <link rel="stylesheet" href="css/style.css?v=32" />
+  <link rel="stylesheet" href="css/style.css?v=33" />
 </head>
 <body>
 
-  <!-- Loading screen (js/boot.js): the DK mark in focus, out of focus, and in focus again as the hero title -->
+  <!-- Loading screen (js/boot.js): the DK mark, the name under it, and through a letter of the name into the page -->
   <div class="boot" id="boot" role="status" aria-label="Loading">
-    <div class="boot__room" aria-hidden="true">
-      <img class="boot__logo" src="images/brand/dk-chrome.webp" alt="" width="719" height="620" />
-    </div>
-    <canvas class="boot__lens" aria-hidden="true"></canvas>
+    <img class="boot__logo" src="images/brand/dk-chrome.webp" alt="" width="719" height="620" />
+    <canvas class="boot__view" aria-hidden="true"></canvas>
   </div>
 
 
@@ -65,24 +63,23 @@
     <nav class="header__nav" aria-label="Primary">
       <a href="#about" class="nav-link" data-nav>
         <span class="nav-link__num">01</span>
-        <span class="nav-link__label"><span>About</span><span aria-hidden="true">About</span></span>
+        <span class="nav-link__label">About</span>
       </a>
       <a href="#work" class="nav-link" data-nav>
         <span class="nav-link__num">02</span>
-        <span class="nav-link__label"><span>Work</span><span aria-hidden="true">Work</span></span>
+        <span class="nav-link__label">Work</span>
       </a>
       <a href="#archive" class="nav-link" data-nav>
         <span class="nav-link__num">03</span>
-        <span class="nav-link__label"><span>Archive</span><span aria-hidden="true">Archive</span></span>
+        <span class="nav-link__label">Archive</span>
       </a>
       <a href="#contact" class="nav-link" data-nav>
         <span class="nav-link__num">04</span>
-        <span class="nav-link__label"><span>Contact</span><span aria-hidden="true">Contact</span></span>
+        <span class="nav-link__label">Contact</span>
       </a>
     </nav>
 
     <div class="header__side">
-      <div class="header__clock" id="headerClock" aria-hidden="true"></div>
       <div class="tools" role="group" aria-label="Music and theme">
         <button class="tool" id="soundToggle" type="button" aria-pressed="false" aria-label="Turn music on">
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -98,9 +95,10 @@
           </svg>
         </button>
       </div>
+      <div class="header__clock" id="headerClock" aria-hidden="true"></div>
     </div>
 
-    <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="menu" data-hover>
+    <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
       <span class="nav-toggle__txt"><span>Menu</span><span aria-hidden="true">Close</span></span>
       <span class="nav-toggle__icon"><i></i><i></i></span>
     </button>
@@ -114,17 +112,17 @@
     <div class="menu__bg"></div>
     <div class="menu__inner">
       <ul class="menu__list">
-        <li class="menu__item"><a href="#about" data-menu data-hover><span class="menu__num">01</span><span class="menu__txt">About</span></a></li>
-        <li class="menu__item"><a href="#work" data-menu data-hover><span class="menu__num">02</span><span class="menu__txt">Work</span></a></li>
-        <li class="menu__item"><a href="#archive" data-menu data-hover><span class="menu__num">03</span><span class="menu__txt">Archive</span></a></li>
-        <li class="menu__item"><a href="#contact" data-menu data-hover><span class="menu__num">04</span><span class="menu__txt">Contact</span></a></li>
+        <li class="menu__item"><a href="#about" data-menu><span class="menu__num">01</span><span class="menu__txt">About</span></a></li>
+        <li class="menu__item"><a href="#work" data-menu><span class="menu__num">02</span><span class="menu__txt">Work</span></a></li>
+        <li class="menu__item"><a href="#archive" data-menu><span class="menu__num">03</span><span class="menu__txt">Archive</span></a></li>
+        <li class="menu__item"><a href="#contact" data-menu><span class="menu__num">04</span><span class="menu__txt">Contact</span></a></li>
       </ul>
       <div class="menu__foot">
-        <a class="menu__mail" href="mailto:dhrumilkadchha@gmail.com" data-hover>dhrumilkadchha@gmail.com</a>
+        <a class="menu__mail" href="mailto:dhrumilkadchha@gmail.com">dhrumilkadchha@gmail.com</a>
         <div class="menu__socials">
-          <a href="https://www.instagram.com/photos.labyrinth/" target="_blank" rel="noopener" data-hover>Instagram</a>
-          <a href="https://www.linkedin.com/in/dhrumilkadchha/" target="_blank" rel="noopener" data-hover>LinkedIn</a>
-          <a href="https://x.com/dhrumil_kadchha" target="_blank" rel="noopener" data-hover>X</a>
+          <a href="https://www.instagram.com/photos.labyrinth/" target="_blank" rel="noopener">Instagram</a>
+          <a href="https://www.linkedin.com/in/dhrumilkadchha/" target="_blank" rel="noopener">LinkedIn</a>
+          <a href="https://x.com/dhrumil_kadchha" target="_blank" rel="noopener">X</a>
         </div>
         <span class="menu__clock mono" id="menuClock">--:--:-- IST</span>
       </div>
@@ -230,13 +228,13 @@
           <p class="glass__desc" id="glassDesc"></p>
           <div class="glass__row">
             <div class="glass__tags" id="glassTags"></div>
-            <button class="glass__open" id="glassOpen" type="button" tabindex="-1" data-hover>
+            <button class="glass__open" id="glassOpen" type="button" tabindex="-1">
               <span>Open case study</span>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
             </button>
           </div>
         </div>
-        <button class="glass__close mono" id="glassClose" type="button" tabindex="-1" data-hover aria-label="Back to all projects">Close</button>
+        <button class="glass__close mono" id="glassClose" type="button" tabindex="-1" aria-label="Back to all projects">Close</button>
         <p class="glass__hint mono" aria-hidden="true">Drag or click a project</p>
         <p class="sr-only" id="glassLive" aria-live="polite"></p>
       </div>
@@ -315,7 +313,7 @@
 
       
       <div class="archive-cta">
-        <a href="/archive" class="ex-card" id="exCard" data-hover aria-label="Enter the photography exhibition: 60 frames, three ways to view">
+        <a href="/archive" class="ex-card" id="exCard" aria-label="Enter the photography exhibition: 60 frames, three ways to view">
           <span class="ex-card__text">
             <span class="ex-card__kicker mono">The full archive</span>
             <span class="ex-card__title">Enter the <span class="ex-card__accent">exhibition</span></span>
@@ -358,7 +356,7 @@
         <span class="contact__line contact__line--hand"><span class="hand" data-write>create</span></span>
         <span class="contact__line"><span class="split" data-split>TOGETHER</span></span>
       </h2>
-      <a href="mailto:dhrumilkadchha@gmail.com" class="contact__btn" id="magnetBtn" data-hover>
+      <a href="mailto:dhrumilkadchha@gmail.com" class="contact__btn" id="magnetBtn">
         <span class="contact__btn-fill"></span>
         <span class="contact__btn-text">dhrumilkadchha@gmail.com</span>
       </a>
@@ -367,7 +365,7 @@
       <div class="contact__grid">
         <div class="contact__cell reveal-line">
           <h3 class="mono">Contact</h3>
-          <a class="contact__link" href="mailto:dhrumilkadchha@gmail.com" data-hover>dhrumilkadchha@gmail.com</a>
+          <a class="contact__link" href="mailto:dhrumilkadchha@gmail.com">dhrumilkadchha@gmail.com</a>
           <span class="contact__sub meta-text">Bangalore, India&nbsp;· Working worldwide</span>
         </div>
         <div class="contact__cell reveal-line">
@@ -378,9 +376,9 @@
         <div class="contact__cell reveal-line">
           <h3 class="mono">Socials</h3>
           <div class="contact__links">
-            <a class="contact__link" href="https://www.instagram.com/photos.labyrinth/" target="_blank" rel="noopener" data-hover>Instagram</a>
-            <a class="contact__link" href="https://www.linkedin.com/in/dhrumilkadchha/" target="_blank" rel="noopener" data-hover>LinkedIn</a>
-            <a class="contact__link" href="https://x.com/dhrumil_kadchha" target="_blank" rel="noopener" data-hover>X (Twitter)</a>
+            <a class="contact__link" href="https://www.instagram.com/photos.labyrinth/" target="_blank" rel="noopener">Instagram</a>
+            <a class="contact__link" href="https://www.linkedin.com/in/dhrumilkadchha/" target="_blank" rel="noopener">LinkedIn</a>
+            <a class="contact__link" href="https://x.com/dhrumil_kadchha" target="_blank" rel="noopener">X (Twitter)</a>
           </div>
           <span class="contact__sub meta-text">@photos.labyrinth</span>
         </div>
@@ -394,9 +392,9 @@
       <div class="contact__foot">
         <span class="meta-text">© 2026 Dhrumil Kadchha — Bangalore, India</span>
         <div class="contact__socials">
-          <a href="https://www.instagram.com/photos.labyrinth/" target="_blank" rel="noopener" data-hover>Instagram</a>
-          <a href="https://www.linkedin.com/in/dhrumilkadchha/" target="_blank" rel="noopener" data-hover>LinkedIn</a>
-          <a href="https://x.com/dhrumil_kadchha" target="_blank" rel="noopener" data-hover>X</a>
+          <a href="https://www.instagram.com/photos.labyrinth/" target="_blank" rel="noopener">Instagram</a>
+          <a href="https://www.linkedin.com/in/dhrumilkadchha/" target="_blank" rel="noopener">LinkedIn</a>
+          <a href="https://x.com/dhrumil_kadchha" target="_blank" rel="noopener">X</a>
         </div>
         <span class="mono" id="clock">--:--:-- IST</span>
       </div>
@@ -407,14 +405,14 @@
   <!-- Project case study (detail view) -->
   <div class="case" id="case" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Project case study">
     <div class="case__backdrop" id="caseBackdrop"></div>
-    <button class="case__close" id="caseClose" aria-label="Close case study" data-hover><span></span><span></span></button>
+    <button class="case__close" id="caseClose" aria-label="Close case study"><span></span><span></span></button>
     <div class="case__scroll" id="caseScroll" data-lenis-prevent><div class="case__inner" id="caseInner"></div></div>
   </div>
 
   <!-- Lightbox (photo viewer) -->
   <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Photo viewer">
     <div class="lightbox__backdrop" id="lightboxBackdrop"></div>
-    <button class="lightbox__close" id="lightboxClose" aria-label="Close viewer" data-hover>
+    <button class="lightbox__close" id="lightboxClose" aria-label="Close viewer">
       <span></span><span></span>
     </button>
     <figure class="lightbox__stage">
@@ -426,16 +424,14 @@
       </figcaption>
     </figure>
     <div class="lightbox__nav">
-      <button class="lightbox__arrow" id="lightboxPrev" aria-label="Previous photo" data-hover>←</button>
-      <button class="lightbox__arrow" id="lightboxNext" aria-label="Next photo" data-hover>→</button>
+      <button class="lightbox__arrow" id="lightboxPrev" aria-label="Previous photo">←</button>
+      <button class="lightbox__arrow" id="lightboxNext" aria-label="Next photo">→</button>
     </div>
   </div>
 
   <!-- Music (js/music.js). The tracks are in data/music.json -->
   <section class="player" id="player" aria-label="Music player">
-    <button class="player__key" id="playerPill" type="button" aria-expanded="false" aria-controls="playerCard" aria-label="Music, open player">
-      <span class="player__word"><b>Music</b><small id="playerNow"></small></span>
-      <canvas id="playerGrille" aria-hidden="true"></canvas>
+    <button class="player__key" id="playerPill" type="button" aria-expanded="false" aria-controls="playerCard" aria-label="Music, open player"><canvas id="playerGrille" aria-hidden="true"></canvas>
     </button>
     <div class="player__card" id="playerCard" inert>
       <div class="player__head">
@@ -458,7 +454,7 @@
   </section>
 
   <!-- Floating way in: appears once you reach the archive and stays to the end of the page -->
-  <a href="/archive" class="ex-pill" id="exPill" data-hover aria-label="Enter the photography exhibition" tabindex="-1" aria-hidden="true">
+  <a href="/archive" class="ex-pill" id="exPill" aria-label="Enter the photography exhibition" tabindex="-1" aria-hidden="true">
     <span class="ex-pill__thumb" aria-hidden="true"><img src="images/archive/thumb/p001.jpg" alt="" /></span>
     <span class="ex-pill__label mono">ENTER EXHIBITION</span>
     <span class="ex-pill__arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
@@ -468,11 +464,10 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
   <script type="importmap">{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }</script>
-  <script type="module" src="js/main.js?v=30"></script>
+  <script type="module" src="js/main.js?v=31"></script>
   <script type="module" src="js/nav-logo.js?v=6"></script>
   <script type="module" src="js/music.js?v=5"></script>
-  <script type="module" src="js/focus.js?v=1"></script>
   <script type="module" src="js/islands/handwriting.js?v=5"></script>
-  <script type="module" src="js/islands/nav.js?v=2"></script>
+  <script type="module" src="js/islands/nav.js?v=3"></script>
 </body>
 </html>

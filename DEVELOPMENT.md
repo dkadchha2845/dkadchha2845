@@ -43,11 +43,10 @@ caches — hard-refresh (⌘⇧R) after edits.
 
 - **Logo:** `dk_logo.png` is the master. `tools/logo/build.py` recolours it red for the loading
   screen, the header (`images/brand/`) and the favicons. Needs `numpy` and `opencv-python-headless`.
-- **Loading screen:** `js/boot.js` (the timeline) and `js/lens.js` (the WebGL canvas). One focus
-  pull on grainy film: pixel static refines into grain, the DK mark comes into focus, blurs out
-  until its light exposes the frame, and the same light is pulled into focus as the hero title.
-  A reload in the same session skips the static and runs faster; none with reduced motion; CSS
-  blur without WebGL. Every exit is also on a wall clock.
+- **Loading screen:** `js/boot.js`. The DK mark (there from the first paint), the name under it, then
+  the camera goes in through the counter of one letter (`LETTER`, the D of KADCHHA) until the page
+  behind it fills the window. Plain 2D canvas, no scroll. Shorter on a reload in the same session;
+  none with reduced motion. Every exit is also on a wall clock.
 - **Nav logo hover:** `js/nav-logo.js`, for any `<a data-chrome-logo>` with an `<img>`: the eight
   bars burst white-hot, snap back and lean from the cursor. `js/chrome.js` draws them. Built on
   first hover; nothing runs while it rests.
@@ -85,7 +84,7 @@ is generated from that catalogue (see git-less backups before regenerating).
 
 | System | Notes |
 |---|---|
-| Loading screen | a focus pull on grainy film: the DK mark, its light, then the hero title |
+| Loading screen | the DK mark and the name, then through a letter of the name into the page |
 | Fit-to-width titles | `fitHeadlines()` — hero/section/contact never clip |
 | WebGL hero | particle wave; GSAP quickTo mouse springs (fast bump + lagging wake), click ripple ring, camera dolly-in, scroll depth parallax |
 | Sticky header | always visible; frosted glass + hairline after 40px; red scroll-progress bar |

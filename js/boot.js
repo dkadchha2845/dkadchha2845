@@ -1,137 +1,124 @@
 /* ============================================================
-   Loading screen -> hero title, as one focus pull on grainy film.
+   Loading screen: the DK mark, the name under it, and straight
+   through the name into the page.
 
-     pixel static gets finer and finer until it is film grain
-     1 · the DK mark comes into focus out of a red glow. Only the mark.
-     2 · the lens lets go of it: it blurs back into light, and the light
-         exposes the whole frame in grainy red. Behind it the dark room
-         is swapped for the page
-     3 · the same light is pulled into focus again, and is now the hero
-         title, cooling from red to its own ink
-   At the end the title on the canvas is the title on the page, in the
-   same place, so there is no cut.
+   The counter of one letter (the D of KADCHHA) is a hole in the
+   screen. The camera goes in through it until the counter is bigger
+   than the window, and the page behind it is simply there. No scroll,
+   no cut. After StickyPortalReveal, driven by time instead of scroll.
 
-   A reload in the same session skips the static and runs faster.
+   A reload in the same session holds the mark for less time.
    Reduced motion, a hidden tab or no #boot: no loading screen.
-   Without WebGL the same focus pull is done with CSS blur.
    Every exit is also on a wall clock, so a throttled tab can never
    leave the page covered.
    ============================================================ */
-import { lens } from "./lens.js?v=3";
+const WORD = "DHRUMIL KADCHHA", LETTER = 10, TRACK = -0.015; // tracking as in the hero title
+const smooth = (t) => t * t * (3 - 2 * t), clamp = (v) => Math.max(0, Math.min(1, v));
 
-const MARK = { src: "/images/brand/dk-chrome.webp", ratio: 1332 / 1544 };
+/* A letter's counter (the hole inside it), in shares of the font size from its origin on the baseline:
+   its middle, its edge all the way round, and a cut half way through the stroke around it. The letter is
+   painted over the cut and trims it back to exactly the counter. */
+function counterOf(ch, font) {
+  const S = 400, c = document.createElement("canvas");
+  c.width = c.height = S * 1.5;
+  const g = c.getContext("2d", { willReadFrequently: true });
+  g.font = font(S); g.fillText(ch, S * 0.25, S * 1.1);
+  const { data, width } = g.getImageData(0, 0, c.width, c.height);
+  const ink = (x, y) => data[(Math.round(y) * width + Math.round(x)) * 4 + 3] > 127;
+  let l = width, r = 0, t = width, b = 0;
+  for (let y = 0; y < width; y++) for (let x = 0; x < width; x++) if (ink(x, y)) { l = Math.min(l, x); r = Math.max(r, x); t = Math.min(t, y); b = Math.max(b, y); }
+  let x = (l + r) / 2, y = (t + b) / 2;
+  const out = (dx, dy, from, solid) => { let d = from; while (d < S && ink(x + dx * d, y + dy * d) !== solid) d += 0.5; return d; };
+  x += (out(1, 0, 0, true) - out(-1, 0, 0, true)) / 2; y += (out(0, 1, 0, true) - out(0, -1, 0, true)) / 2;
+  const edge = [], cut = [];
+  for (let i = 0; i < 180; i++) {
+    const a = (i / 180) * Math.PI * 2, dx = Math.cos(a), dy = Math.sin(a), near = out(dx, dy, 0, true), far = out(dx, dy, near, false);
+    edge.push([dx, dy, near / S]); cut.push([(dx * (near + far)) / 2 / S, (dy * (near + far)) / 2 / S]);
+  }
+  return { x: (x - S * 0.25) / S, y: (y - S * 1.1) / S, edge, cut };
+}
 
-const loadImage = (src) => new Promise((ok, no) => {
-  const im = new Image();
-  im.onload = () => (im.decode ? im.decode().then(() => ok(im), () => ok(im)) : ok(im));
-  im.onerror = no;
-  im.src = src;
-});
-const rgb = (css) => { const m = css.match(/[\d.]+/g) || [255, 255, 255]; return [m[0] / 255, m[1] / 255, m[2] / 255]; };
+/* The picture: draw(k) is the way in, 0..1; name is how far the name has come up. */
+function portal(canvas, logo) {
+  const css = getComputedStyle(document.documentElement), ground = css.getPropertyValue("--bg").trim(), ink = css.getPropertyValue("--ink").trim();
+  const font = (px) => `600 ${px}px ${css.getPropertyValue("--font-display")}`;
+  const g = canvas.getContext("2d"), w = innerWidth, h = innerHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+  canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
 
-/* The hero title as the page draws it: how to paint it, its box, its colour.
-   null when the title is off screen (deep link, restored scroll). */
-function readTitle(chars) {
-  if (!chars.length) return null;
-  const cs = getComputedStyle(chars[0]), size = parseFloat(cs.fontSize);
-  const ctx = document.createElement("canvas").getContext("2d");
-  ctx.font = `${cs.fontWeight} 200px ${cs.fontFamily}`;
-  const k = size / 200;
-  const glyphs = chars.map((c) => {
-    const ch = c.textContent, m = ctx.measureText(ch), r = c.getBoundingClientRect();
-    return { ch, x: r.left, y: r.top + (r.height - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent) * k) / 2 + m.fontBoundingBoxAscent * k, w: r.width, up: m.actualBoundingBoxAscent * k };
-  });
-  const first = glyphs[0], last = glyphs[glyphs.length - 1];
-  if (first.y - first.up < 0 || last.y > innerHeight) return null;
-  const x0 = Math.min(...glyphs.map((g) => g.x)) - 8, x1 = Math.max(...glyphs.map((g) => g.x + g.w)) + 8, y0 = first.y - first.up - 8;
-  return {
-    box: [x0, y0, x1 - x0, last.y + 12 - y0],
-    ink: rgb(cs.color),
-    paint: (g) => { g.font = `${cs.fontWeight} ${size}px ${cs.fontFamily}`; g.fillStyle = "#000"; glyphs.forEach((c) => g.fillText(c.ch, c.x, c.y)); },
+  // letters one by one, as the hero title sets them
+  g.font = font(100);
+  let wide = 0;
+  const letters = [...WORD].map((ch) => { const m = g.measureText(ch), at = wide; wide += m.width / 100 + TRACK + (ch === " " ? 0.07 : 0); return { ch, at, w: m.width / 100 }; });
+  const cap = g.measureText("H").actualBoundingBoxAscent / 100;
+  const mark = logo.getBoundingClientRect(), size = Math.min(mark.height * 0.4, (w * 0.86) / wide);
+  const left = (w - (wide - TRACK) * size) / 2, base = mark.bottom + mark.height * 0.3 + cap * size;
+
+  const hole = counterOf(WORD[LETTER], font), cx = left + (letters[LETTER].at + hole.x) * size, cy = base + hole.y * size;
+  // in far enough that every edge of the window is inside the counter
+  const full = Math.max(...hole.edge.map(([dx, dy, d]) => Math.min(w / 2 / Math.max(1e-6, Math.abs(dx)), h / 2 / Math.max(1e-6, Math.abs(dy))) / (d * size))) * 1.03;
+
+  return (k, name) => {
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, canvas.width, canvas.height);
+    if (k >= 1) return;
+    const s = full ** (k * 0.7 + smooth(k) * 0.3), m = smooth(clamp(k * 1.25)); // even speed all the way in
+    const tx = cx + (w / 2 - cx) * m, ty = cy + (h / 2 - cy) * m;
+    const seen = (x, y, ww, hh) => tx + (x - cx) * s < w && tx + (x + ww - cx) * s > 0 && ty + (y - cy) * s < h && ty + (y + hh - cy) * s > 0;
+    if (k > 0) { // until then the ground and the mark are the page's own
+      g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = ground; g.fillRect(0, 0, w, h);
+    }
+    g.setTransform(dpr * s, 0, 0, dpr * s, dpr * (tx - cx * s), dpr * (ty - cy * s));
+    if (k > 0) {
+      g.globalCompositeOperation = "destination-out"; g.globalAlpha = clamp(k / 0.1);
+      g.beginPath(); hole.cut.forEach(([x, y]) => g.lineTo(cx + x * size, cy + y * size)); g.fill();
+      g.globalCompositeOperation = "source-over"; g.globalAlpha = 1;
+      if (logo.naturalWidth && seen(mark.left, mark.top, mark.width, mark.height)) { g.imageSmoothingQuality = "high"; g.drawImage(logo, mark.left, mark.top, mark.width, mark.height); }
+    }
+    g.globalAlpha = name; g.fillStyle = ink; g.font = font(size);
+    const y = base + (1 - name) * 8;
+    letters.forEach((c) => { if (seen(left + c.at * size, y - size, c.w * size, size * 1.3)) g.fillText(c.ch, left + c.at * size, y); });
+    g.globalAlpha = 1;
   };
 }
 
-/* chars: the letters of the hero title, already in their final place.
-   onOpen: the page is becoming visible. onTitle(i, delay): show title letter i. */
-export function runBoot({ reduced = false, chars = [], onOpen = () => {}, onTitle = () => {}, onDone = () => {} } = {}) {
-  const boot = document.getElementById("boot");
-  let opened = false, done = false, film = null;
-  const open = () => { if (!opened) { opened = true; onOpen(); } };
-  const finish = () => {
-    if (done) return;
-    done = true;
-    open();
-    if (film) film.destroy();
+/* onOpen: the page starts to show. onNear: most of it does. onDone: the loading screen is gone. */
+export function runBoot({ reduced = false, onOpen = () => {}, onNear = () => {}, onDone = () => {} } = {}) {
+  const boot = document.getElementById("boot"), once = (fn) => { let ran = false; return () => { if (!ran) { ran = true; fn(); } }; };
+  const open = once(onOpen), near = once(onNear);
+  let tl = null;
+  const finish = once(() => {
+    open(); near();
+    if (tl) tl.progress(1); // cut short by the wall clock: everything goes to its place
     if (boot) boot.remove();
     try { sessionStorage.setItem("dk-booted", "1"); } catch (e) {}
     onDone();
-  };
+  });
   if (!boot || reduced || !window.gsap || document.visibilityState === "hidden") { finish(); return; }
 
-  const room = boot.querySelector(".boot__room"), logo = boot.querySelector(".boot__logo");
-  const again = document.documentElement.classList.contains("is-rebooted");
-  let begun = false;
-
-  const play = (img) => {
-    if (begun || done) return;
-    begun = true;
-    const title = readTitle(chars), all = () => chars.forEach((c, i) => onTitle(i));
-    const w = Math.min(innerWidth * 0.58, innerHeight * 0.58, 500), h = w * MARK.ratio;
-    film = img ? lens(boot.querySelector(".boot__lens"), { img, box: [(innerWidth - w) / 2, (innerHeight - h) / 2, w, h] }, title) : null;
-    const tl = gsap.timeline({ onComplete: finish });
-
-    if (!film) {
-      tl.fromTo(logo, { opacity: 0, scale: 0.92, filter: "blur(40px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.9, ease: "power3.out" }, 0.1)
-        .to(logo, { opacity: 0, scale: 1.25, filter: "blur(46px)", duration: 0.7, ease: "power2.in" }, 1.35)
-        .to(room, { opacity: 0, duration: 0.6, ease: "power2.inOut" }, 1.8)
-        .add(() => { open(); chars.forEach((c, i) => onTitle(i, 0)); }, 1.9)
-        .fromTo(".hero__title", { filter: "blur(26px)" }, { filter: "blur(0px)", duration: 0.9, ease: "power3.out", clearProps: "filter" }, 1.9);
-      return;
-    }
-
-    const s = film.state, far = Math.min(innerWidth, innerHeight) * 0.13; // the widest defocus
-    Object.assign(s, { blur: far, gain: 0, scale: 0.94, sheen: -0.4 });
-    tl.set(room, { autoAlpha: 0 }, 0.05); // the canvas carries the dark from here
-
-    /* static -> grain */
-    let C = 0;
-    if (!again) {
-      C = 0.42;
-      Object.assign(s, { snow: 0.62, cell: 9 });
-      tl.to(s, { cell: 1, duration: 0.95, ease: "power2.inOut" }, 0.1).to(s, { snow: 0.075, duration: 0.9, ease: "power2.inOut" }, 0.22);
-    } else s.snow = 0.075;
-
-    /* 1 · into focus */
-    tl.to(s, { gain: 2.6, duration: 0.5, ease: "sine.out" }, C)
-      .to(s, { blur: 0, duration: 1.15, ease: "power3.inOut" }, C + 0.12)
-      .to(s, { scale: 1, duration: 1.5, ease: "power2.out" }, C)
-      .to(s, { sheen: 1.7, duration: 0.95, ease: "sine.inOut" }, C + 0.95);
-
-    /* 2 · let go: the light takes the frame */
-    const B = C + 1.72, F = B + 0.86;
-    tl.to(s, { blur: far, duration: 0.8, ease: "power2.in" }, B)
-      .to(s, { scale: 1.3, duration: 0.95, ease: "power2.in" }, B)
-      .to(s, { gain: 4.2, duration: 0.8, ease: "power2.in" }, B + 0.06)
-      .to(s, { flood: 1, duration: 0.62, ease: "power2.in" }, B + 0.24)
-      .to(s, { paper: document.documentElement.dataset.theme === "light" ? 1 : 0, duration: 0.35, ease: "sine.inOut" }, F - 0.2)
-      .set(s, { room: 0, snow: 0 }, F + 0.02).add(open, F + 0.02);
-
-    /* 3 · into focus again, on the title */
-    tl.to(s, { swap: 1, duration: 0.3, ease: "sine.inOut" }, F - 0.12)
-      .to(s, { flood: 0, duration: 0.8, ease: "sine.inOut" }, F + 0.12);
-    if (title) {
-      tl.fromTo(s, { breathe: 1.07 }, { breathe: 1, duration: 1.45, ease: "power3.out", immediateRender: false }, F)
-        .to(s, { gain: 1.5, duration: 0.9, ease: "power2.inOut" }, F + 0.15)
-        .to(s, { blur: 0, duration: 1.3, ease: "power3.inOut" }, F + 0.1)
-        .to(s, { ink: 1, duration: 0.5, ease: "sine.inOut" }, F + 0.98)
-        .to(s, { grain: 0, duration: 0.5, ease: "sine.in" }, F + 0.9)
-        .add(all, F + 1.5)                       // same shapes, same colour, same place
-        .to(s, { alpha: 0, duration: 0.14 }, F + 1.53);
-    } else tl.to(s, { gain: 0, duration: 0.8, ease: "sine.inOut" }, F + 0.12).add(all, F + 0.3);
-    if (again) tl.timeScale(1.3);
-  };
-
-  loadImage(MARK.src).then(play, () => play(null));
-  setTimeout(() => play(null), 3000);  // slow network: go on without the film
-  setTimeout(finish, 8000);            // wall clock
+  const logo = boot.querySelector(".boot__logo"), again = document.documentElement.classList.contains("is-rebooted");
+  const play = once(() => {
+    const draw = portal(boot.querySelector(".boot__view"), logo), s = { name: 0, k: 0 }, IN = again ? 0.75 : 1.15;
+    const stage = [document.getElementById("webgl"), document.querySelector(".hero__content")];
+    tl = gsap.timeline({ paused: true })
+      .to(s, { name: 1, duration: 0.5, ease: "power2.out", onUpdate: () => draw(0, s.name) }, 0)
+      .add(() => { draw(0.0001, 1); boot.classList.add("is-open"); open(); }, IN)
+      .to(s, { k: 1, duration: 1.3, ease: "sine.in", onUpdate: () => draw(s.k, 1) }, IN)
+      .add(near, IN + 0.95)
+      // through the small opening only the field shows; the big title comes up once there is room for it
+      .fromTo(stage[1], { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "sine.inOut", immediateRender: false, clearProps: "opacity" }, IN + 0.85)
+      .set(stage[1], { opacity: 0 }, IN)
+      // the page stands a little deeper than the name, and is still settling as the last of it goes by
+      .fromTo(stage, { scale: 1.16, transformOrigin: (i, el) => `50% ${innerHeight / 2 - el.getBoundingClientRect().top}px` },
+        { scale: 1, duration: 1.45, ease: "power3.out", immediateRender: false, clearProps: "transform,transformOrigin" }, IN + 0.25);
+    // its own clock: while the rest of the page is still being set up, a slow frame holds the motion back instead of skipping it
+    let t = 0, last = 0;
+    const step = (now) => {
+      t += last ? Math.min(34, now - last) / 1000 : 0; last = now;
+      tl.time(t);
+      if (t < tl.duration() && boot.isConnected) requestAnimationFrame(step); else finish();
+    };
+    requestAnimationFrame(step);
+  });
+  (logo.decode ? logo.decode() : Promise.resolve()).then(play, play);
+  setTimeout(play, 2500);   // slow network: go on with what there is
+  setTimeout(finish, 7000); // wall clock
 }

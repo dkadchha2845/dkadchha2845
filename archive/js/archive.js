@@ -325,14 +325,12 @@
         cursor.classList.add("is-label");
         return;
       }
-      if (t.closest && t.closest("[data-hover]")) { cursor.classList.add("is-link"); return; }
       var gal = t.closest && t.closest(".gallery");
       if (gal && MODES[mode].dragHint) { label.textContent = "DRAG"; cursor.classList.add("is-label"); }
     });
     document.addEventListener("mouseout", function (e) {
       var t = e.target;
       if (t.closest && (t.closest(".gallery-item") || t.closest(".gallery"))) cursor.classList.remove("is-label");
-      if (t.closest && t.closest("[data-hover]")) cursor.classList.remove("is-link");
     });
   }
 

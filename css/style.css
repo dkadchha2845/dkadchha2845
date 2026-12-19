@@ -182,12 +182,14 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   100% { transform: translate(2%, 2%); }
 }
 
-/* ---------- Loading screen (js/boot.js, js/lens.js) ----------
-   One focus pull on grainy film, drawn on the canvas. Always starts in the dark. */
-.boot { position: fixed; inset: 0; z-index: 500; color: #fff; }
-.boot__room { position: absolute; inset: 0; overflow: hidden; background: #040404; }
-.boot__lens { position: absolute; inset: 0; width: 100%; height: 100%; }
-.boot__logo { position: absolute; inset: 0; margin: auto; width: min(58vw, 58vh, 500px); height: auto; opacity: 0; } /* only without WebGL */
+/* ---------- Loading screen (js/boot.js) ----------
+   The mark is here from the first paint; the canvas adds the name, then takes both through it. */
+.boot { --logo: clamp(92px, 19vmin, 168px); position: fixed; inset: 0; z-index: 500; background: var(--bg); }
+.boot__logo { position: absolute; left: 50%; top: calc(50% - var(--logo) * 0.79); width: auto; height: var(--logo); max-width: none; transform: translateX(-50%); animation: bootIn 0.45s var(--ease) both; }
+@keyframes bootIn { from { opacity: 0; } }
+.boot__view { position: absolute; inset: 0; width: 100%; height: 100%; }
+.boot.is-open { background: none; pointer-events: none; }
+.boot.is-open .boot__logo { visibility: hidden; }
 
 /* ---------- Cursor ---------- */
 .cursor { position: fixed; top: 0; left: 0; z-index: 250; pointer-events: none; mix-blend-mode: difference; }
@@ -208,14 +210,8 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 }
 .cursor.is-label .cursor__dot { transform: scale(0); }
 .cursor.is-label .cursor__label { transform: scale(1); }
-.cursor.is-link .cursor__dot { transform: scale(3.2); }
-.on-button .cursor .cursor__dot { transform: scale(0); } /* buttons get the focus frame instead */
+body:has(a:hover, button:hover) .cursor__dot { transform: scale(0); } /* links and buttons have their own hover */
 .cursor.is-hidden { opacity: 0; }
-/* ---------- Focus frame: the hover of every button (js/focus.js) ---------- */
-.focus { position: fixed; top: 0; left: 0; z-index: 480; pointer-events: none; color: var(--ink); opacity: 0; transition: opacity 0.2s var(--ease), color 0.15s; }
-.focus.is-on { opacity: 1; transition-duration: 0.12s, 0.15s; }
-.focus.is-locked { color: var(--accent); }
-.focus i { position: absolute; top: 0; left: 0; width: 10px; height: 10px; border: solid currentColor; border-width: 2px 0 0 2px; }
 @media (hover: none) { .cursor { display: none; } }
 
 /* ---------- Header / Nav (mono, horizontal) ----------
@@ -249,13 +245,12 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 .header.is-scrolled .header__logo img { height: clamp(32px, 2.5vw, 35px); }
 .chrome-logo__gl { position: absolute; pointer-events: none; opacity: 0; max-width: none; }
 
-.header__side { display: flex; align-items: center; gap: clamp(14px, 1.8vw, 28px); flex-shrink: 0; }
+.header__side { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex-shrink: 0; } /* the two buttons, date and time under them */
 
 /* Sound and theme: two round buttons */
 .tools { display: flex; gap: 8px; }
 .tool { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); color: var(--ink); transition: color 0.3s var(--ease), border-color 0.3s var(--ease), transform 0.3s var(--ease); }
 .tool::after { content: ""; position: absolute; inset: -4px; } /* 46px to tap */
-.tool:active { transform: scale(0.93); }
 .tool:focus-visible { border-radius: 50%; }
 .tool svg { display: block; width: 20px; height: 20px; overflow: visible; transition: transform 0.4s var(--ease); fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .tool svg * { transform-box: view-box; transform-origin: 12px 12px; transition: transform 0.5s var(--ease), opacity 0.3s var(--ease), stroke-dashoffset 0.4s var(--ease); }
@@ -271,8 +266,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 [data-theme="light"] .tool__sun { transform: none; opacity: 1; }
 [data-theme="light"] .tool__moon { transform: rotate(50deg) scale(0.5); opacity: 0; }
 @media (hover: hover) {
-  .tool:hover { border-color: transparent; }
-  .tool:hover svg { transform: scale(1.12); }
+  .tool:hover { color: var(--accent-t); border-color: var(--accent); }
   #soundToggle:hover .tool__waves path + path { transform: translateX(1.2px); }
   #soundToggle:not(.is-on):hover .tool__mute { transform: rotate(90deg); }
   #themeToggle:hover .tool__moon { transform: rotate(-18deg); }
@@ -302,22 +296,17 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 }
 .header__nav:not(.is-squiggly) .nav-link:hover::after { transform: scaleX(1); transform-origin: left; }
 .nav-link__num { font-size: 10px; line-height: 1.6; color: var(--ink-dim); transition: color 0.4s var(--ease); }
-.nav-link__label { position: relative; display: block; overflow: hidden; font-weight: 700; font-size: 15px; letter-spacing: 0.03em; }
-.nav-link__label span { display: block; transition: transform 0.5s var(--ease), color 0.4s var(--ease); }
-.nav-link__label span:last-child { position: absolute; left: 0; top: 0; transform: translateY(100%); color: var(--accent-t); }
-.nav-link:hover .nav-link__label span:first-child { transform: translateY(-100%); }
-.nav-link:hover .nav-link__label span:last-child { transform: translateY(0); }
-.nav-link.is-active .nav-link__num { color: var(--accent-t); }
-.nav-link.is-active .nav-link__label span:first-child { color: var(--accent-t); }
+.nav-link__label { font-weight: 700; font-size: 15px; letter-spacing: 0.03em; transition: color 0.3s var(--ease); }
+/* hover and current: the squiggle and the colour, nothing else */
+.nav-link:is(:hover, .is-active) :is(.nav-link__num, .nav-link__label) { color: var(--accent-t); }
 
 @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
 
 .header__clock {
-  font-family: var(--font-mono); font-size: 11px;
-  letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-dim);
-  white-space: nowrap; flex-shrink: 0;
+  font-family: var(--font-mono); font-size: 11px; line-height: 1.3;
+  letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-dim);
+  white-space: nowrap;
 }
-@media (max-width: 1120px) { .header__clock { display: none; } }
 
 /* Menu toggle (mobile) */
 .nav-toggle { display: none; align-items: center; gap: 10px; min-height: var(--tap); font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; }
@@ -379,9 +368,8 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   transition: color 0.4s var(--ease);
 }
 .menu__num { font-family: var(--font-mono); font-weight: 400; font-size: clamp(11px, 2.6vw, 15px); color: var(--ink-dim); }
-.menu__txt { display: inline-block; transition: transform 0.5s var(--ease); }
+.menu__txt { display: inline-block; }
 .menu__item a:hover { color: var(--accent-t); }
-.menu__item a:hover .menu__txt { transform: translateX(16px); }
 .menu__item a.is-active { color: var(--accent-t); }
 .menu__item a.is-active .menu__num { color: var(--accent-t); }
 .menu__foot {
@@ -840,7 +828,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   display: grid; place-items: center; font-size: 18px; color: var(--ink);
   transition: background 0.3s, border-color 0.3s, color 0.3s;
 }
-.lightbox__arrow:hover { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.lightbox__arrow:hover { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 
 /* ============================================================
    PROJECT CASE STUDY (detail view) — matches the dark/orange design
@@ -1151,7 +1139,6 @@ html.is-menu-open .ex-pill { opacity: 0; visibility: hidden; }
 @media (max-width: 900px) {
   .sheet__grid { grid-template-columns: repeat(3, 1fr); }
   .sheet__cell:nth-child(n + 10) { display: none; }
-  .header__clock { display: none; }
 }
 
 @media (max-width: 700px) {
@@ -1184,28 +1171,39 @@ html.is-menu-open .ex-pill { opacity: 0; visibility: hidden; }
 ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 .is-swapping, .is-swapping *, .is-swapping *::before, .is-swapping *::after { transition: none !important; }
 
+/* ---------- Buttons ----------
+   On hover a button takes the red and its own icon makes one small move: the sun turns, the
+   cross of a close button turns over, an arrow goes the way it points, the music note sends a
+   beat through its dots (js/grille.js). A press pushes the button in. Nothing is drawn around it. */
+:is(.tool, .player__key, .glass__open, .lightbox__arrow, .lightbox__close, .case__close):active { transform: scale(0.94); }
+@media (hover: hover) {
+  .nav-toggle:hover, .glass__close:hover { color: var(--accent-t); }
+  .glass__close { transition: opacity 0.3s var(--ease), visibility 0s 0.3s, color 0.3s var(--ease); }
+  .player__key:hover { border-color: var(--accent); }
+  .player__card button:hover, .player__head a:hover { color: var(--accent-t); }
+  .player__card .player__track:hover { background: rgba(var(--ink-rgb), 0.08); }
+  .player__card .player__play:hover { color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
+  #trackPrev:hover svg { transform: translateX(-2px); }
+  #trackNext:hover svg { transform: translateX(2px); }
+  #playerClose:hover svg { transform: translateY(2px); }
+}
+
 /* ---------- Music (js/music.js) ----------
-   A little radio at the foot of the page, on the right: the word, and a speaker drawn
-   in dots by js/grille.js. The card is there all along, cut down to the radio's
-   outline; opening lets the outline out, up and to the left. */
-.player { --key-w: 196px; --key-h: 72px; --card-w: min(300px, calc(100vw - 2 * var(--pad))); position: fixed; right: var(--pad); bottom: max(var(--foot), env(safe-area-inset-bottom)); z-index: 91; opacity: 0; visibility: hidden; transition: opacity 0.6s var(--ease), visibility 0s 0.6s, transform 0.6s var(--ease); }
+   A round speaker at the foot of the page, on the right, drawn in dots by js/grille.js.
+   The card is there all along, cut down to the speaker's outline; opening lets the
+   outline out, up and to the left. */
+.player { --key: 64px; --card-w: min(300px, calc(100vw - 2 * var(--pad))); position: fixed; right: var(--pad); bottom: max(var(--foot), env(safe-area-inset-bottom)); z-index: 91; opacity: 0; visibility: hidden; transition: opacity 0.6s var(--ease), visibility 0s 0.6s, transform 0.6s var(--ease); }
 .has-music .player { opacity: 1; visibility: visible; transition: opacity 0.6s var(--ease), visibility 0s, transform 0.6s var(--ease); }
 html.is-menu-open .player { opacity: 0; visibility: hidden; }
 .player svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .player__key, .player__card { background: rgba(var(--bg-rgb), 0.86); border: 1px solid var(--line); border-radius: 20px; -webkit-backdrop-filter: blur(18px) saturate(1.2); backdrop-filter: blur(18px) saturate(1.2); }
-.player__key { display: flex; align-items: center; justify-content: space-between; gap: 12px; box-sizing: border-box; width: var(--key-w); height: var(--key-h); padding: 0 9px 0 22px; text-align: left; transition: opacity 0.2s 0.35s, border-color 0.3s var(--ease); }
-.player__key:focus-visible { border-radius: 20px; }
-.player__key canvas { display: block; flex: none; width: 54px; height: 54px; border-radius: 50%; background: rgba(var(--ink-rgb), 0.06); transition: transform 0.5s var(--ease); }
-.player__key:active canvas { transform: scale(0.94); }
-.player__word { min-width: 0; display: grid; grid-template-rows: auto 0fr; transition: grid-template-rows 0.45s var(--ease); }
-.player__word b { font-family: var(--font-display); font-size: 25px; font-weight: 600; line-height: 1.15; letter-spacing: -0.005em; }
-.player__word small { min-height: 0; overflow: hidden; font-size: 13px; line-height: 1.45; color: var(--accent-t); white-space: nowrap; text-overflow: ellipsis; opacity: 0; transition: opacity 0.3s var(--ease); }
-.player.is-on .player__word { grid-template-rows: auto 1fr; }
-.player.is-on .player__word small { opacity: 1; }
-@media (hover: hover) { .player__key:hover { border-color: rgba(var(--ink-rgb), 0.32); } }
+.player__key { display: block; box-sizing: border-box; width: var(--key); height: var(--key); padding: 0; border-radius: 50%; transition: opacity 0.2s 0.35s, border-color 0.3s var(--ease), transform 0.3s var(--ease); }
+.player__key:focus-visible { border-radius: 50%; }
+.player__key canvas { display: block; width: 100%; height: 100%; }
+.player.is-on .player__key { border-color: rgba(var(--accent-rgb), 0.5); }
 .player__card {
   position: absolute; right: 0; bottom: 0; width: var(--card-w); padding: 18px 18px 12px;
-  clip-path: inset(calc(100% - var(--key-h)) 0 0 calc(100% - var(--key-w)) round 20px); opacity: 0; visibility: hidden;
+  clip-path: inset(calc(100% - var(--key)) 0 0 calc(100% - var(--key)) round calc(var(--key) / 2)); opacity: 0; visibility: hidden;
   transition: clip-path 0.5s var(--ease), opacity 0.2s 0.25s, visibility 0s 0.5s;
 }
 .player.is-open .player__card { clip-path: inset(0 0 0 0 round 20px); opacity: 1; visibility: visible; transition: clip-path 0.65s var(--ease), opacity 0.12s, visibility 0s; }
@@ -1221,13 +1219,11 @@ html.is-menu-open .player { opacity: 0; visibility: hidden; }
 .player__card button, .player__head a { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: var(--ink-dim); transition: color 0.25s, background 0.25s, transform 0.4s cubic-bezier(0.34, 1.6, 0.5, 1); }
 .player__head a[hidden] { display: none; }
 .player__head a, .player__head button { margin: -7px -8px 0 0; }
-.player__card button svg, .player__head a svg { width: 22px; height: 22px; }
-@media (hover: hover) { .player__card button:hover, .player__head a:hover { color: var(--ink); } .player__card .player__track:hover { background: rgba(var(--ink-rgb), 0.08); } }
+.player__card button svg, .player__head a svg { width: 22px; height: 22px; transition: transform 0.3s var(--ease); }
 .player__card button:active { transform: scale(0.88); }
 .player__row { display: flex; align-items: center; gap: 2px; }
 .player__row > :first-child { margin-left: -8px; }
 .player__card .player__play { width: 40px; height: 40px; color: var(--ink); border: 1.7px solid currentColor; margin: 0 2px; }
-@media (hover: hover) { .player__card .player__play:hover { color: var(--on-accent); background: var(--accent); border-color: var(--accent); } }
 .player__play .is-play { fill: currentColor; }
 .player__play .is-pause { stroke-width: 2; }
 .player__play:not(.is-on) .is-pause, .player__play.is-on .is-play { display: none; }
@@ -1249,18 +1245,13 @@ html.is-menu-open .player { opacity: 0; visibility: hidden; }
 .player__track[aria-current="true"] i { color: var(--accent-t); }
 .player__note { font-size: 13px; line-height: 1.4; color: var(--accent-t); }
 .player__note:empty { display: none; }
-@media (min-width: 721px) { .ex-pill { bottom: max(calc(var(--foot) + 11px), env(safe-area-inset-bottom)); } } /* both on one centre line */
-@media (max-width: 720px) { /* a phone: the speaker over the word, beside the last lines of the hero */
-  .player { --key-w: 64px; --key-h: 74px; }
-  .player__key { flex-direction: column-reverse; justify-content: center; gap: 3px; padding: 0; border-radius: 18px; }
-  .player__key canvas { width: 44px; height: 44px; background: none; }
-  .player__word b { display: block; font-size: 13px; line-height: 1.2; letter-spacing: 0.01em; }
-  .player__word small { display: none; }
+@media (min-width: 721px) { .ex-pill { bottom: max(calc(var(--foot) + 7px), env(safe-area-inset-bottom)); } } /* both on one centre line */
+@media (max-width: 720px) {
+  .player { --key: 56px; }
   body:has(.ex-pill.is-shown) .player { transform: translateY(-52px); } /* clear of the exhibition pill */
 }
-@media (max-width: 400px) { .player { --key-w: 58px; } }
-@media (min-width: 346px) and (max-width: 380px) { .hero__desc { font-size: 4.3vw; } } /* keeps clear of the radio beside it */
-@media (max-width: 345px) { .hero__content { padding-bottom: calc(var(--foot) + 90px); } } /* too narrow to share the line */
+@media (min-width: 346px) and (max-width: 372px) { .hero__desc { font-size: 4.3vw; } } /* keeps clear of the speaker beside it */
+@media (max-width: 345px) { .hero__content { padding-bottom: calc(var(--foot) + 72px); } } /* too narrow to share the line */
 @media (max-height: 420px) { .player__meter { display: none; } }
 @media (prefers-reduced-motion: reduce) {
   .header, .header::before, .tool, .tool *, .player, .player * { transition-duration: 0.01s !important; transition-delay: 0s !important; }
