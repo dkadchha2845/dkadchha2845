@@ -1179,8 +1179,9 @@ html.is-menu-open .ex-pill { opacity: 0; visibility: hidden; }
   * { scroll-behavior: auto; }
 }
 
-/* theme switch (js/theme.js): a sheet of flat cells closes over the page and opens again */
-.cells { position: fixed; z-index: 490; pointer-events: none; image-rendering: pixelated; max-width: none; }
+/* theme switch (js/theme.js): the page in its new colours lies over the old one, cut to the cells reached so far */
+::view-transition { pointer-events: none; }
+::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 .is-swapping, .is-swapping *, .is-swapping *::before, .is-swapping *::after { transition: none !important; }
 
 /* ---------- Music (js/music.js) ----------

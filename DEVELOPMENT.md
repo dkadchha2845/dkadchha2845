@@ -54,10 +54,11 @@ caches — hard-refresh (⌘⇧R) after edits.
 - **Nav links:** plain links in `index.html`. `components/ui/squiggly-underline.tsx` (React,
   framer-motion) takes them over through `src/islands/nav.tsx`; `js/main.js` tells it which section
   is on screen (`<html data-section>` and a `dk:section` event).
-- **Theme switch:** `js/theme.js`. Flat square cells in the new theme's colour spread out of the
-  sun / moon button until they cover the page; the theme changes, and they clear the same way.
-- **Button hover:** `js/focus.js`, one frame of four corner marks that focuses on whichever button
-  the mouse is over, like a camera. New kinds of button go in its `BUTTONS` list.
+- **Theme switch:** `js/theme.js`. A view transition cut to flat square cells: the page in its new
+  colours shows through the cells as they spread out of the sun / moon button, so nothing ever
+  covers the page. Browsers without view transitions switch at once.
+- **Hover:** text links have the underline and the colour, nothing else. Buttons turn red and their
+  own icon makes one small move (the "Buttons" block in `css/style.css`).
 - **Music button:** `js/grille.js` draws the dots of the speaker and of the meter on the card. At
   rest the dots spell a note; while music plays they move to it.
 - **Music:** `js/music.js`. To add your own, put the files in `audio/` and list them in

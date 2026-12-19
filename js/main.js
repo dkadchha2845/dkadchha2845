@@ -7,7 +7,7 @@
 import * as THREE from "three";
 import { createGlassCarousel, webglAvailable } from "./glass-carousel.js?v=5";
 import { runBoot } from "./boot.js?v=13";
-import { initTheme, getTheme } from "./theme.js?v=6";
+import { initTheme, getTheme } from "./theme.js?v=7";
 
 gsap.registerPlugin(ScrollTrigger);
 
