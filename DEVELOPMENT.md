@@ -1,13 +1,14 @@
 # Dhrumil Kadchha — Portfolio
 
-Single-page portfolio for a UI/UX & product designer and photographer. Dark editorial
-design with an orange accent, cinematic GSAP motion, a WebGL particle-wave hero,
+Single-page portfolio for a UI/UX & product designer and photographer. Black, white and
+signal red (`#e52525`) in two themes ("Lights" switch, `js/theme.js`), cinematic GSAP motion, a WebGL particle-wave hero,
 real project case studies, and a photography archive (contact sheet + draggable
 film reel) built from real photos with real EXIF.
 
-**Stack:** vanilla HTML / CSS / JS (no build step) · GSAP + ScrollTrigger · Lenis smooth
+**Stack:** vanilla HTML / CSS / JS (no build step on deploy) · GSAP + ScrollTrigger · Lenis smooth
 scroll · Three.js — all via CDN.
-**Fonts:** Clash Display (Fontshare) · Space Grotesk · Instrument Serif · Space Mono.
+**Fonts:** Clash Display (display) · Inter (everything you read) · Shadows Into Light
+(handwritten accents, self-hosted, OFL) · Space Mono (labels).
 
 ---
 
@@ -38,6 +39,39 @@ caches — hard-refresh (⌘⇧R) after edits.
 └── tools/build-archive.py
 ```
 
+## Logo, loading screen and handwriting
+
+- **Logo:** `dk_logo.png` is the master. `tools/logo/build.py` recolours it red for the loading
+  screen, the header (`images/brand/`) and the favicons. Needs `numpy` and `opencv-python-headless`.
+- **Loading screen:** `js/boot.js` (the timeline) and `js/lens.js` (the WebGL canvas). One focus
+  pull on grainy film: pixel static refines into grain, the DK mark comes into focus, blurs out
+  until its light exposes the frame, and the same light is pulled into focus as the hero title.
+  A reload in the same session skips the static and runs faster; none with reduced motion; CSS
+  blur without WebGL. Every exit is also on a wall clock.
+- **Nav logo hover:** `js/nav-logo.js`, for any `<a data-chrome-logo>` with an `<img>`: the eight
+  bars burst white-hot, snap back and lean from the cursor. `js/chrome.js` draws them. Built on
+  first hover; nothing runs while it rests.
+- **Nav links:** plain links in `index.html`. `components/ui/squiggly-underline.tsx` (React,
+  framer-motion) takes them over through `src/islands/nav.tsx`; `js/main.js` tells it which section
+  is on screen (`<html data-section>` and a `dk:section` event).
+- **Theme switch:** `js/theme.js`. Flat square cells in the new theme's colour spread out of the
+  sun / moon button until they cover the page; the theme changes, and they clear the same way.
+- **Button hover:** `js/focus.js`, one frame of four corner marks that focuses on whichever button
+  the mouse is over, like a camera. New kinds of button go in its `BUTTONS` list.
+- **Music button:** `js/grille.js` draws the dots of the speaker and of the meter on the card. At
+  rest the dots spell a note; while music plays they move to it.
+- **Music:** `js/music.js`. To add your own, put the files in `audio/` and list them in
+  `data/music.json` (`title`, `artist`, `src`, optional `link`). Nothing downloads until play is
+  pressed. The three starter loops were synthesised for this site, so they need no licence. The
+  live bass, mid and high levels are on `window.dkAudio`; the hero's dot field moves to them.
+- **Handwriting:** add `<span class="hand" data-write>words</span>`; `data-delay="0.7"` waits.
+  `data-words="a|b"` never stops: each phrase is written, held for `data-hold` seconds and wiped
+  away while the next one is written (the roles above the name are this list, in `index.html`).
+  It is written by `components/ui/handwriting-text.tsx` (React), mounted by
+  `src/islands/handwriting.tsx`. The bundle is committed; after editing either file run
+  `npm install` once, then `npm run islands`. The script is not called `build` on purpose, so
+  Vercel keeps deploying static files.
+
 ## Photography archive
 
 Drop photos into `images/archive/` and run `python3 tools/build-archive.py`
@@ -50,10 +84,10 @@ is generated from that catalogue (see git-less backups before regenerating).
 
 | System | Notes |
 |---|---|
-| Preloader + intro | char-split reveal; wall-clock failsafe — never stuck blank |
+| Loading screen | a focus pull on grainy film: the DK mark, its light, then the hero title |
 | Fit-to-width titles | `fitHeadlines()` — hero/section/contact never clip |
 | WebGL hero | particle wave; GSAP quickTo mouse springs (fast bump + lagging wake), click ripple ring, camera dolly-in, scroll depth parallax |
-| Sticky header | always visible; frosted glass + hairline after 40px; orange scroll-progress bar |
+| Sticky header | always visible; frosted glass + hairline after 40px; red scroll-progress bar |
 | Work | pinned horizontal track; 3D card tilt; case-study overlay per project |
 | Archive | scatter→assemble contact sheet (function-based `fromTo`, resize-proof, pinned) + inertial draggable reel; every photo opens the lightbox via a **FLIP** clone flight |
 | Lightbox | full-res + EXIF strip, keyboard ←/→/Esc; all overlays close with a wall-clock failsafe (rAF-throttle-proof) |

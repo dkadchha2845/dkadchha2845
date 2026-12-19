@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="no-js">
+<html lang="en" class="no-js" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -10,9 +10,12 @@
       var d = document.documentElement;
       d.classList.remove("no-js");
       d.classList.add("js");
+      /* Saved theme, and whether the loading screen already ran this session */
+      try { if (localStorage.getItem("dk-theme") === "light") d.dataset.theme = "light"; } catch (e) {}
+      try { if (sessionStorage.getItem("dk-booted") === "1") d.classList.add("is-rebooted"); } catch (e) {}
       /* If the intro never completes (throttled rAF, script error, slow CDN),
-         force everything visible after 6s so the page is never stuck blank. */
-      window.__failsafe = setTimeout(function () { d.classList.add("fx-failsafe"); }, 6000);
+         force everything visible after 8s so the page is never stuck blank. */
+      window.__failsafe = setTimeout(function () { d.classList.add("fx-failsafe"); }, 8000);
       window.addEventListener("error", function () {
         /* Only force-reveal while the page could still be blank (pre-intro). */
         if (!window.__introDone) d.classList.add("fx-failsafe");
@@ -21,30 +24,28 @@
   </script>
   <title>Dhrumil Kadchha — UI/UX Designer & Photographer</title>
   <meta name="description" content="Portfolio of Dhrumil Kadchha — UI/UX designer and photographer. Crafting interfaces, capturing light." />
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
-  <link rel="icon" type="image/png" sizes="512x512" href="favicon-512.png" />
-  <link rel="apple-touch-icon" href="favicon-180.png" />
+  <meta name="theme-color" content="#080808" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2" />
+  <link rel="icon" type="image/png" sizes="512x512" href="favicon-512.png?v=2" />
+  <link rel="apple-touch-icon" href="favicon-180.png?v=2" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&display=swap" rel="stylesheet" />
-  <link href="https://api.fontshare.com/v2/css?f[]=gambarino@400&display=swap" rel="stylesheet" />
-  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400&display=swap" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=16" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Space+Grotesk:wght@300..600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="preload" href="images/brand/dk-chrome.webp" as="image" type="image/webp" />
+  <link rel="stylesheet" href="css/islands.css?v=1" />
+  <link rel="stylesheet" href="css/style.css?v=32" />
 </head>
 <body>
 
-  <!-- Preloader -->
-  <div class="preloader" id="preloader">
-    <div class="preloader__inner">
-      <div class="preloader__name" aria-hidden="true">
-        <span>D</span><span>H</span><span>R</span><span>U</span><span>M</span><span>I</span><span>L</span>
-      </div>
-      <div class="preloader__count"><span id="loadCount">00</span></div>
+  <!-- Loading screen (js/boot.js): the DK mark in focus, out of focus, and in focus again as the hero title -->
+  <div class="boot" id="boot" role="status" aria-label="Loading">
+    <div class="boot__room" aria-hidden="true">
+      <img class="boot__logo" src="images/brand/dk-chrome.webp" alt="" width="719" height="620" />
     </div>
-    <div class="preloader__panel preloader__panel--top"></div>
-    <div class="preloader__panel preloader__panel--bottom"></div>
+    <canvas class="boot__lens" aria-hidden="true"></canvas>
   </div>
+
 
   <!-- Grain -->
   <!-- <div class="grain" aria-hidden="true"></div> -->
@@ -57,31 +58,47 @@
 
   <!-- Header -->
   <header class="header" id="header">
-    <a href="#top" class="header__logo" id="headerLogo" data-hover aria-label="Dhrumil Kadchha — Home">
-      <span class="header__logo-short" aria-hidden="true">DK<span class="header__logo-dot">.</span></span>
-      <span class="header__logo-full" aria-hidden="true">Dhrumil Kadchha<span class="header__logo-dot">.</span></span>
+    <a href="#top" class="header__logo" id="headerLogo" data-chrome-logo aria-label="Dhrumil Kadchha — Home">
+      <img src="images/brand/dk-nav.webp" alt="" width="204" height="176" />
     </a>
 
     <nav class="header__nav" aria-label="Primary">
-      <a href="#about" class="nav-link" data-nav data-hover>
+      <a href="#about" class="nav-link" data-nav>
         <span class="nav-link__num">01</span>
         <span class="nav-link__label"><span>About</span><span aria-hidden="true">About</span></span>
       </a>
-      <a href="#work" class="nav-link" data-nav data-hover>
+      <a href="#work" class="nav-link" data-nav>
         <span class="nav-link__num">02</span>
         <span class="nav-link__label"><span>Work</span><span aria-hidden="true">Work</span></span>
       </a>
-      <a href="#archive" class="nav-link" data-nav data-hover>
+      <a href="#archive" class="nav-link" data-nav>
         <span class="nav-link__num">03</span>
         <span class="nav-link__label"><span>Archive</span><span aria-hidden="true">Archive</span></span>
       </a>
-      <a href="#contact" class="nav-link" data-nav data-hover>
+      <a href="#contact" class="nav-link" data-nav>
         <span class="nav-link__num">04</span>
         <span class="nav-link__label"><span>Contact</span><span aria-hidden="true">Contact</span></span>
       </a>
     </nav>
 
-    <div class="header__clock" id="headerClock" aria-hidden="true"></div>
+    <div class="header__side">
+      <div class="header__clock" id="headerClock" aria-hidden="true"></div>
+      <div class="tools" role="group" aria-label="Music and theme">
+        <button class="tool" id="soundToggle" type="button" aria-pressed="false" aria-label="Turn music on">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M11.2 5 7 8.700H4.200C3.500 8.700 3 9.200 3 9.900v4.200c0 .7.5 1.200 1.200 1.200H7L11.200 19c.4.300.9.1.9-.5v-13c0-.6-.5-.8-.9-.5Z"/>
+            <g class="tool__waves"><path pathLength="1" d="M15.400 9.300a3.900 3.900 0 0 1 0 5.400"/><path pathLength="1" d="M18 6.700a7.500 7.500 0 0 1 0 10.600"/></g>
+            <path class="tool__mute" d="m16.300 9.700 4.600 4.600m0-4.600-4.600 4.600"/>
+          </svg>
+        </button>
+        <button class="tool" id="themeToggle" type="button" aria-pressed="false" aria-label="Switch to light theme">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path class="tool__moon" d="M19.800 14.200A8 8 0 1 1 9.800 4.200a7.600 7.600 0 0 0 10 10Z"/>
+            <g class="tool__sun"><circle cx="12" cy="12" r="4.100"/><path d="M12 2.800v1.700M12 19.500v1.700M2.800 12h1.700M19.500 12h1.700M5.500 5.500l1.200 1.200M17.300 17.300l1.200 1.200M5.500 18.500l1.200-1.200M17.300 6.700l1.200-1.200"/></g>
+          </svg>
+        </button>
+      </div>
+    </div>
 
     <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="menu" data-hover>
       <span class="nav-toggle__txt"><span>Menu</span><span aria-hidden="true">Close</span></span>
@@ -123,21 +140,17 @@
       <canvas id="webgl" aria-hidden="true"></canvas>
 
       <div class="hero__content">
-        <div class="hero__eyebrow reveal-line">
-          <span>UI/UX Designer</span>
-          <span class="hero__eyebrow-divider">&</span>
-          <span>Photographer</span>
-        </div>
+        <!-- one role at a time, written over and over; the full list is for screen readers and reduced motion -->
+        <p class="hero__eyebrow reveal-line">
+          <span class="sr-only">Full-Stack Dev (SDE), Product Designer, AI/ML and Agentic AI Engineer, Generative AI Engineer</span>
+          <span class="hand" aria-hidden="true" data-write data-hold="1.1" data-words="Full-Stack Dev (SDE)|Product Designer|AI/ML and Agentic AI Engineer|Generative AI Engineer">Full-Stack Dev (SDE), Product Designer, AI/ML and Agentic AI Engineer, Generative AI Engineer</span>
+        </p>
         <h1 class="hero__title" aria-label="Dhrumil Kadchha">
           <span class="hero__line"><span class="split" data-split>DHRUMIL</span></span>
           <span class="hero__line hero__line--offset"><span class="split" data-split>KADCHHA</span></span>
         </h1>
         <div class="hero__bottom">
-          <p class="hero__desc reveal-line">Designing interfaces with intent.<br/>Capturing light in between.</p>
-          <div class="hero__scroll reveal-line">
-            <span>Scroll</span>
-            <div class="hero__scroll-track"><div class="hero__scroll-thumb"></div></div>
-          </div>
+          <p class="hero__desc reveal-line">Designing interfaces with intent. <span class="hand" data-write data-hold="3" data-words="Capturing light in between.|Noticing what others miss.">Capturing light in between.</span></p>
         </div>
       </div>
     </section>
@@ -158,7 +171,7 @@
     <section class="about" id="about">
       <div class="about__index mono">01 / Manifesto</div>
       <p class="about__text" data-lines>
-        I'm a designer who believes the best interfaces feel inevitable — and a photographer who knows the best frames are never planned. Two crafts, one obsession: <span class="serif">noticing what others miss.</span>
+        I'm a designer who believes the best interfaces feel inevitable — and a photographer who knows the best frames are never planned. Two crafts, one obsession: <span class="hand" data-write>noticing what others miss.</span>
       </p>
       <div class="about__meta">
         <div class="about__meta-item reveal-line"><span class="mono">Based in</span><strong>Bangalore, India ・ Working worldwide</strong></div>
@@ -192,7 +205,7 @@
           <ol class="profile__career" aria-label="Career timeline">
             <li class="career-row"><span class="career-row__year mono">2023 — Present</span><span class="career-row__what">Computer Engineering + Creative Design Exploration</span></li>
             <li class="career-row"><span class="career-row__year mono">2024 — Present</span><span class="career-row__what">UI/UX, Web &amp; Product Design Projects</span></li>
-            <li class="career-row"><span class="career-row__year mono">2025 — Present</span><span class="career-row__what">Creative Direction &amp; Event Experience — <span class="serif">Blends</span></span></li>
+            <li class="career-row"><span class="career-row__year mono">2025 — Present</span><span class="career-row__what">Creative Direction &amp; Event Experience — <span class="hand" data-write>Blends</span></span></li>
             <li class="career-row"><span class="career-row__year mono">Present</span><span class="career-row__what">Independent Designer &amp; Digital Creator</span></li>
           </ol>
         </div>
@@ -231,7 +244,7 @@
       <div class="work__pin" id="workPin">
         <div class="work__track" id="workTrack">
           <article class="work-card" data-project="blends-website" data-hover-label="OPEN" tabindex="0" role="button" aria-label="Open case study: Blends">
-            <div class="work-card__img"><img src="images/work/blends-website.jpg?v=4" alt="Blends landing page drawn as a spec sheet: hero, event cards and campus clubs" width="1080" height="1320" loading="eager" decoding="async"/></div>
+            <div class="work-card__img"><img src="images/work/blends-website.jpg?v=7" alt="Blends landing page drawn as a spec sheet: hero, event cards and campus clubs" width="1080" height="1320" loading="eager" decoding="async"/></div>
             <div class="work-card__info">
               <span class="mono work-card__num">001</span>
               <h3>Blends</h3>
@@ -240,7 +253,7 @@
             </div>
           </article>
           <article class="work-card" data-project="traffic-ai" data-hover-label="OPEN" tabindex="0" role="button" aria-label="Open case study: Traffic AI">
-            <div class="work-card__img"><img src="images/work/traffic-ai.jpg?v=4" alt="Traffic AI command map of Bengaluru with congestion, an emergency corridor and a 24-hour forecast" width="1080" height="1320" loading="lazy" decoding="async"/></div>
+            <div class="work-card__img"><img src="images/work/traffic-ai.jpg?v=7" alt="Traffic AI command map of Bengaluru with congestion, an emergency corridor and a 24-hour forecast" width="1080" height="1320" loading="lazy" decoding="async"/></div>
             <div class="work-card__info">
               <span class="mono work-card__num">002</span>
               <h3>Traffic AI</h3>
@@ -249,7 +262,7 @@
             </div>
           </article>
           <article class="work-card" data-project="meteor-madness" data-hover-label="OPEN" tabindex="0" role="button" aria-label="Open case study: Meteor Madness">
-            <div class="work-card__img"><img src="images/work/meteor-madness.jpg?v=4" alt="Meteor Madness impact model: asteroid trajectory to Earth with crater and energy readouts" width="1080" height="1320" loading="lazy" decoding="async"/></div>
+            <div class="work-card__img"><img src="images/work/meteor-madness.jpg?v=7" alt="Meteor Madness impact model: asteroid trajectory to Earth with crater and energy readouts" width="1080" height="1320" loading="lazy" decoding="async"/></div>
             <div class="work-card__info">
               <span class="mono work-card__num">003</span>
               <h3>Meteor Madness</h3>
@@ -258,7 +271,7 @@
             </div>
           </article>
           <article class="work-card" data-project="blends-app" data-hover-label="OPEN" tabindex="0" role="button" aria-label="Open case study: Blends App">
-            <div class="work-card__img"><img src="images/work/blends-app.jpg?v=4" alt="Blends App flow from the Explore screen to a ticket in My Tickets" width="1080" height="1320" loading="lazy" decoding="async"/></div>
+            <div class="work-card__img"><img src="images/work/blends-app.jpg?v=7" alt="Blends App flow from the Explore screen to a ticket in My Tickets" width="1080" height="1320" loading="lazy" decoding="async"/></div>
             <div class="work-card__info">
               <span class="mono work-card__num">004</span>
               <h3>Blends App</h3>
@@ -277,7 +290,7 @@
       <div class="archive__head">
         <div class="about__index mono">03 / Photo Archives</div>
         <h2 class="section-title"><span class="split" data-split>ARCHIVES</span></h2>
-        <p class="archive__sub reveal-line">Frames collected between projects. <span class="serif">Scroll to develop the contact sheet.</span></p>
+        <p class="archive__sub reveal-line">Frames collected between projects. <span class="hand" data-write>Scroll to develop the contact sheet.</span></p>
       </div>
 
       <!-- Scatter -> contact sheet (scroll experience) -->
@@ -342,7 +355,7 @@
       <div class="about__index mono">04 / Contact</div>
       <h2 class="contact__title">
         <span class="contact__line"><span class="split" data-split>LET'S</span></span>
-        <span class="contact__line contact__line--serif"><span class="serif">create</span></span>
+        <span class="contact__line contact__line--hand"><span class="hand" data-write>create</span></span>
         <span class="contact__line"><span class="split" data-split>TOGETHER</span></span>
       </h2>
       <a href="mailto:dhrumilkadchha@gmail.com" class="contact__btn" id="magnetBtn" data-hover>
@@ -418,6 +431,32 @@
     </div>
   </div>
 
+  <!-- Music (js/music.js). The tracks are in data/music.json -->
+  <section class="player" id="player" aria-label="Music player">
+    <button class="player__key" id="playerPill" type="button" aria-expanded="false" aria-controls="playerCard" aria-label="Music, open player">
+      <span class="player__word"><b>Music</b><small id="playerNow"></small></span>
+      <canvas id="playerGrille" aria-hidden="true"></canvas>
+    </button>
+    <div class="player__card" id="playerCard" inert>
+      <div class="player__head">
+        <div><strong id="trackTitle"></strong><span id="trackArtist"></span></div>
+        <a id="trackLink" target="_blank" rel="noopener" aria-label="Open this track" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10"/></svg></a>
+        <button id="playerClose" type="button" aria-label="Close music player"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9.500 6 6 6-6"/></svg></button>
+      </div>
+      <canvas class="player__meter" id="playerMeter" aria-hidden="true"></canvas>
+      <input class="slider" id="trackSeek" type="range" min="0" max="100" step="0.1" value="0" aria-label="Position in the track" />
+      <div class="player__row">
+        <button id="trackPrev" type="button" aria-label="Previous track"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.500 7-5 5 5 5"/></svg></button>
+        <button class="player__play" id="trackPlay" type="button" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="is-play" d="M10 8.300v7.400l6-3.700Z"/><path class="is-pause" d="M9.8 8.4v7.2M14.2 8.4v7.2"/></svg></button>
+        <button id="trackNext" type="button" aria-label="Next track"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.500 7 5 5-5 5"/></svg></button>
+        <label class="player__vol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 9.600h2.200l4.100-3.700c.5-.4 1.200-.1 1.200.6v11c0 .7-.7 1-1.200.6l-4.100-3.700H4.500c-.8 0-1.500-.7-1.500-1.500v-1.800c0-.8.7-1.500 1.500-1.500Z"/><path class="player__volwave" d="M15.200 9.200c1.600 1.600 1.600 4 0 5.600"/></svg>
+          <input class="slider slider--vol" id="trackVolume" type="range" min="0" max="100" value="70" aria-label="Volume" /></label>
+      </div>
+      <ul class="player__list" id="trackList" aria-label="Tracks"></ul>
+      <p class="player__note" id="trackNote" role="status"></p>
+    </div>
+  </section>
+
   <!-- Floating way in: appears once you reach the archive and stays to the end of the page -->
   <a href="/archive" class="ex-pill" id="exPill" data-hover aria-label="Enter the photography exhibition" tabindex="-1" aria-hidden="true">
     <span class="ex-pill__thumb" aria-hidden="true"><img src="images/archive/thumb/p001.jpg" alt="" /></span>
@@ -429,6 +468,11 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
   <script type="importmap">{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }</script>
-  <script type="module" src="js/main.js?v=12"></script>
+  <script type="module" src="js/main.js?v=30"></script>
+  <script type="module" src="js/nav-logo.js?v=6"></script>
+  <script type="module" src="js/music.js?v=5"></script>
+  <script type="module" src="js/focus.js?v=1"></script>
+  <script type="module" src="js/islands/handwriting.js?v=5"></script>
+  <script type="module" src="js/islands/nav.js?v=2"></script>
 </body>
 </html>

@@ -286,7 +286,7 @@
           finish();
         };
         var pr = { t: 0 };
-        gsap.to(entrance, { backgroundColor: "rgba(8, 8, 7, 0)", duration: 1.0, ease: "power2.inOut" });
+        gsap.to(entrance, { backgroundColor: "rgba(8, 8, 8, 0)", duration: 1.0, ease: "power2.inOut" });
         gsap.to(stack, { scale: 1.05, duration: 1.05, ease: "expo.inOut" });
         gsap.to(pr, {
           t: 1, duration: 1.05, ease: "expo.inOut",
@@ -931,7 +931,7 @@
             desc: "",
           };
         }),
-        hoverColor: getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#ff4d00",
+        hoverColor: getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#e52525",
         onCenter: function (i) { setCounter(i); },
         onCursor: function (label) { cursorLabel(label); },
         onZoom: function (z) { if (zoomVal) zoomVal.textContent = Math.round(z * 100) + "%"; },

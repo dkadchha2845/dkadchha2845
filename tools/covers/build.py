@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Work-cover generator — "spec sheet" plates that match the site
-(dark ground, cream line-work, one orange accent, Gambarino / Satoshi /
+(dark ground, white line-work, one signal-red accent, Inter /
 Space Mono). Each plate is plain HTML + inline SVG, rendered to JPG by
 render.sh with headless Chrome at two sizes:
 
@@ -14,12 +14,12 @@ import math, random, os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
-INK = "#eae6dd"
-DIM = "#8f8c83"
-ACC = "#ff4d00"
-PANEL = "#161612"
-PANEL2 = "#1d1d18"
-BG = "#0c0c0a"
+INK = "#f4f4f4"
+DIM = "#8f8f8f"
+ACC = "#e52525"
+PANEL = "#151515"
+PANEL2 = "#1c1c1c"
+BG = "#0a0a0a"
 
 def f(n):  # compact number
     return f"{n:.1f}".rstrip("0").rstrip(".")
@@ -29,11 +29,11 @@ DEFS = f"""
 <defs>
   <pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
     <rect width="9" height="9" fill="{PANEL2}"/>
-    <line x1="0" y1="0" x2="0" y2="9" stroke="rgba(234,230,221,.16)" stroke-width="1.6"/>
+    <line x1="0" y1="0" x2="0" y2="9" stroke="rgba(244,244,244,.16)" stroke-width="1.6"/>
   </pattern>
   <pattern id="hatchAcc" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-    <rect width="9" height="9" fill="#2a1408"/>
-    <line x1="0" y1="0" x2="0" y2="9" stroke="rgba(255,77,0,.7)" stroke-width="1.8"/>
+    <rect width="9" height="9" fill="#2a0808"/>
+    <line x1="0" y1="0" x2="0" y2="9" stroke="rgba(229,37,37,.7)" stroke-width="1.8"/>
   </pattern>
   <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
     <path d="M0 0 L10 5 L0 10 z" fill="{ACC}"/>
@@ -42,40 +42,38 @@ DEFS = f"""
 
 SVG_CSS = f"""
 .s   {{ fill:none; stroke:{INK}; stroke-width:2; }}
-.sd  {{ fill:none; stroke:rgba(234,230,221,.32); stroke-width:1.5; }}
-.sh  {{ fill:none; stroke:rgba(234,230,221,.10); stroke-width:1; }}
+.sd  {{ fill:none; stroke:rgba(244,244,244,.32); stroke-width:1.5; }}
+.sh  {{ fill:none; stroke:rgba(244,244,244,.10); stroke-width:1; }}
 .sa  {{ fill:none; stroke:{ACC}; stroke-width:3; stroke-linecap:round; }}
 .halo {{ paint-order:stroke; stroke:{PANEL}; stroke-width:7px; stroke-linejoin:round; }}
 .tm  {{ font-family:"Space Mono",monospace; font-size:13px; letter-spacing:.12em; fill:{DIM}; }}
-.tg  {{ font-family:"Gambarino",serif; fill:{INK}; letter-spacing:-.01em; }}
-.ts  {{ font-family:"Satoshi",sans-serif; fill:{INK}; }}
+.tg  {{ font-family:"Inter",sans-serif; font-weight:600; fill:{INK}; letter-spacing:-.055em; }}
+.ts  {{ font-family:"Inter",sans-serif; letter-spacing:-.02em; fill:{INK}; }}
 """
 
 PAGE = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title>
-<link href="https://api.fontshare.com/v2/css?f[]=gambarino@400&display=block" rel="stylesheet">
-<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500&display=block" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Space+Mono:wght@400;700&display=block" rel="stylesheet">
 <style>
 :root {{ --ink:{ink}; --dim:{dim}; --acc:{acc}; }}
 * {{ margin:0; padding:0; box-sizing:border-box; }}
-html, body {{ width:100%; height:100%; overflow:hidden; background:#0f0f0c; }}
+html, body {{ width:100%; height:100%; overflow:hidden; background:#0d0d0d; }}
 .plate {{ position:relative; width:100vw; height:100vh;
-  background: radial-gradient(110% 75% at 50% 42%, #171712 0%, #0f0f0c 72%); color:var(--ink); }}
+  background: radial-gradient(110% 75% at 50% 42%, #161616 0%, #0d0d0d 72%); color:var(--ink); }}
 .dots {{ position:absolute; inset:0;
-  background-image: radial-gradient(rgba(234,230,221,.075) 1px, transparent 1.3px);
+  background-image: radial-gradient(rgba(244,244,244,.075) 1px, transparent 1.3px);
   background-size: 2.6vmin 2.6vmin; background-position: center; }}
-.mark {{ position:absolute; width:3.2vmin; height:3.2vmin; border-color:rgba(234,230,221,.42); border-style:solid; border-width:0; }}
+.mark {{ position:absolute; width:3.2vmin; height:3.2vmin; border-color:rgba(244,244,244,.42); border-style:solid; border-width:0; }}
 .mark.tl {{ top:2.4vmin; left:2.4vmin; border-top-width:1px; border-left-width:1px; }}
 .mark.tr {{ top:2.4vmin; right:2.4vmin; border-top-width:1px; border-right-width:1px; }}
 .mark.bl {{ bottom:2.4vmin; left:2.4vmin; border-bottom-width:1px; border-left-width:1px; }}
 .mark.br {{ bottom:2.4vmin; right:2.4vmin; border-bottom-width:1px; border-right-width:1px; }}
 .bar {{ position:absolute; left:6vmin; right:6vmin; display:flex; justify-content:space-between; gap:3vmin;
   font: 400 1.75vmin/1.2 "Space Mono", monospace; letter-spacing:.14em; white-space:nowrap; text-transform:uppercase; color:var(--dim); }}
-.bar--t {{ top:5.6vmin; padding-bottom:2vmin; border-bottom:1px solid rgba(234,230,221,.14); }}
-.bar--b {{ bottom:5.6vmin; padding-top:2vmin; border-top:1px solid rgba(234,230,221,.14); }}
+.bar--t {{ top:5.6vmin; padding-bottom:2vmin; border-bottom:1px solid rgba(244,244,244,.14); }}
+.bar--b {{ bottom:5.6vmin; padding-top:2vmin; border-top:1px solid rgba(244,244,244,.14); }}
 .bar b {{ font-weight:400; color:var(--ink); }}
 .bar .a {{ color:var(--acc); }}
 .art {{ position:absolute; left:6vmin; right:6vmin; top:12.5vmin; bottom:12.5vmin; display:grid; place-items:center; }}
@@ -87,10 +85,10 @@ html, body {{ width:100%; height:100%; overflow:hidden; background:#0f0f0c; }}
   .side--l {{ left:6vmin; justify-content:space-between; }}
   .side--r {{ display:none; }} /* facts already sit under the hero in the case study */
   .kicker {{ font: 400 1.7vmin/1.4 "Space Mono", monospace; letter-spacing:.14em; text-transform:uppercase; color:var(--acc); }}
-  .cap {{ font: 400 3.4vmin/1.22 "Gambarino", serif; letter-spacing:-.01em; color:var(--ink); margin-top:2.2vmin; }}
-  .note {{ font: 400 1.9vmin/1.55 "Satoshi", sans-serif; color:var(--dim); max-width:30ch; }}
-  .fact {{ border-top:1px solid rgba(234,230,221,.14); padding-top:1.6vmin; }}
-  .fact b {{ display:block; font: 400 5vmin/1 "Gambarino", serif; letter-spacing:-.02em; color:var(--ink); }}
+  .cap {{ font: 600 3.1vmin/1.22 "Inter", sans-serif; letter-spacing:-.04em; color:var(--ink); margin-top:2.2vmin; }}
+  .note {{ font: 400 1.8vmin/1.55 "Inter", sans-serif; color:var(--dim); max-width:30ch; }}
+  .fact {{ border-top:1px solid rgba(244,244,244,.14); padding-top:1.6vmin; }}
+  .fact b {{ display:block; font: 600 4.6vmin/1 "Inter", sans-serif; letter-spacing:-.05em; color:var(--ink); }}
   .fact b.a {{ color:var(--acc); }}
   .fact span {{ display:block; margin-top:1vmin; font: 400 1.6vmin/1.3 "Space Mono", monospace; letter-spacing:.14em; text-transform:uppercase; color:var(--dim); }}
 }}
@@ -121,7 +119,7 @@ def T(x, y, s, cls="tm", size=None, anchor="start", fill=None, extra=""):
 
 def pill(x, y, w, h, label, filled=False, size=11):
     fill = ACC if filled else "none"
-    stroke = "" if filled else ' stroke="rgba(234,230,221,.32)" stroke-width="1.3"'
+    stroke = "" if filled else ' stroke="rgba(244,244,244,.32)" stroke-width="1.3"'
     tf = BG if filled else DIM
     return (f'<rect x="{f(x)}" y="{f(y)}" width="{f(w)}" height="{f(h)}" rx="{f(h/2)}" fill="{fill}"{stroke}/>'
             + T(x + w / 2, y + h / 2 + size * 0.36, label, size=size, anchor="middle", fill=tf))
@@ -160,7 +158,7 @@ def blends_web():
     s.append(f'<rect x="60" y="110" width="880" height="720" rx="16" fill="{PANEL}" class="s"/>')
     s.append('<line x1="60" y1="160" x2="940" y2="160" class="sd"/>')
     for i in range(3):
-        s.append(f'<circle cx="{95 + i * 22}" cy="135" r="6" fill="rgba(234,230,221,.28)"/>')
+        s.append(f'<circle cx="{95 + i * 22}" cy="135" r="6" fill="rgba(244,244,244,.28)"/>')
     s.append('<rect x="390" y="121" width="220" height="28" rx="14" class="sd"/>')
     s.append(T(500, 140, "blends.in", size=12, anchor="middle"))
     # nav
@@ -171,10 +169,10 @@ def blends_web():
     s.append(T(838, 209, "Get started", cls="ts", size=15, anchor="middle", fill=BG, extra=' font-weight="500"'))
     s.append('<line x1="60" y1="244" x2="940" y2="244" class="sh"/>')
     # hero copy
-    s.append(T(100, 330, "Seamless access to", cls="tg", size=56))
-    s.append(f'<text x="100" y="394" class="tg" style="font-size:56px"><tspan fill="{ACC}">exceptional</tspan> events.</text>')
+    s.append(T(100, 330, "Seamless access to", cls="tg", size=47))
+    s.append(f'<text x="100" y="394" class="tg" style="font-size:47px"><tspan fill="{ACC}">exceptional</tspan> events.</text>')
     for i, w in enumerate((380, 340, 220)):
-        s.append(f'<rect x="100" y="{426 + i * 20}" width="{w}" height="8" rx="4" fill="rgba(234,230,221,.16)"/>')
+        s.append(f'<rect x="100" y="{426 + i * 20}" width="{w}" height="8" rx="4" fill="rgba(244,244,244,.16)"/>')
     s.append(f'<rect x="100" y="506" width="160" height="46" rx="23" fill="{INK}"/>')
     s.append(T(180, 535, "Explore events", cls="ts", size=16, anchor="middle", fill=BG, extra=' font-weight="500"'))
     s.append(T(284, 535, "How it works →", cls="ts", size=16, fill=DIM))
@@ -203,7 +201,7 @@ def blends_web():
     s.append(T(582, 598, "CLUBS NEAR YOU", size=11))
     for i, (name, n) in enumerate((("Photography Club", "1.2K"), ("Coding Society", "860"), ("Dance Collective", "540"))):
         y = 636 + i * 52
-        s.append(f'<circle cx="600" cy="{y}" r="17" fill="url(#hatch)" stroke="rgba(234,230,221,.3)"/>')
+        s.append(f'<circle cx="600" cy="{y}" r="17" fill="url(#hatch)" stroke="rgba(244,244,244,.3)"/>')
         s.append(T(630, y - 2, name, cls="ts", size=16))
         s.append(T(630, y + 16, f"{n} MEMBERS", size=10))
         s.append(T(892, y + 4, "+ JOIN" if i else "JOINED", size=10, anchor="end", fill=ACC if i == 0 else DIM))
@@ -239,8 +237,8 @@ def traffic():
     g.append('<g transform="rotate(-14 500 375)">')
     for i in range(-14, 36):
         v = i * 34
-        g.append(f'<line x1="-200" y1="{v}" x2="1200" y2="{v}" stroke="rgba(234,230,221,.055)"/>')
-        g.append(f'<line x1="{v}" y1="-300" x2="{v}" y2="1100" stroke="rgba(234,230,221,.055)"/>')
+        g.append(f'<line x1="-200" y1="{v}" x2="1200" y2="{v}" stroke="rgba(244,244,244,.055)"/>')
+        g.append(f'<line x1="{v}" y1="-300" x2="{v}" y2="1100" stroke="rgba(244,244,244,.055)"/>')
     g.append('</g>')
     # lakes
     for (lx, ly, r) in ((265, 520, 52), (760, 205, 40), (690, 560, 30)):
@@ -249,7 +247,7 @@ def traffic():
             a = k / 10 * 2 * math.pi
             rr = r * (0.75 + rnd.random() * 0.45)
             pts.append((lx + math.cos(a) * rr * 1.35, ly + math.sin(a) * rr))
-        g.append(f'<path d="{catmull(pts)}" fill="rgba(234,230,221,.06)" stroke="rgba(234,230,221,.16)" stroke-width="1"/>')
+        g.append(f'<path d="{catmull(pts)}" fill="rgba(244,244,244,.06)" stroke="rgba(244,244,244,.16)" stroke-width="1"/>')
     C = (505, 378)
     # rings
     def ring(rx, ry, noise, step=15):
@@ -286,7 +284,7 @@ def traffic():
         for i in range(6, 70, 3):
             if rnd.random() < .55:
                 x, y = pts[i]
-                g.append(f'<circle cx="{f(x + rnd.uniform(-3, 3))}" cy="{f(y + rnd.uniform(-3, 3))}" r="1.8" fill="rgba(234,230,221,.45)"/>')
+                g.append(f'<circle cx="{f(x + rnd.uniform(-3, 3))}" cy="{f(y + rnd.uniform(-3, 3))}" r="1.8" fill="rgba(244,244,244,.45)"/>')
     # congestion segments
     for k, (a, b) in ((1, (12, 34)), (4, (20, 40)), (6, (8, 26)), (8, (30, 50))):
         seg = arts[k][a:b]
@@ -336,7 +334,7 @@ def traffic():
     cx0, cx1, cy0, cy1 = 40, 640, 780, 940
     for i in range(4):
         y = cy0 + i * (cy1 - cy0) / 3
-        s.append(f'<line x1="{cx0}" y1="{f(y)}" x2="{cx1}" y2="{f(y)}" stroke="rgba(234,230,221,.12)" stroke-dasharray="2 6"/>')
+        s.append(f'<line x1="{cx0}" y1="{f(y)}" x2="{cx1}" y2="{f(y)}" stroke="rgba(244,244,244,.12)" stroke-dasharray="2 6"/>')
     vals = [.35, .32, .30, .34, .42, .58, .74, .82, .78, .70, .66, .69, .72, .80, .86, .83]
     fc = [.83, .74, .66, .60, .57]
     n = len(vals) + len(fc) - 1
@@ -345,7 +343,7 @@ def traffic():
     hist = [pt(i, v) for i, v in enumerate(vals)]
     fut = [pt(len(vals) - 1 + i, v) for i, v in enumerate(fc)]
     area = hist + [(hist[-1][0], cy1), (hist[0][0], cy1)]
-    s.append(f'<path d="{path_from(area, True)}" fill="rgba(234,230,221,.06)"/>')
+    s.append(f'<path d="{path_from(area, True)}" fill="rgba(244,244,244,.06)"/>')
     s.append(f'<path d="{catmull(hist, False)}" class="s"/>')
     s.append(f'<path d="{catmull(fut, False)}" fill="none" stroke="{ACC}" stroke-width="3" stroke-dasharray="9 7"/>')
     nx = hist[-1][0]
@@ -373,7 +371,7 @@ def meteor():
         s.append(f'<circle cx="{f(x)}" cy="{f(y)}" r="{f(rnd.uniform(.6, 1.7))}" fill="{INK}" fill-opacity="{f(rnd.uniform(.12, .5))}"/>')
     E = (560, 650); R = 235
     # orbits
-    s.append(f'<ellipse cx="{E[0]}" cy="{E[1]}" rx="440" ry="120" transform="rotate(-16 {E[0]} {E[1]})" fill="none" stroke="rgba(234,230,221,.22)" stroke-dasharray="2 9" stroke-width="1.5"/>')
+    s.append(f'<ellipse cx="{E[0]}" cy="{E[1]}" rx="440" ry="120" transform="rotate(-16 {E[0]} {E[1]})" fill="none" stroke="rgba(244,244,244,.22)" stroke-dasharray="2 9" stroke-width="1.5"/>')
     s.append(f'<ellipse cx="{E[0]}" cy="{E[1]}" rx="340" ry="86" transform="rotate(-16 {E[0]} {E[1]})" class="sh"/>')
     mx = E[0] + math.cos(math.radians(196)) * 440
     my = E[1] + math.sin(math.radians(196)) * 120
@@ -381,10 +379,10 @@ def meteor():
     a = math.radians(-16)
     mx2 = E[0] + (mx - E[0]) * math.cos(a) - (my - E[1]) * math.sin(a)
     my2 = E[1] + (mx - E[0]) * math.sin(a) + (my - E[1]) * math.cos(a)
-    s.append(f'<circle cx="{f(mx2)}" cy="{f(my2)}" r="15" fill="{PANEL2}" stroke="rgba(234,230,221,.5)" stroke-width="1.5"/>')
+    s.append(f'<circle cx="{f(mx2)}" cy="{f(my2)}" r="15" fill="{PANEL2}" stroke="rgba(244,244,244,.5)" stroke-width="1.5"/>')
     s.append(T(mx2, my2 + 38, "MOON", size=10, anchor="middle"))
     # globe
-    s.append(f'<circle cx="{E[0]}" cy="{E[1]}" r="{R + 16}" fill="none" stroke="rgba(234,230,221,.06)" stroke-width="14"/>')
+    s.append(f'<circle cx="{E[0]}" cy="{E[1]}" r="{R + 16}" fill="none" stroke="rgba(244,244,244,.06)" stroke-width="14"/>')
     s.append(f'<clipPath id="globe"><circle cx="{E[0]}" cy="{E[1]}" r="{R}"/></clipPath>')
     s.append(f'<circle cx="{E[0]}" cy="{E[1]}" r="{R}" fill="{PANEL}"/>')
     gl = [f'<g clip-path="url(#globe)"><g transform="rotate(-18 {E[0]} {E[1]})">']
@@ -398,7 +396,7 @@ def meteor():
     gl.append(f'<line x1="{E[0]}" y1="{E[1] - R}" x2="{E[0]}" y2="{E[1] + R}" class="sh"/>')
     gl.append('</g>')
     # terminator shading
-    gl.append(f'<circle cx="{E[0] + 120}" cy="{E[1] + 70}" r="{R}" fill="#0c0c0a" fill-opacity=".55"/>')
+    gl.append(f'<circle cx="{E[0] + 120}" cy="{E[1] + 70}" r="{R}" fill="#0a0a0a" fill-opacity=".55"/>')
     # impact
     ia = math.radians(228)
     P = (E[0] + math.cos(ia) * R * .93, E[1] + math.sin(ia) * R * .93)
@@ -425,7 +423,7 @@ def meteor():
         a = k / 9 * 2 * math.pi
         rr = 17 * (0.72 + rnd.random() * 0.4)
         pts.append((S[0] + math.cos(a) * rr, S[1] + math.sin(a) * rr))
-    s.append(f'<path d="{path_from(pts, True)}" fill="#2a2a24" stroke="{INK}" stroke-width="1.5"/>')
+    s.append(f'<path d="{path_from(pts, True)}" fill="#262626" stroke="{INK}" stroke-width="1.5"/>')
     for k, l in ((-10, 46), (0, 66), (10, 40)):
         s.append(f'<line x1="{S[0] + 22 + k * .3}" y1="{S[1] - 14 + k}" x2="{S[0] + 22 + l}" y2="{S[1] - 30 + k - l * .2}" class="sd"/>')
     # readouts
@@ -435,7 +433,7 @@ def meteor():
         if i: s.append(f'<line x1="40" y1="{y - 22}" x2="330" y2="{y - 22}" class="sh"/>')
         s.append(T(40, y, l, size=11))
         s.append(T(40, y + 44, v, cls="tg", size=38, fill=ACC if i == 1 else INK))
-    s.append(f'<path d="M330 158 H370 L{f(P[0] - 6)} {f(P[1] - 8)}" fill="none" stroke="rgba(234,230,221,.4)" stroke-dasharray="3 5"/>')
+    s.append(f'<path d="M330 158 H370 L{f(P[0] - 6)} {f(P[1] - 8)}" fill="none" stroke="rgba(244,244,244,.4)" stroke-dasharray="3 5"/>')
     # scale bar + material
     s.append('<path d="M40 960 V950 M40 955 H200 M120 950 V960 M200 950 V960" class="sd"/>')
     s.append(T(40, 938, "1,000 KM", size=10))
@@ -451,7 +449,7 @@ def meteor():
 # ------------------------------------------------------------------ 04 Blends app
 def phone(x, y, w=330, h=690):
     o = [f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="50" fill="{PANEL}" class="s"/>',
-         f'<rect x="{x + 10}" y="{y + 10}" width="{w - 20}" height="{h - 20}" rx="42" fill="none" stroke="rgba(234,230,221,.08)"/>',
+         f'<rect x="{x + 10}" y="{y + 10}" width="{w - 20}" height="{h - 20}" rx="42" fill="none" stroke="rgba(244,244,244,.08)"/>',
          f'<rect x="{x + w / 2 - 48}" y="{y + 22}" width="96" height="26" rx="13" fill="{BG}"/>',
          T(x + 40, y + 42, "9:41", size=12, fill=INK)]
     for i in range(4):
@@ -471,7 +469,7 @@ def tabbar(x, y, w, active, glyph="search"):
                 o.append(f'<rect x="{f(cx - 10)}" y="{y + 29}" width="20" height="14" rx="3" fill="none" stroke="{BG}" stroke-width="2.2"/>')
                 o.append(f'<line x1="{f(cx - 2)}" y1="{y + 29}" x2="{f(cx - 2)}" y2="{y + 43}" stroke="{BG}" stroke-width="1.6" stroke-dasharray="2 2"/>')
         else:
-            o.append(f'<rect x="{f(cx - 9)}" y="{y + 27}" width="18" height="18" rx="5" fill="none" stroke="rgba(234,230,221,.35)" stroke-width="1.6"/>')
+            o.append(f'<rect x="{f(cx - 9)}" y="{y + 27}" width="18" height="18" rx="5" fill="none" stroke="rgba(244,244,244,.35)" stroke-width="1.6"/>')
     return "".join(o)
 
 def blends_app():
@@ -529,7 +527,7 @@ def blends_app():
          f"A14 14 0 0 0 {lx + tw} {ty + n + 14} V{ty + th - 14} Q{lx + tw} {ty + th} {lx + tw - 14} {ty + th} "
          f"H{lx + 14} Q{lx} {ty + th} {lx} {ty + th - 14} V{ty + n + 14} A14 14 0 0 0 {lx} {ty + n - 14} "
          f"V{ty + 14} Q{lx} {ty} {lx + 14} {ty} Z")
-    q.append(f'<path d="{d}" fill="{PANEL2}" stroke="rgba(234,230,221,.3)" stroke-width="1.4"/>')
+    q.append(f'<path d="{d}" fill="{PANEL2}" stroke="rgba(244,244,244,.3)" stroke-width="1.4"/>')
     q.append(f'<rect x="{lx + 10}" y="{ty + 10}" width="{tw - 20}" height="92" rx="10" fill="url(#hatchAcc)"/>')
     q.append(f'<rect x="{lx + 18}" y="{ty + 18}" width="54" height="22" rx="11" fill="{BG}"/>')
     q.append(T(lx + 45, ty + 33, "LIVE", size=9, anchor="middle", fill=ACC))
@@ -537,7 +535,7 @@ def blends_app():
     q.append(T(lx + 16, ty + 172, "IIT BOMBAY · MAR 22, 2026", size=9))
     q.append(T(lx + 16, ty + 202, "1 × PASS", size=9, fill=INK))
     q.append(T(lx + tw - 16, ty + 202, "GATE B", size=9, anchor="end", fill=INK))
-    q.append(f'<line x1="{lx + 22}" y1="{ty + n}" x2="{lx + tw - 22}" y2="{ty + n}" stroke="rgba(234,230,221,.35)" stroke-dasharray="5 6"/>')
+    q.append(f'<line x1="{lx + 22}" y1="{ty + n}" x2="{lx + tw - 22}" y2="{ty + n}" stroke="rgba(244,244,244,.35)" stroke-dasharray="5 6"/>')
     bx = lx + 24
     while bx < lx + tw - 26:
         w = rnd.choice((2, 2, 3, 4, 5))

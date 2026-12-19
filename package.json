@@ -1,0 +1,23 @@
+{
+  "name": "dhrumil-portfolio",
+  "private": true,
+  "description": "The site is static HTML/CSS/JS (no build step on deploy). This package only builds the React islands (components/ui, src/islands) into js/islands/ and css/islands.css, which are committed. Run `npm run islands` after editing components/ or src/islands/.",
+  "type": "module",
+  "scripts": {
+    "islands": "npm run islands:js && npm run islands:css",
+    "islands:js": "rm -f js/islands/*.js && esbuild src/islands/handwriting.tsx src/islands/nav.tsx --bundle --splitting --minify --format=esm --target=es2020 --jsx=automatic --define:process.env.NODE_ENV='\"production\"' --outdir=js/islands --legal-comments=none",
+    "islands:css": "tailwindcss -i src/islands/islands.css -o css/islands.css --minify",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.1.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "esbuild": "^0.25.0",
+    "framer-motion": "^15.0.3",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tailwindcss": "^4.1.0",
+    "typescript": "^5.6.0"
+  }
+}

@@ -83,6 +83,7 @@ uniform float uShape;
 uniform float uSquareRound;
 uniform float uRotation;
 uniform int uSamples;
+uniform float uLight;       // 1 on a white page: the lens inks instead of glowing
 
 const int MAX_SAMPLES = 16;
 
@@ -143,6 +144,7 @@ vec3 discLens(vec2 center, float aspectCorrect, out float outA) {
       exp(-pow((t - 0.50) / 0.38, 2.0)),
       exp(-pow((t - 1.00) / 0.38, 2.0))
     );
+    w = mix(w, vec3(exp(-pow((t - 0.5) / 0.38, 2.0))), uLight); // on white the split would fringe blue
     col += s * w;
     caW += w;
   }
@@ -164,7 +166,7 @@ vec3 discLens(vec2 center, float aspectCorrect, out float outA) {
     col = mix(bcol / btw, col, rimMask);
   }
 
-  col *= mix(0.91, 1.0, smoothstep(0.0, 0.38, shapeND));
+  col *= mix(mix(0.91, 1.0, uLight), 1.0, smoothstep(0.0, 0.38, shapeND));
 
   float r2 = shapeND * shapeND * 0.25;
   float gs = max(uNovaSize * uGlow * 0.003, 0.004);
@@ -179,8 +181,9 @@ vec3 discLens(vec2 center, float aspectCorrect, out float outA) {
   ring *= uBlueRing * (uGlow / 17.0) * 1.8;
   if (uShimmer > 0.5) ring *= sin(angle * uShimmerFreq + uTime * uShimmerSpeed) * uShimmerDepth + (1.0 - uShimmerDepth);
   float ringAura = exp(-pow((dC - tR) / (rW * 6.0), 2.0)) * 0.28 * uBlueRing * (uGlow / 17.0);
-  col += uBlueColor * (ring + ringAura);
-  col += vec3(exp(-pow((dC - uRimLinePos) / max(uRimLineWidth, 0.0001), 2.0)) * uRimLine);
+  col += uBlueColor * (ring + ringAura) * (1.0 - uLight);
+  col = mix(col, uBlueColor, clamp(ring + ringAura, 0.0, 1.0) * uLight);
+  col += vec3(exp(-pow((dC - uRimLinePos) / max(uRimLineWidth, 0.0001), 2.0)) * uRimLine * (1.0 - uLight));
 
   outA = smoothstep(1.0, 0.93, maskND);
   return col;
@@ -271,7 +274,7 @@ export function createGlassCarousel(mount, options) {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   renderer.setPixelRatio(dpr);
   renderer.setSize(W, H, false);
-  renderer.setClearColor(new THREE.Color(options.background || "#0c0c0a"), 1);
+  renderer.setClearColor(new THREE.Color(options.background || "#080808"), 1);
   const el = renderer.domElement;
   Object.assign(el.style, { display: "block", width: "100%", height: "100%", touchAction: "pan-y", userSelect: "none" });
   el.setAttribute("aria-hidden", "true");
@@ -341,7 +344,7 @@ export function createGlassCarousel(mount, options) {
 
   let lastCenter = -1;
   const pool = [];
-  const placeholder = new THREE.Color(options.placeholder || "#1a1a16");
+  const placeholder = new THREE.Color(options.placeholder || "#1a1a1a");
   for (let r = 0; r < REPEATS; r++) {
     for (let i = 0; i < sources.length; i++) {
       const mat = new THREE.MeshBasicMaterial({ color: placeholder.clone(), transparent: true });
@@ -386,7 +389,7 @@ export function createGlassCarousel(mount, options) {
     uBlueColor: { value: new THREE.Color(options.ringColor || LENS.ringColor) },
     uRimLine: { value: LENS.rimLine }, uRimLinePos: { value: LENS.rimLinePos }, uRimLineWidth: { value: LENS.rimLineWidth },
     uVignette: { value: LENS.vignette }, uVignetteSize: { value: LENS.vignetteSize },
-    uSamples: { value: LENS.samples },
+    uSamples: { value: LENS.samples }, uLight: { value: options.light ? 1 : 0 },
   };
   const lensMat = new THREE.ShaderMaterial({ uniforms: U, vertexShader: LENS_VERTEX, fragmentShader: LENS_FRAGMENT });
   const lensQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), lensMat);
@@ -933,7 +936,15 @@ export function createGlassCarousel(mount, options) {
     if (el.parentNode) el.parentNode.removeChild(el);
   }
 
+  /* live theme switch: page colour behind the panels, and how the ring is drawn */
+  function setTheme({ background, light }) {
+    renderer.setClearColor(new THREE.Color(background), 1);
+    U.uLight.value = light ? 1 : 0;
+    startLoop();
+  }
+
   return {
+    setTheme,
     next: () => step(1),
     previous: () => step(-1),
     openFocus: () => { if (!inputLocked() && centeredPanel) { target = centerForIndex(nearestIndex(scroll)); scroll = target; layout(); openFocus(); } },

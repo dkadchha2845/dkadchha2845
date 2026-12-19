@@ -5,7 +5,9 @@
    draggable film-reel archive + lightbox.
    ============================================================ */
 import * as THREE from "three";
-import { createGlassCarousel, webglAvailable } from "./glass-carousel.js?v=4";
+import { createGlassCarousel, webglAvailable } from "./glass-carousel.js?v=5";
+import { runBoot } from "./boot.js?v=13";
+import { initTheme, getTheme } from "./theme.js?v=6";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -18,6 +20,8 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
    so cancel the HTML-level CSS failsafe. Runtime errors are still
    caught by the inline error handler. */
 if (window.__failsafe) { clearTimeout(window.__failsafe); window.__failsafe = null; }
+
+initTheme({ reduced: REDUCED });
 
 /* ------------------------------------------------------------
    Text splitting utilities
@@ -114,6 +118,9 @@ function fitHero() {
     const padL = parseFloat(getComputedStyle(line).paddingLeft) || 0;
     return title.clientWidth - padL;
   }, 30, 210);
+  // a short, wide window: give up some width so the roles stay clear of the header
+  const over = title.closest(".hero__content").offsetHeight - window.innerHeight, tall = title.offsetHeight;
+  if (over > 0) title.style.fontSize = Math.max(30, parseFloat(title.style.fontSize) * Math.max(0.5, (tall - over) / tall)) + "px";
 }
 
 function fitHeadlines() {
@@ -124,7 +131,7 @@ function fitHeadlines() {
   });
   const contact = document.querySelector(".contact__title");
   if (contact) {
-    const inners = [...contact.querySelectorAll(".split, .contact__line--serif .serif")];
+    const inners = [...contact.querySelectorAll(".split, .contact__line--hand .hand")];
     if (inners.length) fitFontSize(contact, inners, () => contact.clientWidth, 32, 130);
   }
 }
@@ -141,17 +148,16 @@ if (!REDUCED) {
   window.__lenis = lenis; // exposed for tooling / verification
 }
 
-document.querySelectorAll('a[href^="#"]').forEach((a) => {
-  if (a.closest("#menu")) return; // overlay-menu links are handled by initNav (close, then scroll)
-  a.addEventListener("click", (e) => {
-    const id = a.getAttribute("href");
-    if (id.length < 2) return;
-    const target = document.querySelector(id);
-    if (!target) return;
-    e.preventDefault();
-    if (lenis) lenis.scrollTo(target, { offset: 0, duration: 1.4 });
-    else target.scrollIntoView({ behavior: "smooth" });
-  });
+document.addEventListener("click", (e) => { // delegated: the nav links are re-rendered by js/islands/nav.js
+  const a = e.target.closest && e.target.closest('a[href^="#"]');
+  if (!a || a.closest("#menu")) return; // overlay-menu links are handled by initNav (close, then scroll)
+  const id = a.getAttribute("href");
+  if (id.length < 2 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  const target = document.querySelector(id);
+  if (!target) return;
+  e.preventDefault();
+  if (lenis) lenis.scrollTo(target, { offset: 0, duration: 1.4 });
+  else target.scrollIntoView({ behavior: "smooth" });
 });
 
 /* ------------------------------------------------------------
@@ -185,11 +191,12 @@ function initType() {
   // Character splitting is width-independent, so it's safe to run immediately.
   document.querySelectorAll(".hero__title .split").forEach((el) => heroChars.push(...splitChars(el)));
   document.querySelectorAll(".section-title .split, .contact__line .split").forEach((el) => splitChars(el));
-  if (!REDUCED) gsap.set(".hero__title .char", { yPercent: 120, rotate: 6 });
+  // the title waits in place: the loading screen's chrome letters set into it
+  if (!REDUCED) gsap.set(".hero__title .char", { opacity: 0 });
 }
 
 function revealHeroFinal() {
-  gsap.set(".hero__title .char", { yPercent: 0, rotate: 0 });
+  gsap.set(".hero__title .char", { opacity: 1 });
   gsap.set(".hero .reveal-line", { opacity: 1, y: 0 });
 }
 
@@ -197,52 +204,32 @@ function finishIntro() {
   if (introDone) return;
   introDone = true;
   window.__introDone = true;
-  const pl = document.getElementById("preloader");
-  if (pl) pl.remove();
-  revealHeroFinal();
+  gsap.killTweensOf([".hero__title .char", ".hero .reveal-line"]);
+  gsap.to(".hero__title .char", { opacity: 1, duration: 0.3 });
+  gsap.to(".hero .reveal-line", { opacity: 1, y: 0, duration: 0.6, ease: EASE });
+  setTimeout(revealHeroFinal, 700); // wall clock
   if (lenis) lenis.start();
   ScrollTrigger.refresh();
 }
 
-function heroIntro() {
-  const tl = gsap.timeline({ defaults: { ease: EASE }, onComplete: finishIntro });
-  tl.to(".hero__title .char", { yPercent: 0, rotate: 0, duration: 1.3, stagger: 0.03 })
-    .to(".hero .reveal-line", { opacity: 1, y: 0, duration: 1, stagger: 0.12 }, "-=0.85");
-}
-
-function runPreloader() {
-  const preloader = document.getElementById("preloader");
-  // Skip the cinematic intro if the tab is hidden or motion is reduced.
-  if (REDUCED || document.visibilityState === "hidden") {
-    if (preloader) preloader.remove();
-    revealHeroFinal();
-    gsap.set(".reveal-line", { opacity: 1, y: 0 });
-    document.querySelectorAll(".about__text .line").forEach((l) => gsap.set(l, { y: 0 }));
-    introDone = true;
-    if (lenis) lenis.start();
-    return;
-  }
-
+function runIntro() {
   if (lenis) lenis.stop();
-  const count = { v: 0 };
-  const counterEl = document.getElementById("loadCount");
-  const tl = gsap.timeline({ onComplete: () => { if (lenis) lenis.start(); } });
-  tl.to(".preloader__name span", { y: 0, duration: 1, ease: EASE, stagger: 0.06 }, 0)
-    .to(count, {
-      v: 100, duration: 1.6, ease: "power2.inOut",
-      onUpdate: () => (counterEl.textContent = String(Math.round(count.v)).padStart(2, "0")),
-    }, 0)
-    .to(".preloader__name span", { y: "-110%", duration: 0.8, ease: "expo.in", stagger: 0.04 }, 1.7)
-    .to(".preloader__count", { opacity: 0, duration: 0.3 }, 1.9)
-    .to(".preloader__panel--top", { yPercent: -100, duration: 1, ease: "expo.inOut" }, 2.3)
-    .to(".preloader__panel--bottom", { yPercent: 100, duration: 1, ease: "expo.inOut", onComplete: () => {
-      const pl = document.getElementById("preloader"); if (pl) pl.remove();
-    } }, 2.3)
-    .add(heroIntro, 2.55);
-
-  /* Wall-clock failsafe: even if rAF throttles (background tab) and the
-     GSAP timeline never advances, force the final state at 5s. */
-  setTimeout(finishIntro, 5000);
+  // keep the handwritten lines blank until the pen gets to them; if the island
+  // never arrives, show them as plain text
+  if (!REDUCED) {
+    document.documentElement.classList.add("hand-wait");
+    setTimeout(() => document.documentElement.classList.remove("hand-wait"), 9000);
+  }
+  runBoot({
+    reduced: REDUCED,
+    chars: heroChars,
+    onOpen: () => {
+      gsap.to(".hero .reveal-line", { opacity: 1, y: 0, duration: 1, ease: EASE, stagger: 0.12 });
+      window.dispatchEvent(new CustomEvent("dk:page-open")); // the handwriting may start
+    },
+    onTitle: (i, delay) => (delay === undefined ? gsap.set(heroChars[i], { opacity: 1 }) : gsap.to(heroChars[i], { opacity: 1, duration: 0.5, ease: "power2.inOut", delay })),
+    onDone: finishIntro,
+  });
 }
 
 /* Boot: split type immediately, then fit + build reveals + intro once
@@ -256,7 +243,7 @@ initType();
     started = true;
     fitHeadlines();
     buildScrollReveals(); // hoisted; includes about line-splitting (needs fonts)
-    runPreloader();
+    runIntro();
   };
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(() => { fitHeadlines(); afterFonts(); });
@@ -305,15 +292,17 @@ initType();
     uPulseAmp: { value: 0 },                      // click ripple amplitude
     uPulseStart: { value: -10 },                  // click time (elapsed secs)
     uPulseOrigin: { value: new THREE.Vector2(0, 0) },
-    uColorA: { value: new THREE.Color("#6b675c") },
-    uColorB: { value: new THREE.Color("#ff4d00") },
+    uColorA: { value: new THREE.Color("#5c5c5c") },
+    uColorB: { value: new THREE.Color("#e52525") },
+    uAlpha: { value: 0.85 },
+    uBeat: { value: new THREE.Vector3(0, 0, 0) }, // the music: bass, mid, high (js/music.js)
   };
 
   const mat = new THREE.ShaderMaterial({
     uniforms, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: `
       uniform float uTime; uniform vec2 uMouse; uniform vec2 uTrail;
-      uniform float uPulseAmp; uniform float uPulseStart; uniform vec2 uPulseOrigin;
+      uniform float uPulseAmp; uniform float uPulseStart; uniform vec2 uPulseOrigin; uniform vec3 uBeat;
       varying float vElev; varying float vMd;
       void main() {
         vec3 p = position; float t = uTime * 0.6;
@@ -328,22 +317,35 @@ initType();
         float age = max(uTime - uPulseStart, 0.0);     // click ripple ring
         float dp = distance(gp, uPulseOrigin);
         elev += uPulseAmp * sin(dp * 24.0 - age * 5.0) * exp(-dp * 3.5) * exp(-age * 1.1);
+        float rd = length(p.xz * vec2(0.8, 1.0) + vec2(0.0, 1.2));   // music: bass lifts the middle and rolls outwards
+        elev += uBeat.x * (0.62 * exp(-rd * rd * 0.16) + 0.16 * sin(rd * 2.6 - uTime * 5.0) * exp(-rd * 0.28));
+        elev += uBeat.y * 0.2 * sin(p.x * 4.2 + uTime * 2.4) * sin(p.z * 3.6 - uTime * 1.7);
         p.y = elev; vElev = elev; vMd = dF;
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
         gl_Position = projectionMatrix * mv;
-        gl_PointSize = (3.4 + elev * 3.5) * (5.6 / -mv.z);
+        gl_PointSize = (3.4 + elev * 3.5 + uBeat.z * 2.6) * (5.6 / -mv.z);
       }`,
     fragmentShader: `
-      uniform vec3 uColorA; uniform vec3 uColorB; varying float vElev; varying float vMd;
+      uniform vec3 uColorA; uniform vec3 uColorB; uniform float uAlpha; varying float vElev; varying float vMd;
       void main() {
         float d = length(gl_PointCoord - 0.5);
         if (d > 0.5) discard;
         float a = smoothstep(0.5, 0.1, d);
         vec3 col = mix(uColorA, uColorB, smoothstep(0.05, 0.7, vElev));
         col += uColorB * smoothstep(0.35, 0.0, vMd) * 0.35;  // glow near cursor
-        gl_FragColor = vec4(col, a * 0.85);
+        gl_FragColor = vec4(col, a * uAlpha);
       }`,
   });
+
+  /* additive light on black; plain ink dots on white paper */
+  const themeWave = () => {
+    const light = getTheme() === "light";
+    uniforms.uColorA.value.set(light ? "#b9b9b9" : "#5c5c5c");
+    uniforms.uAlpha.value = light ? 0.55 : 0.85; // text sits on top of the dots
+    mat.blending = light ? THREE.NormalBlending : THREE.AdditiveBlending;
+    mat.needsUpdate = true;
+    if (REDUCED) renderer.render(scene, camera);
+  };
 
   const points = new THREE.Points(geo, mat);
   points.position.y = -1.2;
@@ -391,6 +393,7 @@ initType();
   function tick() {
     running = true;
     uniforms.uTime.value = clock.getElapsedTime();
+    if (window.dkAudio) uniforms.uBeat.value.set(window.dkAudio.bass, window.dkAudio.mid, window.dkAudio.high);
     uniforms.uMouse.value.set(mFast.x * 0.9, -mFast.y * 0.55);
     uniforms.uTrail.value.set(mSlow.x * 0.9, -mSlow.y * 0.55);
     camera.position.x = mFast.x * 0.35;
@@ -399,6 +402,8 @@ initType();
     renderer.render(scene, camera);
     raf = requestAnimationFrame(tick);
   }
+  themeWave();
+  window.addEventListener("dk:theme", themeWave);
   if (REDUCED) {
     renderer.render(scene, camera);
   } else {
@@ -433,8 +438,8 @@ initType();
     }
   });
 
-  // Enhance glow on interactive elements
-  const hoverTargets = document.querySelectorAll("a, button, .work-card, .sheet__cell, .frame, [role='button']");
+  // Light up behind the work and the photographs (buttons have their own hover: focus.js)
+  const hoverTargets = document.querySelectorAll(".work-card, .sheet__cell, .frame");
   hoverTargets.forEach(el => {
     el.addEventListener("mouseenter", () => glow.classList.add("is-hovering"));
     el.addEventListener("mouseleave", () => glow.classList.remove("is-hovering"));
@@ -467,11 +472,10 @@ initType();
 function buildScrollReveals() {
   if (REDUCED) {
     gsap.set(".reveal-line", { opacity: 1, y: 0 });
-    document.querySelectorAll(".about__text .line, .contact__line--serif .serif").forEach((el) => (el.style.transform = "none"));
+    document.querySelectorAll(".about__text .line, .contact__line--hand .hand").forEach((el) => (el.style.transform = "none"));
     document.querySelectorAll(".profile__imgwrap").forEach((el) => (el.style.clipPath = "none"));
     document.querySelectorAll(".contact__line .char").forEach((el) => {
-      el.style.color = "";
-      el.style.webkitTextStrokeWidth = "0px";
+      el.style.setProperty("--fill", "100");
     });
     return;
   }
@@ -518,24 +522,19 @@ function buildScrollReveals() {
 
   const contactTl = gsap.timeline({ scrollTrigger: { trigger: ".contact__title", start: "top 80%" }, defaults: { ease: EASE } });
   contactTl
-    .from(".contact__line .char", { yPercent: 120, duration: 1.2, stagger: 0.04 })
-    // serif is pre-hidden at translateY(110%) by CSS. GSAP parses that as an
-    // absolute y (~px) in the matrix, so we must zero BOTH y and yPercent to
-    // actually reveal it (and a .from would tween 110%→110% — also wrong).
-    .to(".contact__line--serif .serif", { y: 0, yPercent: 0, duration: 1.2 }, 0.35);
+    .from(".contact__line .char", { yPercent: 120, duration: 1.2, stagger: 0.04 });
 
   // Ghost-outline → solid fill, scrubbed continuously with scroll (not a
   // one-shot reveal): letters wipe solid left-to-right as the footer scrolls
   // through view, "create" settles in alongside it on the same scrub clock.
-  const inkColor = getComputedStyle(document.documentElement).getPropertyValue("--ink").trim() || "#eae6dd";
   gsap.timeline({
     scrollTrigger: { trigger: ".contact", start: "top 75%", end: "top 15%", scrub: 0.6 },
     defaults: { ease: "none" },
   })
-    .to(".contact__line:not(.contact__line--serif) .char", {
-      color: inkColor, "-webkit-text-stroke-width": 0, stagger: 0.02,
+    .to(".contact__line:not(.contact__line--hand) .char", {
+      "--fill": 100, stagger: 0.02,
     }, 0)
-    .from(".contact__line--serif .serif", { scale: 0.75, rotate: -8, duration: 1 }, 0);
+    .from(".contact__line--hand .hand", { scale: 0.8, rotate: -6, duration: 1 }, 0);
 }
 
 /* ------------------------------------------------------------
@@ -589,8 +588,10 @@ function buildScrollReveals() {
     items: data.map((d) => ({ src: d.src, title: d.title, aspect: d.aspect })),
     panelHeight: 540,
     gap: 14,
-    background: "#0c0c0a",
-    ringColor: "#ff4d00",
+    background: getTheme() === "light" ? "#ffffff" : "#080808",
+    placeholder: getTheme() === "light" ? "#e6e6e6" : "#1a1a1a",
+    light: getTheme() === "light",
+    ringColor: "#e52525",
     // the original lens was tuned on white; on this dark page its white glow reads as fog
     lens: { whiteGlow: 0.02, blueRing: 1.4, rimLine: 0.7 },
     autoplay: 110,
@@ -624,6 +625,7 @@ function buildScrollReveals() {
   });
   if (!engine) { section.classList.remove("has-glass"); wrap.hidden = true; return; }
   window.__glass = engine;
+  window.addEventListener("dk:theme", () => engine.setTheme({ light: getTheme() === "light", background: getTheme() === "light" ? "#ffffff" : "#080808" }));
   showTitle(0, false);
 
   openBtn.addEventListener("click", () => openCase(engine.focusedIndex()));
@@ -1007,8 +1009,8 @@ mm.add("(max-width: 900px)", () => {
 const PROJECTS = {
   "blends-website": {
     title: "Blends", kind: "Website — Campus Event Ecosystem", eyebrow: "Selected Work / 001", badge: null,
-    image: "images/work/blends-website-wide.jpg?v=4",
-    lead: "A comprehensive college event platform that connects students with exclusive experiences, clubs and communities — <span class='serif'>all in one place.</span>",
+    image: "images/work/blends-website-wide.jpg?v=7",
+    lead: "A comprehensive college event platform that connects students with exclusive experiences, clubs and communities — <span class='hand' data-write>all in one place.</span>",
     stats: [["20+", "Colleges"], ["50+", "Partners"], ["10k+", "Students"], ["Web · App", "Ecosystem"]],
     caps: [
       ["Event Discovery", "Find events tailored to your interests, across music, tech and culture."],
@@ -1020,8 +1022,8 @@ const PROJECTS = {
   },
   "traffic-ai": {
     title: "Traffic AI", kind: "Neural Traffic Command", eyebrow: "Selected Work / 002", badge: null,
-    image: "images/work/traffic-ai-wide.jpg?v=4",
-    lead: "An AI-powered traffic platform that predicts, monitors and optimizes urban mobility in real time. <span class='serif'>Built for Bangalore, designed for the future.</span>",
+    image: "images/work/traffic-ai-wide.jpg?v=7",
+    lead: "An AI-powered traffic platform that predicts, monitors and optimizes urban mobility in real time. <span class='hand' data-write>Built for Bangalore, designed for the future.</span>",
     stats: [["3.2M+", "Vehicles Tracked"], ["−24%", "Avg Wait Time"], ["132", "Interventions"], ["98.6%", "System Uptime"]],
     caps: [
       ["Neural Traffic Command", "Real-time traffic control with AI-driven automation across the grid."],
@@ -1033,8 +1035,8 @@ const PROJECTS = {
   },
   "meteor-madness": {
     title: "Meteor Madness", kind: "Asteroid Impact Simulator", eyebrow: "NASA Space Apps 2025", badge: "Global Nominee",
-    image: "images/work/meteor-madness-wide.jpg?v=4",
-    lead: "A NASA-powered asteroid impact simulator built for the Space Apps Challenge 2025 — real-time NEO tracking and impact prediction from <span class='serif'>real NASA data.</span>",
+    image: "images/work/meteor-madness-wide.jpg?v=7",
+    lead: "A NASA-powered asteroid impact simulator built for the Space Apps Challenge 2025 — real-time NEO tracking and impact prediction from <span class='hand' data-write>real NASA data.</span>",
     stats: [["2025", "Space Apps"], ["Global", "Nominee"], ["Real", "NASA Data"], ["3D", "Orbital Sim"]],
     caps: [
       ["Impact Simulator", "Configure asteroid size, velocity, angle and composition to model outcomes."],
@@ -1046,8 +1048,8 @@ const PROJECTS = {
   },
   "blends-app": {
     title: "Blends App", kind: "Prototype — The Ultimate Campus Experience", eyebrow: "Selected Work / 004", badge: null,
-    image: "images/work/blends-app-wide.jpg?v=4",
-    lead: "A unified app for students to discover events, join clubs, access perks and manage digital passes — <span class='serif'>prototyped screen by screen.</span>",
+    image: "images/work/blends-app-wide.jpg?v=7",
+    lead: "A unified app for students to discover events, join clubs, access perks and manage digital passes — <span class='hand' data-write>prototyped screen by screen.</span>",
     stats: [["Discover", "Events"], ["Join", "Clubs"], ["Access", "Perks"], ["Manage", "Passes"]],
     caps: [
       ["Explore", "Find your next experience by category, tag or venue in seconds."],
@@ -1093,6 +1095,7 @@ const PROJECT_ORDER = ["blends-website", "traffic-ai", "meteor-madness", "blends
       </div>`;
     inner.querySelector(".case__next").addEventListener("click", () => show(nextId));
     if (window.__bindHover) window.__bindHover(inner);
+    window.dispatchEvent(new CustomEvent("dk:write"));
   }
 
   function show(id) {
@@ -1213,9 +1216,14 @@ if (!TOUCH) {
   let open = false, tl = null;
 
   /* --- Dynamic active state: highlight the section currently in view --- */
-  const links = gsap.utils.toArray("[data-nav], [data-menu]");
-  const setActive = (id) => links.forEach((a) => a.classList.toggle("is-active", a.getAttribute("href") === id));
-  const sections = ["#about", "#work", "#archive", "#contact"].map((s) => document.querySelector(s)).filter(Boolean);
+  const links = gsap.utils.toArray("[data-menu]");
+  const setActive = (id) => {
+    if (id === "#hero") id = "";
+    links.forEach((a) => a.classList.toggle("is-active", a.getAttribute("href") === id));
+    document.documentElement.dataset.section = id; // the header links follow this (src/islands/nav.tsx)
+    window.dispatchEvent(new CustomEvent("dk:section"));
+  };
+  const sections = ["#hero", "#about", "#work", "#archive", "#contact"].map((s) => document.querySelector(s)).filter(Boolean);
   if ("IntersectionObserver" in window && sections.length) {
     const io = new IntersectionObserver((entries) => {
       entries.forEach((en) => { if (en.isIntersecting) setActive("#" + en.target.id); });
@@ -1468,6 +1476,7 @@ window.addEventListener("resize", () => {
       if (aboutReveal) aboutReveal.kill();
       const lines = splitLines(aboutEl);
       gsap.set(lines, { y: "0%" }); // keep visible after a resize
+      window.dispatchEvent(new CustomEvent("dk:write"));
     }
     ScrollTrigger.refresh();
   }, 250);

@@ -106,14 +106,14 @@
     var splitAmt = opts.split === undefined ? 1 : opts.split;
     var parallax = opts.parallax === undefined ? 1 : opts.parallax;
     var ratio = opts.ratio || 1.48;
-    var accent = opts.accent || "#eae6dd";
-    var ink = opts.ink || "rgba(234,230,221,0.6)";
-    var mark = opts.mark || "#ff4d00";
+    var accent = opts.accent || "#ffffff";
+    var ink = opts.ink || "rgba(255,255,255,0.62)";
+    var mark = opts.mark || "#e52525";
     var titleFont = opts.titleFont || "sans-serif";
     var captionFont = opts.captionFont || "monospace";
     var titleWeight = opts.titleWeight || 500;
     var captionWeight = opts.captionWeight || 400;
-    var placeholder = opts.placeholder || [19, 19, 16];
+    var placeholder = opts.placeholder || [17, 17, 17];
     var onOpen = opts.onOpen || noop;
     var onHover = opts.onHover || noop;
     var onCenter = opts.onCenter || noop;
