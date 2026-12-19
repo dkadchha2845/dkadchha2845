@@ -507,7 +507,7 @@ body:has(a:hover, button:hover) .cursor__dot { transform: scale(0); } /* links a
 
 @media (prefers-reduced-motion: no-preference) {
   .js:not(.fx-failsafe) {
-    .prints { height: calc(100vh + var(--steps, 5.55) * 50vh); margin-top: clamp(20px, 5vh, 60px); }
+    .prints { height: calc(100vh + var(--steps, 5.10) * 50vh); margin-top: clamp(20px, 5vh, 60px); }
     .prints__stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
     .prints__list, .craft, .craft__prints { display: contents; }
     .print {
