@@ -1,6 +1,7 @@
 /* ============================================================
-   Theme: light and dark. The choice is saved and applied before
-   first paint by the inline script in <head>. Switching lets the new
+   Theme: the site opens in light; dark is there for whoever picks it.
+   The choice is saved and applied before first paint by the inline
+   script in <head>. Switching lets the new
    theme out of the sun / moon button in flat square cells: the page
    in its new colours is already there, and each cell that the front
    reaches shows it. Nothing ever covers the page.
@@ -8,17 +9,17 @@
    or a browser without view transitions: at once.)
    Announces "dk:theme" so canvases can recolour.
    ============================================================ */
-const KEY = "dk-theme";
+const KEY = "dk-theme-2"; // also in <head>. "dk-theme" was saved while dark was the start: not read any more
 const META = { dark: "#080808", light: "#ffffff" };
 const SPREAD = 1050;
 
 export const getTheme = () => (document.documentElement.dataset.theme === "light" ? "light" : "dark");
 
+const bar = () => document.querySelector('meta[name="theme-color"]')?.setAttribute("content", META[getTheme()]); // the browser's own bar
+
 function paint(theme) {
-  const d = document.documentElement;
-  d.dataset.theme = theme;
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", META[theme]);
+  document.documentElement.dataset.theme = theme;
+  bar();
   try { localStorage.setItem(KEY, theme); } catch (e) {}
   window.dispatchEvent(new CustomEvent("dk:theme", { detail: { theme } }));
 }
@@ -94,6 +95,7 @@ async function change(swap, x, y) {
 
 export function initTheme({ reduced = false } = {}) {
   const btn = document.getElementById("themeToggle");
+  bar();
   if (!btn) return;
   sync(btn);
   let busy = false;

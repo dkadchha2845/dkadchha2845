@@ -9,7 +9,7 @@ import { createGlassCarousel, webglAvailable } from "./glass-carousel.js?v=5";
 import { runBoot } from "./boot.js?v=18";
 import { initFlow } from "./flow.js?v=2";
 import { initAbout } from "./about.js?v=8";
-import { initTheme, getTheme } from "./theme.js?v=7";
+import { initTheme, getTheme } from "./theme.js?v=8";
 
 gsap.registerPlugin(ScrollTrigger);
 
