@@ -67,6 +67,7 @@ caches — hard-refresh (⌘⇧R) after edits.
 - **Handwriting:** add `<span class="hand" data-write>words</span>`; `data-delay="0.7"` waits.
   `data-words="a|b"` never stops: each phrase is written, held for `data-hold` seconds and wiped
   away while the next one is written (the roles above the name are this list, in `index.html`).
+  `data-live` is written by the page itself: the project names in Work (`data-say` + `dk:say`).
   It is written by `components/ui/handwriting-text.tsx` (React), mounted by
   `src/islands/handwriting.tsx`. The bundle is committed; after editing either file run
   `npm install` once, then `npm run islands`. The script is not called `build` on purpose, so

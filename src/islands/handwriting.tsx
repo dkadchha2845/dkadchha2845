@@ -7,6 +7,9 @@
                         data-hold seconds, then wiped away from the left
                         while the next one is written right behind it
 
+   A <span class="hand" data-live> is written by the page: it puts the words in
+   data-say and sends the span a "dk:say" event, and the pen does the same.
+
    The component sizes each phrase to its own bounding box, so this
    file measures the phrase first and passes a height (and baseline
    drop) that keeps the letters one size and on one baseline,
@@ -69,8 +72,38 @@ function Cycle({ el, words, hold, delay, k }: { el: HTMLElement; words: string[]
   })
 }
 
+function Live({ el }: { el: HTMLElement }) {
+  const [lines, setLines] = useState([{ id: 0, text: el.dataset.say || "" }])
+
+  useEffect(() => {
+    const say = () => setLines((was) => {
+      const last = was[was.length - 1], text = el.dataset.say || ""
+      return text === last.text ? was : [last, { id: last.id + 1, text }]
+    })
+    say()
+    el.addEventListener("dk:say", say)
+    return () => el.removeEventListener("dk:say", say)
+  }, [])
+
+  return lines.map(({ id, text }, i) => {
+    const size = measure(text)
+    return (
+      <span key={id} className={i === lines.length - 1 ? "hand__now" : "hand__past"} style={{ bottom: em(BELOW * 100 - size.drop) }}>
+        <HandwritingText text={text} fontUrl={FONT_URL} delay={id ? 0.2 : 0.05} duration={quick(text)} strokeWidth={2.4} height={em(size.h)} />
+      </span>
+    )
+  })
+}
+
 function write(el: HTMLElement) {
   if (roots.has(el)) return
+  if (el.dataset.live !== undefined) {
+    const root = createRoot(el)
+    roots.set(el, root)
+    el.classList.add("is-on", "is-live")
+    root.render(<Live el={el} />)
+    return
+  }
   const text = (el.textContent || "").trim()
   const words = el.dataset.words?.split("|").map((w) => w.trim()).filter(Boolean)
   const delay = parseFloat(el.dataset.delay || "0.05")
@@ -106,7 +139,7 @@ if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
   const scan = () => {
     // spans that were re-created (resize re-splits the manifesto) start over
     roots.forEach((root, el) => { if (!el.isConnected) { root.unmount(); roots.delete(el) } })
-    document.querySelectorAll<HTMLElement>(".hand[data-write]").forEach((el) => {
+    document.querySelectorAll<HTMLElement>(".hand[data-write], .hand[data-live]").forEach((el) => {
       if (!roots.has(el)) io.observe(el)
     })
   }

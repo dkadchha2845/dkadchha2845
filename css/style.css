@@ -112,7 +112,10 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   animation: handWipe 0.8s cubic-bezier(0.45, 0.05, 0.4, 1) both;
 }
 @keyframes handWipe { to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
-.hand-ready .hand[data-write]:not(.is-on), .hand-wait .hero .hand[data-write]:not(.is-on) { opacity: 0; }
+/* a line the page keeps changing (data-live): the same pen and the same wipe, centred */
+.hand.is-live { position: relative; display: block; height: 1.4em; }
+.hand.is-live > * { left: 50%; transform: translateX(-50%); }
+.hand-ready .hand[data-live]:not(.is-on), .hand-ready .hand[data-write]:not(.is-on), .hand-wait .hero .hand[data-write]:not(.is-on) { opacity: 0; }
 .fx-failsafe .hand[data-write] { opacity: 1 !important; }
 /* Secondary sentences / phrases (sub-lines, captions, footnotes).
    Plain Inter in sentence case: uppercase + wide tracking is fine for 1–2 word
@@ -593,10 +596,8 @@ body:has(a:hover, button:hover) .cursor__dot { transform: scale(0); } /* links a
 .glass__title, .glass__count, .glass__hint, .glass__info, .glass__close { position: absolute; z-index: 2; margin: 0; }
 .glass__title, .glass__count, .glass__hint { pointer-events: none; }
 .glass__title {
-  left: 50%; top: clamp(76px, 10%, 110px); transform: translateX(-50%);
-  font-family: var(--font-body); font-weight: 600;
-  font-size: clamp(22px, 2.1vw, 32px); line-height: 1.15; letter-spacing: -0.035em;
-  white-space: nowrap; color: var(--ink);
+  left: 0; right: 0; top: clamp(66px, 8.5%, 96px); text-align: center; /* each project's name, by hand */
+  font-size: clamp(30px, 3vw, 46px); line-height: 1; white-space: nowrap;
   opacity: 0;
 }
 .glass__count {
@@ -611,7 +612,7 @@ body:has(a:hover, button:hover) .cursor__dot { transform: scale(0); } /* links a
   font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-dim);
   opacity: 0; transition: opacity 0.4s var(--ease);
 }
-.glass.is-ready .glass__count, .glass.is-ready .glass__hint { opacity: 1; }
+.glass.is-ready .glass__title, .glass.is-ready .glass__count, .glass.is-ready .glass__hint { opacity: 1; }
 .glass.is-focused .glass__count, .glass.is-focused .glass__hint { opacity: 0; }
 
 /* focused project: a short line, its tags and the way into the case study */

@@ -565,17 +565,25 @@ function buildScrollReveals() {
   const cursor = $("cursor"), cursorLabel = $("cursorLabel");
   const pad = (n) => String(n).padStart(2, "0");
   const total = pad(data.length);
-  let active = 0, ready = false;
+  let active = 0;
 
   section.classList.add("has-glass");
   wrap.hidden = false;
 
-  const showTitle = (i, animate) => {
-    title.textContent = data[i].title;
+  // the name is written by hand, each time another project comes to the middle (src/islands/handwriting.tsx);
+  // until the pen is there, or without it, it is the same name as plain text
+  const showTitle = (i) => {
+    title.dataset.say = data[i].title;
+    if (title.classList.contains("is-on")) title.dispatchEvent(new CustomEvent("dk:say"));
+    else title.textContent = data[i].title;
     count.innerHTML = `<b>${pad(i + 1)}</b> / ${total}`;
   };
   const announce = (i, focused) => {
     live.textContent = `${data[i].title}, ${pad(i + 1)} of ${total}${focused ? ". Focused. Press Enter to open the case study." : ""}`;
+  };
+  const nameIt = () => { // the row has arrived: show the name, and let the pen have it
+    wrap.classList.add("is-ready");
+    title.dataset.live = ""; window.dispatchEvent(new CustomEvent("dk:write"));
   };
   const openCase = (i) => data[i] && data[i].card.click();
 
@@ -592,13 +600,8 @@ function buildScrollReveals() {
     autoplay: 110,
     reduced: REDUCED,
     entry: true,
-    onActiveChange(i) { active = i; showTitle(i, true); announce(i, false); },
-    onEntryDone(done) {
-      if (!done) return;
-      ready = true;
-      wrap.classList.add("is-ready");
-      gsap.fromTo(title, { opacity: 0 }, { opacity: 1, duration: REDUCED ? 0 : 1.2, ease: "power2.out" });
-    },
+    onActiveChange(i) { active = i; showTitle(i); announce(i, false); },
+    onEntryDone(done) { if (done) nameIt(); },
     onFocusChange(open, i) {
       wrap.classList.toggle("is-focused", open);
       info.setAttribute("aria-hidden", open ? "false" : "true");
@@ -621,7 +624,8 @@ function buildScrollReveals() {
   if (!engine) { section.classList.remove("has-glass"); wrap.hidden = true; return; }
   window.__glass = engine;
   window.addEventListener("dk:theme", () => engine.setTheme({ light: getTheme() === "light", background: getTheme() === "light" ? "#ffffff" : "#080808" }));
-  showTitle(0, false);
+  showTitle(0);
+  if (REDUCED) nameIt(); // no entrance to wait for
 
   openBtn.addEventListener("click", () => openCase(engine.focusedIndex()));
   closeBtn.addEventListener("click", () => engine.closeFocus());
