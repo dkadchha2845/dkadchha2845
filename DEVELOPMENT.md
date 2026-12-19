@@ -43,11 +43,12 @@ caches — hard-refresh (⌘⇧R) after edits.
 
 - **Logo:** `dk_logo.png` is the master. `tools/logo/build.py` recolours it red for the loading
   screen, the header (`images/brand/`) and the favicons. Needs `numpy` and `opencv-python-headless`.
-- **Loading screen:** `js/boot.js`. The DK mark (there from the first paint), the name under it, then
-  one camera move: inside the D of KADCHHA stands another D, and another (`RINGS`, each turned by
-  `TURN`), and inside the last one the real page, scaled down. The camera rolls and dives until the
-  page is at full size, so there is no cut or fade. Plain 2D canvas over the live page, no scroll.
-  Shorter on a reload in the same session; none with reduced motion. Every exit is also on a wall clock.
+- **Loading screen:** `js/boot.js`. The DK mark (there from the first paint) and the name, small, then
+  the liquid glass runs up the window once and leaves the page behind. About 1.6 s, less on a reload in
+  the same session; none with reduced motion. Every exit is also on a wall clock.
+- **Liquid glass:** `js/flow.js`. The red hill of the darkroom as thick glass: a backdrop blur and a
+  WebGL canvas share one outline. It crosses the window together with the line between two sections
+  (no extra scroll length), and it fades out on fast jumps so the menu never makes the page flash.
 - **First screen:** the hero plus the marquee are exactly one window high (`--strip` is the marquee's
   height). `fitHero()` makes the title as big as the width and the height allow.
 - **Nav logo hover:** `js/nav-logo.js`, for any `<a data-chrome-logo>` with an `<img>`: the eight
@@ -88,7 +89,8 @@ is generated from that catalogue (see git-less backups before regenerating).
 
 | System | Notes |
 |---|---|
-| Loading screen | the DK mark and the name, then a rolling dive through nested Ds into the page |
+| Loading screen | the DK mark and the name, then one wave of red liquid glass with the page behind it |
+| Between sections | the same glass, scrubbed by the scroll (`js/flow.js`) |
 | Fit-to-width titles | `fitHeadlines()` — hero/section/contact never clip |
 | WebGL hero | particle wave; GSAP quickTo mouse springs (fast bump + lagging wake), click ripple ring, camera dolly-in, scroll depth parallax |
 | Sticky header | always visible; frosted glass + hairline after 40px; red scroll-progress bar |

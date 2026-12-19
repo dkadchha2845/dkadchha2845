@@ -34,16 +34,17 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Space+Grotesk:wght@300..600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
   <link rel="preload" href="images/brand/dk-chrome.webp" as="image" type="image/webp" />
   <link rel="stylesheet" href="css/islands.css?v=1" />
-  <link rel="stylesheet" href="css/style.css?v=36" />
+  <link rel="stylesheet" href="css/style.css?v=45" />
 </head>
 <body>
 
-  <!-- Loading screen (js/boot.js): the DK mark, the name under it, and down through the letters into the page -->
+  <!-- Loading screen (js/boot.js): the DK mark and the name, then the liquid glass runs up and leaves the page behind -->
   <div class="boot" id="boot" role="status" aria-label="Loading">
-    <img class="boot__logo" src="images/brand/dk-chrome.webp" alt="" width="719" height="620" />
-    <canvas class="boot__view" aria-hidden="true"></canvas>
+    <div class="boot__mark">
+      <img class="boot__logo" src="images/brand/dk-chrome.webp" alt="" width="719" height="620" />
+      <span class="boot__name" aria-hidden="true">Dhrumil Kadchha</span>
+    </div>
   </div>
-
 
   <!-- Grain -->
   <!-- <div class="grain" aria-hidden="true"></div> -->
@@ -157,10 +158,16 @@
     <div class="marquee" aria-hidden="true">
       <div class="marquee__track" id="marqueeTrack">
         <div class="marquee__group">
-          <span>Product Design</span><em>✦</em><span>UX Research</span><em>✦</em><span>Photography</span><em>✦</em><span>Interaction</span><em>✦</em><span>Design Systems</span><em>✦</em>
+          <span>Product Design</span><em>✦</em><span class="is-hand">UX Research</span><em>✦</em><span>Photography</span><em>✦</em><span class="is-hand">Interaction</span><em>✦</em><span>Design Systems</span><em>✦</em><span class="is-hand">Agentic AI</span><em>✦</em>
         </div>
         <div class="marquee__group">
-          <span>Product Design</span><em>✦</em><span>UX Research</span><em>✦</em><span>Photography</span><em>✦</em><span>Interaction</span><em>✦</em><span>Design Systems</span><em>✦</em>
+          <span>Product Design</span><em>✦</em><span class="is-hand">UX Research</span><em>✦</em><span>Photography</span><em>✦</em><span class="is-hand">Interaction</span><em>✦</em><span>Design Systems</span><em>✦</em><span class="is-hand">Agentic AI</span><em>✦</em>
+        </div>
+        <div class="marquee__group">
+          <span>Product Design</span><em>✦</em><span class="is-hand">UX Research</span><em>✦</em><span>Photography</span><em>✦</em><span class="is-hand">Interaction</span><em>✦</em><span>Design Systems</span><em>✦</em><span class="is-hand">Agentic AI</span><em>✦</em>
+        </div>
+        <div class="marquee__group">
+          <span>Product Design</span><em>✦</em><span class="is-hand">UX Research</span><em>✦</em><span>Photography</span><em>✦</em><span class="is-hand">Interaction</span><em>✦</em><span>Design Systems</span><em>✦</em><span class="is-hand">Agentic AI</span><em>✦</em>
         </div>
       </div>
     </div>
@@ -464,7 +471,7 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
   <script type="importmap">{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }</script>
-  <script type="module" src="js/main.js?v=33"></script>
+  <script type="module" src="js/main.js?v=42"></script>
   <script type="module" src="js/nav-logo.js?v=6"></script>
   <script type="module" src="js/music.js?v=6"></script>
   <script type="module" src="js/islands/handwriting.js?v=6"></script>

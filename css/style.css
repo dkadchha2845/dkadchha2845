@@ -163,7 +163,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 .fx-failsafe .section-title .char,
 .fx-failsafe .contact__line .char { transform: none !important; }
 .fx-failsafe .contact__line .char { color: var(--ink) !important; -webkit-text-stroke-width: 0 !important; }
-.fx-failsafe .boot { display: none !important; }
+.fx-failsafe .boot, .fx-failsafe .flow { display: none !important; }
 .fx-failsafe .frame__media img { filter: none !important; }
 .fx-failsafe .profile__imgwrap { clip-path: none !important; }
 .fx-failsafe .career-row { opacity: 1 !important; transform: none !important; }
@@ -187,13 +187,21 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 }
 
 /* ---------- Loading screen (js/boot.js) ----------
-   The mark is here from the first paint; the canvas adds the name, then takes both through it. */
-.boot { --logo: clamp(92px, 19vmin, 168px); position: fixed; inset: 0; z-index: 500; background: var(--bg); }
-.boot__logo { position: absolute; left: 50%; top: calc(50% - var(--logo) * 0.79); width: auto; height: var(--logo); max-width: none; transform: translateX(-50%); animation: bootIn 0.45s var(--ease) both; }
+   The mark is here from the first paint, the name joins it, then the glass takes both. */
+.boot { position: fixed; inset: 0; z-index: 500; display: grid; place-items: center; background: var(--bg); }
+.boot__mark { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.boot__logo { width: auto; height: clamp(54px, 9vmin, 80px); animation: bootIn 0.4s var(--ease) both; }
+.boot__name { font-family: var(--font-display); font-weight: 600; font-size: clamp(15px, 2.1vmin, 19px); line-height: 1; letter-spacing: 0.02em; text-transform: uppercase; opacity: 0; transform: translateY(8px); transition: opacity 0.35s var(--ease), transform 0.5s var(--ease); }
+.boot.is-named .boot__name { opacity: 1; transform: none; }
 @keyframes bootIn { from { opacity: 0; } }
-.boot__view { position: absolute; inset: 0; width: 100%; height: 100%; }
-.boot.is-open { background: none; pointer-events: none; }
-.boot.is-open .boot__logo { visibility: hidden; }
+
+/* ---------- Liquid glass (js/flow.js) ----------
+   Between the sections and at the end of the loading screen. The blur is cut to the same outline the canvas draws. */
+.flow { position: fixed; inset: 0; z-index: 50; display: none; pointer-events: none; }
+.flow.is-boot { z-index: 510; }
+.flow__glass { position: absolute; inset: 0; -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5); }
+.flow__light { position: absolute; inset: 0; width: 100%; height: 100%; }
+.flow.is-plain .flow__glass { background: rgba(var(--accent-rgb), 0.78); }
 
 /* ---------- Cursor ---------- */
 .cursor { position: fixed; top: 0; left: 0; z-index: 250; pointer-events: none; mix-blend-mode: difference; }
@@ -452,6 +460,7 @@ body:has(a:hover, button:hover) .cursor__dot { transform: scale(0); } /* links a
   font-size: clamp(18px, 2.6vw, 34px);
   text-transform: uppercase; letter-spacing: 0.02em;
 }
+.marquee__group .is-hand { font-family: var(--font-hand); font-weight: 400; font-size: clamp(25px, 3.5vw, 46px); line-height: 1; letter-spacing: 0; text-transform: none; color: var(--accent-t); }
 .marquee__group em { color: var(--accent-t); font-style: normal; font-size: 18px; }
 
 /* ---------- About ---------- */

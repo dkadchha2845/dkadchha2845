@@ -6,7 +6,8 @@
    ============================================================ */
 import * as THREE from "three";
 import { createGlassCarousel, webglAvailable } from "./glass-carousel.js?v=5";
-import { runBoot } from "./boot.js?v=16";
+import { runBoot } from "./boot.js?v=18";
+import { initFlow } from "./flow.js?v=2";
 import { initTheme, getTheme } from "./theme.js?v=7";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -214,6 +215,7 @@ function finishIntro() {
   setTimeout(revealHeroFinal, 700); // wall clock
   if (lenis) lenis.start();
   ScrollTrigger.refresh();
+  initFlow({ reduced: REDUCED, sections: ["about", "work", "archive", "contact"].map((id) => document.getElementById(id)).filter(Boolean) });
 }
 
 function runIntro() {
