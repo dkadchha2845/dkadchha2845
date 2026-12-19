@@ -6,7 +6,7 @@
    ============================================================ */
 import * as THREE from "three";
 import { createGlassCarousel, webglAvailable } from "./glass-carousel.js?v=5";
-import { runBoot } from "./boot.js?v=14";
+import { runBoot } from "./boot.js?v=16";
 import { initTheme, getTheme } from "./theme.js?v=7";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -117,9 +117,13 @@ function fitHero() {
     const line = inner.closest(".hero__line");
     const padL = parseFloat(getComputedStyle(line).paddingLeft) || 0;
     return title.clientWidth - padL;
-  }, 30, 210);
-  // a short, wide window: give up some width so the roles stay clear of the header
-  const over = title.closest(".hero__content").offsetHeight - window.innerHeight, tall = title.offsetHeight;
+  }, 30, 400);
+  // the hero and the marquee share the first screen: what does not fit in height comes off the title
+  const strip = document.querySelector(".marquee"), room = window.innerHeight - (strip ? strip.offsetHeight : 0);
+  const roles = document.querySelector(".hero__eyebrow .hand"); // one role at a time, so one line, whatever the plain list would take
+  if (roles && !REDUCED) roles.style.whiteSpace = "nowrap";
+  const over = title.closest(".hero__content").offsetHeight - room, tall = title.offsetHeight;
+  if (roles) roles.style.whiteSpace = "";
   if (over > 0) title.style.fontSize = Math.max(30, parseFloat(title.style.fontSize) * Math.max(0.5, (tall - over) / tall)) + "px";
 }
 
@@ -1220,8 +1224,11 @@ if (!TOUCH) {
   };
   const sections = ["#hero", "#about", "#work", "#archive", "#contact"].map((s) => document.querySelector(s)).filter(Boolean);
   if ("IntersectionObserver" in window && sections.length) {
+    const here = new Set(); // everything across the middle of the window; the last of them is the current one
     const io = new IntersectionObserver((entries) => {
-      entries.forEach((en) => { if (en.isIntersecting) setActive("#" + en.target.id); });
+      entries.forEach((en) => here[en.isIntersecting ? "add" : "delete"](en.target));
+      const current = sections.filter((s) => here.has(s)).pop();
+      if (current) setActive("#" + current.id);
     }, { rootMargin: "-45% 0px -50% 0px", threshold: 0 });
     sections.forEach((s) => io.observe(s));
   }

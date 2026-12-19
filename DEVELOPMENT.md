@@ -44,9 +44,12 @@ caches — hard-refresh (⌘⇧R) after edits.
 - **Logo:** `dk_logo.png` is the master. `tools/logo/build.py` recolours it red for the loading
   screen, the header (`images/brand/`) and the favicons. Needs `numpy` and `opencv-python-headless`.
 - **Loading screen:** `js/boot.js`. The DK mark (there from the first paint), the name under it, then
-  the camera goes in through the counter of one letter (`LETTER`, the D of KADCHHA) until the page
-  behind it fills the window. Plain 2D canvas, no scroll. Shorter on a reload in the same session;
-  none with reduced motion. Every exit is also on a wall clock.
+  one camera move: inside the D of KADCHHA stands another D, and another (`RINGS`, each turned by
+  `TURN`), and inside the last one the real page, scaled down. The camera rolls and dives until the
+  page is at full size, so there is no cut or fade. Plain 2D canvas over the live page, no scroll.
+  Shorter on a reload in the same session; none with reduced motion. Every exit is also on a wall clock.
+- **First screen:** the hero plus the marquee are exactly one window high (`--strip` is the marquee's
+  height). `fitHero()` makes the title as big as the width and the height allow.
 - **Nav logo hover:** `js/nav-logo.js`, for any `<a data-chrome-logo>` with an `<img>`: the eight
   bars burst white-hot, snap back and lean from the cursor. `js/chrome.js` draws them. Built on
   first hover; nothing runs while it rests.
@@ -85,7 +88,7 @@ is generated from that catalogue (see git-less backups before regenerating).
 
 | System | Notes |
 |---|---|
-| Loading screen | the DK mark and the name, then through a letter of the name into the page |
+| Loading screen | the DK mark and the name, then a rolling dive through nested Ds into the page |
 | Fit-to-width titles | `fitHeadlines()` — hero/section/contact never clip |
 | WebGL hero | particle wave; GSAP quickTo mouse springs (fast bump + lagging wake), click ripple ring, camera dolly-in, scroll depth parallax |
 | Sticky header | always visible; frosted glass + hairline after 40px; red scroll-progress bar |

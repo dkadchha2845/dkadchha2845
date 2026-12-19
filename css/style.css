@@ -50,6 +50,7 @@
   --font-mono: "Space Mono", ui-monospace, "SFMono-Regular", monospace;
   --pad: clamp(20px, 4vw, 64px);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --strip: clamp(58px, 5.4vw, 88px); /* the moving line of words that closes the first screen */
   --foot: clamp(28px, 4vh, 56px); /* what stands at the foot of the screen stands on this line */
   --tap: 44px; /* minimum touch target (Fitts's law / WCAG 2.5.5) */
 }
@@ -238,7 +239,7 @@ body:has(a:hover, button:hover) .cursor__dot { transform: scale(0); } /* links a
   opacity: 0; transform: scale(1.03, 0.7);
   transition: opacity 0.35s var(--ease), transform 0.6s var(--ease);
 }
-.header.is-scrolled { transform: translateY(12px); padding-top: 8px; padding-bottom: 8px; }
+.header.is-scrolled { transform: translateY(12px); padding-top: 10px; padding-bottom: 10px; }
 .header.is-scrolled::before { opacity: 1; transform: none; }
 [data-theme="light"] .header::before { box-shadow: 0 14px 34px -20px rgba(0, 0, 0, 0.35); }
 .is-menu-open .header::before { opacity: 0; }
@@ -248,11 +249,13 @@ body:has(a:hover, button:hover) .cursor__dot { transform: scale(0); } /* links a
 .header.is-scrolled .header__logo img { height: clamp(32px, 2.5vw, 35px); }
 .chrome-logo__gl { position: absolute; pointer-events: none; opacity: 0; max-width: none; }
 
-.header__side { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex-shrink: 0; } /* the two buttons, date and time under them */
+.header__side { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; flex-shrink: 0; transition: gap 0.6s var(--ease); } /* the two buttons, date and time under them */
 
 /* Sound and theme: two round buttons */
-.tools { display: flex; gap: 8px; }
-.tool { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); color: var(--ink); transition: color 0.3s var(--ease), border-color 0.3s var(--ease), transform 0.3s var(--ease); }
+.tools { display: flex; gap: 10px; }
+.header.is-scrolled .header__side { gap: 9px; }
+.header.is-scrolled .tool { width: 36px; height: 36px; }
+.tool { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); color: var(--ink); transition: color 0.3s var(--ease), border-color 0.3s var(--ease), transform 0.3s var(--ease), width 0.6s var(--ease), height 0.6s var(--ease); }
 .tool::after { content: ""; position: absolute; inset: -4px; } /* 46px to tap */
 .tool:focus-visible { border-radius: 50%; }
 .tool svg { display: block; width: 20px; height: 20px; overflow: visible; transition: transform 0.4s var(--ease); fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
@@ -390,19 +393,23 @@ body:has(a:hover, button:hover) .cursor__dot { transform: scale(0); } /* links a
   .header__nav, .header__clock { display: none; }
   .nav-toggle { display: inline-flex; }
   .header__side { margin-left: auto; margin-right: clamp(10px, 4vw, 18px); } /* beside the menu button */
+  .hero__content { padding-top: 76px; }
 }
 
-/* ---------- Hero ---------- */
-.hero { position: relative; min-height: 100svh; display: flex; align-items: flex-end; overflow: hidden; }
+/* ---------- Hero ----------
+   The first screen is the hero and the moving line under it. The title is as big as the screen lets it
+   be (fitHero); what room is left is shared out above the roles and below the title. */
+.hero { position: relative; min-height: calc(100svh - var(--strip)); display: flex; overflow: hidden; }
 #webgl { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hero__content {
   position: relative; z-index: 2;
+  display: flex; flex-direction: column;
   width: 100%;
-  padding: calc(var(--tap) + 36px) var(--pad) var(--foot); /* the header's height, then the foot line */
+  padding: 104px var(--pad) var(--foot); /* the header's height, then the foot line */
 }
 /* the roles, handwritten one at a time, without end (the plain list, for reduced motion, may wrap) */
-.hero__eyebrow { font-size: clamp(25px, 2.5vw, 36px); line-height: 1.2; margin-bottom: clamp(8px, 1.6vh, 20px); }
-.hero__eyebrow .hand { display: block; font-size: 1em; line-height: inherit; white-space: normal; }
+.hero__eyebrow { font-size: clamp(25px, 2.5vw, 36px); line-height: 1.2; margin: auto 0 clamp(8px, 1.6vh, 20px); }
+.hero__eyebrow .hand { display: block; min-height: 1.4em; font-size: 1em; line-height: inherit; white-space: normal; } /* as tall as the pen will need */
 .hero__title {
   font-family: var(--font-display);
   font-weight: 600;
@@ -422,14 +429,22 @@ body:has(a:hover, button:hover) .cursor__dot { transform: scale(0); } /* links a
 .hero__line .char { display: inline-block; will-change: transform; }
 .hero__bottom {
   display: flex; justify-content: space-between; align-items: flex-end;
-  margin-top: clamp(20px, 4vh, 48px);
+  margin-top: auto; padding-top: clamp(16px, 3vh, 40px);
   gap: 24px;
 }
 .hero__desc { font-size: clamp(17px, 1.55vw, 22px); font-weight: 600; letter-spacing: -0.025em; line-height: 1.3; color: var(--ink); }
-.hero__desc .hand { display: block; margin-top: 2px; font-size: 1.55em; min-height: 1.25em; }
+.hero__desc .hand { display: block; margin-top: 2px; font-size: 1.55em; min-height: 1.4em; }
+@media (max-height: 460px) and (min-width: 600px) { /* a phone on its side: the two lines at the foot become one */
+  :root { --foot: 18px; }
+  .hero__content { padding-top: 84px; }
+  .hero__eyebrow { margin-bottom: 0; }
+  .hero__bottom { padding-top: 6px; }
+  .hero__desc { display: flex; align-items: center; gap: 0.6em; }
+  .hero__desc .hand { margin: 0; }
+}
 
 /* ---------- Marquee ---------- */
-.marquee { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); overflow: hidden; padding: 18px 0; }
+.marquee { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); overflow: hidden; display: flex; align-items: center; box-sizing: border-box; height: var(--strip); }
 .marquee__track { display: flex; width: max-content; will-change: transform; }
 .marquee__group { display: flex; align-items: center; gap: 36px; padding-right: 36px; white-space: nowrap; }
 .marquee__group span {
@@ -1145,7 +1160,6 @@ html.is-menu-open .ex-pill { opacity: 0; visibility: hidden; }
 @media (max-width: 700px) {
   .header { padding: 12px var(--pad); }
   .header.is-scrolled { transform: translateY(8px); padding-top: 5px; padding-bottom: 5px; }
-  .hero { align-items: flex-end; }
   .hero__bottom { flex-direction: column; align-items: flex-start; gap: 22px; }
   .sheet { min-height: auto; padding: 12vh var(--pad); }
   .sheet__grid { grid-template-columns: repeat(2, 1fr); }
@@ -1193,8 +1207,9 @@ html.is-menu-open .ex-pill { opacity: 0; visibility: hidden; }
    A round speaker at the foot of the page, on the right, drawn in dots by js/grille.js.
    The card is there all along, cut down to the speaker's outline; opening lets the
    outline out, up and to the left. */
-.player { --key: 64px; --card-w: min(300px, calc(100vw - 2 * var(--pad))); position: fixed; right: var(--pad); bottom: max(var(--foot), env(safe-area-inset-bottom)); z-index: 91; opacity: 0; visibility: hidden; transition: opacity 0.6s var(--ease), visibility 0s 0.6s, transform 0.6s var(--ease); }
+.player { --up: 0px; transform: translateY(calc(var(--up) * -1)); --key: 64px; --card-w: min(300px, calc(100vw - 2 * var(--pad))); position: fixed; right: var(--pad); bottom: max(var(--foot), env(safe-area-inset-bottom)); z-index: 91; opacity: 0; visibility: hidden; transition: opacity 0.6s var(--ease), visibility 0s 0.6s, transform 0.6s var(--ease); }
 .has-music .player { opacity: 1; visibility: visible; transition: opacity 0.6s var(--ease), visibility 0s, transform 0.6s var(--ease); }
+body:has(.header:not(.is-scrolled)) .player { --up: var(--strip); } /* on the first screen it stands above the moving line */
 html.is-menu-open .player { opacity: 0; visibility: hidden; }
 .player svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .player__key, .player__card { background: rgba(var(--bg-rgb), 0.86); border: 1px solid var(--line); border-radius: 20px; -webkit-backdrop-filter: blur(18px) saturate(1.2); backdrop-filter: blur(18px) saturate(1.2); }
@@ -1249,11 +1264,12 @@ html.is-menu-open .player { opacity: 0; visibility: hidden; }
 @media (min-width: 721px) { .ex-pill { bottom: max(calc(var(--foot) + 7px), env(safe-area-inset-bottom)); } } /* both on one centre line */
 @media (max-width: 720px) {
   .player { --key: 56px; }
-  body:has(.ex-pill.is-shown) .player { transform: translateY(-52px); } /* clear of the exhibition pill */
+  body:has(.ex-pill.is-shown) .player { --up: 52px; } /* clear of the exhibition pill */
 }
 @media (min-width: 346px) and (max-width: 372px) { .hero__desc { font-size: 4.3vw; } } /* keeps clear of the speaker beside it */
 @media (max-width: 345px) { .hero__content { padding-bottom: calc(var(--foot) + 72px); } } /* too narrow to share the line */
 @media (max-height: 420px) { .player__meter { display: none; } }
+@media (max-height: 460px) and (min-width: 600px) { .player { --key: 44px; } } /* a phone on its side: no higher than the line it stands on */
 @media (prefers-reduced-motion: reduce) {
   .header, .header::before, .tool, .tool *, .player, .player * { transition-duration: 0.01s !important; transition-delay: 0s !important; }
 }
