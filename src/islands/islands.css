@@ -2,5 +2,6 @@
 @layer theme, base, utilities; /* base is the reset in css/style.css: it must not undo the utilities */
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities) source(none);
+@import "../../components/ui/gradient-ascii.css"; /* the React Bits component brings its own small stylesheet */
 @source inline("inline-block");
 @source "../../components/ui/icon-folder.tsx";

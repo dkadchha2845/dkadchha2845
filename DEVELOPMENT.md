@@ -61,6 +61,20 @@ caches — hard-refresh (⌘⇧R) after edits.
   small script in `<head>`). The photo archive page is always dark.
 - **First screen:** the hero plus the marquee are exactly one window high (`--strip` is the marquee's
   height). `fitHero()` makes the title as big as the width and the height allow.
+- **Hero background:** ASCII characters falling like the Matrix: `GradientASCII` from React Bits
+  (`components/ui/gradient-ascii.jsx`, with its own .css and a .d.ts) with its rain on, drawn into
+  `#heroBg` by `src/islands/opening.tsx`, which holds the colours: grey trails and a red head, no
+  gradient. The cursor scrambles the characters (they light up red), a click sends a ring out, and
+  the music makes it rain faster. What the site changed in the component is marked `dk:`. Run
+  `npm run islands` after editing.
+- **Marquee:** the words in their two fonts, small and greyed out (the same colours with less light; on
+  white the red is greyed toward mid-grey, not pink), fading out at both edges. The word under the
+  pointer comes up to full colour. `js/main.js` moves them with the scroll speed and stops them while
+  the pointer is on them.
+- **Smooth scroll:** Lenis, set up as its own guide says (`skills/lenis/SKILL.md` in the Lenis repo):
+  its stylesheet is loaded, GSAP's ticker is the one driver, ScrollTrigger updates on its scroll event,
+  `lagSmoothing(0)`, holding stages use `position: sticky`, and nothing reads the layout in a scroll
+  callback. Scrolling areas inside overlays carry `data-lenis-prevent`.
 - **Nav logo hover:** `js/nav-logo.js`, for any `<a data-chrome-logo>` with an `<img>`: the eight
   bars burst white-hot, snap back and lean from the cursor. `js/chrome.js` draws them. Built on
   first hover; nothing runs while it rests.
@@ -77,7 +91,7 @@ caches — hard-refresh (⌘⇧R) after edits.
 - **Music:** `js/music.js`. To add your own, put the files in `audio/` and list them in
   `data/music.json` (`title`, `artist`, `src`, optional `link`). Nothing downloads until play is
   pressed. The three starter loops were synthesised for this site, so they need no licence. The
-  live bass, mid and high levels are on `window.dkAudio`; the hero's dot field moves to them.
+  live bass, mid and high levels are on `window.dkAudio`; the first screen background moves to them.
 - **Handwriting:** add `<span class="hand" data-write>words</span>`; `data-delay="0.7"` waits.
   `data-words="a|b"` never stops: each phrase is written, held for `data-hold` seconds and wiped
   away while the next one is written (the roles above the name are this list, in `index.html`).
@@ -102,7 +116,7 @@ is generated from that catalogue (see git-less backups before regenerating).
 | Loading screen | the DK mark and the name, then one wave of red liquid glass with the page behind it |
 | Between sections | the same glass, scrubbed by the scroll (`js/flow.js`) |
 | Fit-to-width titles | `fitHeadlines()` — hero/section/contact never clip |
-| WebGL hero | particle wave; GSAP quickTo mouse springs (fast bump + lagging wake), click ripple ring, camera dolly-in, scroll depth parallax |
+| WebGL hero | falling ASCII characters (GradientASCII with rain): cursor scramble, click ring, music |
 | Sticky header | always visible; frosted glass + hairline after 40px; red scroll-progress bar |
 | Work | pinned horizontal track; 3D card tilt; case-study overlay per project |
 | Archive | scatter→assemble contact sheet (function-based `fromTo`, resize-proof, pinned) + inertial draggable reel; every photo opens the lightbox via a **FLIP** clone flight |

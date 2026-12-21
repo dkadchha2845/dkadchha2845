@@ -404,7 +404,7 @@ body:has(a:hover, button:hover) .cursor__dot { transform: scale(0); } /* links a
    The first screen is the hero and the moving line under it. The title is as big as the screen lets it
    be (fitHero); what room is left is shared out above the roles and below the title. */
 .hero { position: relative; min-height: calc(100svh - var(--strip)); display: flex; overflow: hidden; }
-#webgl { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hero__bg { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; } /* src/islands/opening.tsx */
 .hero__content {
   position: relative; z-index: 2;
   display: flex; flex-direction: column;
