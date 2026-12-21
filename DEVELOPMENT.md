@@ -54,7 +54,14 @@ caches — hard-refresh (⌘⇧R) after edits.
   inside, more blur and a longer smear on the trailing edge. Section positions are measured on refresh
   and resize, never while scrolling.
 - **About:** `#about` in `index.html`, moved by `js/about.js`. Its text follows the resume, so change both
-  together. The small photos land one after another while the big words change. They are in `images/about/`
+  together. The opening statement fills in as it is read, letter by letter: a dithered band of red
+  pixels runs up through each letter before it turns solid. That is `PixelTextFill` from Hyperiux Vault
+  (`components/ui/pixel-text-fill.tsx`); its drawing is in `components/ui/pixel-fill-core.ts`, which
+  also lays the effect over text already on the page (`fillElement`), built to `js/islands/pixel.js`
+  by `npm run islands`. The real text stays underneath, transparent, for screen readers and selection;
+  the handwritten end keeps its pen. Where the statement fits between the header and the bottom of the screen,
+  it stays in the middle of the screen (`.say-stage.is-held`, sticky, `--say-len` long) while the scroll fills it;
+  on screens too short for it, it fills as it scrolls past instead. With reduced motion the statement is plain text. The small photos land one after another while the big words change. They are in `images/about/`
   (3:4 crop); each word can have any number of them, and the scroll length follows. They show in black and white,
   and in colour under the pointer (or after a tap on a touch screen).
 - **Resume:** `Dhrumil-Kadchha-Resume.pdf` in the root folder. To update it, replace the file and keep the name.

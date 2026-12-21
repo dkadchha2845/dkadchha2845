@@ -190,10 +190,15 @@
     <!-- ============ ABOUT ============ -->
     <section class="about" id="about" aria-labelledby="aboutTitle">
       <h2 class="sr-only" id="aboutTitle">About Dhrumil Kadchha</h2>
-      <div class="about__index mono">01 / About</div>
+      <!-- The statement stays on screen while the scroll fills it in (js/about.js); where it is too tall for the screen it simply scrolls. -->
+      <div class="say-stage">
+        <div class="say-pin">
+          <div class="about__index mono">01 / About</div>
 
-      <!-- Everything from here to the end of the section follows the resume. When it changes, change both. -->
-      <p class="say">Dhrumil Kadchha is a full-stack and AI/ML engineer, designer and photographer based in Bangalore, India. I'm in my final year of Computer Science, building full-stack products and agentic AI systems. At Mindteck I shipped a single sign-on portal, timesheet and vendor management, and received its Special Spot Award, normally reserved for full-time employees. Now I'm leading AegisAI, where AI agents investigate cyber fraud. One obsession: <span class="hand" data-write>noticing what others miss.</span></p>
+          <!-- Everything from here to the end of the section follows the resume. When it changes, change both. -->
+          <p class="say">Dhrumil Kadchha is a full-stack and AI/ML engineer, designer and photographer based in Bangalore, India. I'm in my final year of Computer Science, building full-stack products and agentic AI systems. At Mindteck I shipped a single sign-on portal, timesheet and vendor management, and received its Special Spot Award, normally reserved for full-time employees. Now I'm leading AegisAI, where AI agents investigate cyber fraud. One obsession: <span class="hand" data-write>noticing what others miss.</span></p>
+        </div>
+      </div>
 
       <!-- What I do (js/about.js): a big word, what it means, and small photos that land on each other.
            A word can have any number of photos: copy or remove a <figure>. They are cut to 3:4 (600 x 800)

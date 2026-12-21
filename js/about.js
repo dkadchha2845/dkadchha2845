@@ -1,6 +1,10 @@
 /* ============================================================
    About.
-   1. The statement: its words come up one after another as it is read.
+   1. The statement: its words come up one after another as it is read,
+      letter by letter: a dithered band of red pixels runs up through each
+      letter before it fills (components/ui/pixel-fill-core.ts, through
+      js/islands/pixel.js). Until that has loaded, and if it cannot,
+      the words come up by themselves as they always did.
    2. What I do: a stage that stays put while the word, the text under
       it and a small photo change together; a word with more photos gets
       them one after another. The word is filled behind the photos, and
@@ -37,15 +41,60 @@ export function initAbout({ reduced = false } = {}) {
     });
     node.replaceWith(f);
   });
-  let lit = -1;
+  let lit = -1, fill = null;
+  const hand = say.querySelector(".hand");
+  // held: the statement stays in the middle of the screen for a while and the scroll fills it in there.
+  // Only where it fits between the header and the bottom of the screen; otherwise it scrolls and fills as it goes.
+  const sayStage = section.querySelector(".say-stage"), sayPin = section.querySelector(".say-pin");
+  let held = false;
+  const hold = () => {
+    if (!sayStage) return;
+    const h = innerHeight, phone = innerWidth < 720;
+    const top = (phone ? 62 : 91) + 16, bottom = phone ? (document.getElementById("playerPill")?.offsetHeight || 64) + 24 : 40;
+    const label = sayPin.querySelector(".about__index"), tall = say.offsetHeight + (label ? label.offsetHeight + 36 : 0);
+    const fits = tall <= h - top - bottom;
+    sayStage.style.setProperty("--say-top", top + "px"); sayStage.style.setProperty("--say-bottom", bottom + "px");
+    if (fits === held) return;
+    held = fits; sayStage.classList.toggle("is-held", held);
+    if (window.ScrollTrigger) ScrollTrigger.refresh();
+  };
+  hold();
   const read = (h) => {
-    const r = say.getBoundingClientRect();
+    const r = (held ? sayStage : say).getBoundingClientRect();
     if (r.top > h * 1.2 || r.bottom < -h * 0.2) return;
-    const soft = 5, now = clamp((h * 0.76 - r.top) / (r.height * 0.8)) * (words.length + soft);
+    // held: from when the stage is 60% of the way up the screen until it lets go, so the letters fill while they stand still;
+    // otherwise: from when the text comes up from the bottom until it is a third of the way down, so the fill runs slower than the text moves
+    const at = held ? clamp((h * 0.4 - r.top) / (r.height - h + h * 0.4)) : clamp((h * 0.85 - r.top) / (h * 0.5 + r.height));
+    if (fill) {
+      fill.set(clamp(at / (held ? 0.86 : 0.97))); // done a little before the end: held, a moment to read it whole before it moves on
+      if (hand) { // the handwriting is not drawn in pixels: it comes up as the last letters fill
+        const n = fill.count, s = fill.look.stagger, head = fill.progress * (n + s);
+        hand.style.opacity = mix(0.14, 1, clamp((head - n + s * 0.3) / (s * 0.8))).toFixed(3);
+      }
+      return;
+    }
+    const soft = 5, now = at * (words.length + soft);
     if (now === lit) return;
     lit = now;
     words.forEach((w, i) => { w.style.opacity = mix(0.14, 1, clamp((now - i) / soft)).toFixed(3); });
   };
+  // the pixel fill takes over from the words once its code is here
+  const tone = document.createElement("span");
+  tone.setAttribute("aria-hidden", "true");
+  tone.style.cssText = "position:absolute;width:0;height:0;overflow:hidden";
+  section.append(tone);
+  const rgb = (css) => { tone.style.color = css; return (getComputedStyle(tone).color.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).join(","); };
+  const colors = () => {
+    const ink = rgb("var(--ink)");
+    return { dim: `rgba(${ink},0.14)`, fill: `rgb(${ink})`, accent: `rgb(${rgb("var(--accent-t)")})` };
+  };
+  import("./islands/pixel.js?v=2").then(({ fillElement }) => {
+    fill = fillElement(say, { colors, skip: ".hand", ease: 0.22, pixelFor: (px) => Math.max(2, Math.round(px / 16)) });
+    words.forEach((w) => { if (w !== hand) w.style.opacity = ""; });
+    say.classList.add("is-px");
+    lit = -1;
+    window.addEventListener("dk:theme", () => fill.refresh());
+  }).catch(() => {});
 
   /* ---- what I do ---- */
   const prints = section.querySelector(".prints"), stage = prints.querySelector(".prints__stage");
@@ -130,6 +179,7 @@ export function initAbout({ reduced = false } = {}) {
     const next = shown < 0 || !touch || Math.abs(want - shown) < 0.002 ? want : mix(shown, want, 0.22);
     if (next !== shown) place((shown = next));
   });
-  let wait; window.addEventListener("resize", () => { clearTimeout(wait); wait = setTimeout(layout, 120); });
-  window.addEventListener("load", layout);
+  let wait; window.addEventListener("resize", () => { clearTimeout(wait); wait = setTimeout(() => { hold(); layout(); }, 120); });
+  window.addEventListener("load", () => { hold(); layout(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(hold);
 }

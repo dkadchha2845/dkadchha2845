@@ -504,10 +504,22 @@ body:has(a:hover, button:hover) .cursor__dot { transform: scale(0); } /* links a
 /* ---------- About ---------- */
 .about { padding: clamp(110px, 20vh, 200px) 0 clamp(90px, 16vh, 180px); }
 .about__index { margin-bottom: 36px; }
-.about > .about__index { margin-inline: var(--pad); }
+.say-pin > .about__index { margin-inline: var(--pad); }
 .about__index::before { content: ""; display: inline-block; width: 36px; height: 1px; background: var(--accent); vertical-align: middle; margin-right: 12px; }
 .say { margin: 0 var(--pad); max-width: 25.5em; font-size: clamp(24px, 3.45vw, 66px); line-height: 1.16; font-weight: 600; letter-spacing: -0.04em; text-wrap: pretty; }
 .say .hand { font-size: 1.16em; line-height: 0.9; }
+/* the pixel fill (js/about.js) draws the letters on a canvas over the text, which stays for reading out and selecting */
+.say.is-px { position: relative; color: transparent; }
+.say.is-px .hand { color: var(--accent-t); }
+.say .px-fill { z-index: 0; }
+.fx-failsafe .say.is-px { color: var(--ink); }
+.fx-failsafe .say .px-fill { display: none; }
+/* held (js/about.js, only where the statement fits the screen): the stage is longer than the screen and the
+   statement stays in the middle of it while the scroll fills it in */
+.say-stage.is-held { height: var(--say-len, 240svh); }
+.say-stage.is-held .say-pin { position: sticky; top: 0; height: 100svh; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; padding: var(--say-top, 104px) 0 var(--say-bottom, 40px); }
+.fx-failsafe .say-stage { height: auto !important; }
+.fx-failsafe .say-pin { position: static !important; height: auto !important; padding: 0 !important; }
 
 /* What I do. Without the stage below (no JS, reduced motion, failsafe) it is a row of texts with their photos. */
 .prints { margin-top: clamp(60px, 12vh, 140px); }
