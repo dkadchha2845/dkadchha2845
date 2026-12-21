@@ -158,13 +158,12 @@
     function makeCell() {
       var el = document.createElement("div");
       el.className = "pg-cell";
-      el.innerHTML = '<div class="pg-thumb"></div><div class="pg-meta"><span class="pg-title"></span><span class="pg-year"></span></div>';
+      el.innerHTML = '<div class="pg-thumb"></div>'; // dk: the photograph alone, no frame and no words on it
       el._thumb = el.firstChild;
-      el._title = el.lastChild.firstChild;
-      el._year = el.lastChild.lastChild;
+      el._title = { textContent: "" };
+      el._year = { textContent: "" };
       el._idx = -1;
-      el.style.padding = CFG.cellPadding + "px";
-      el._thumb.style.marginBottom = CFG.gap + "px";
+      el.style.padding = CFG.cellPadding + "px"; // an empty margin now, so the photographs stand apart
       grid.appendChild(el);
       return el;
     }

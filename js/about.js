@@ -51,7 +51,7 @@ export function initAbout({ reduced = false } = {}) {
     if (!sayStage) return;
     const h = innerHeight, phone = innerWidth < 720;
     const top = (phone ? 62 : 91) + 16, bottom = phone ? (document.getElementById("playerPill")?.offsetHeight || 64) + 24 : 40;
-    const label = sayPin.querySelector(".about__index"), tall = say.offsetHeight + (label ? label.offsetHeight + 36 : 0);
+    const label = sayPin.querySelector(".about__head"), tall = say.offsetHeight + (label ? label.offsetHeight : 0); // the heading is held with it
     const fits = tall <= h - top - bottom;
     sayStage.style.setProperty("--say-top", top + "px"); sayStage.style.setProperty("--say-bottom", bottom + "px");
     if (fits === held) return;
@@ -129,14 +129,18 @@ export function initAbout({ reduced = false } = {}) {
     if (getComputedStyle(stage).position !== "sticky") { g = null; return; }
     const W = stage.clientWidth, H = stage.clientHeight, phone = W < 720, css = getComputedStyle(crafts[0].text), pad = parseFloat(css.left) || 20;
     const key = document.getElementById("playerPill")?.offsetHeight || 64;
-    const from = (phone ? 62 : 91) + 12, to = H - 28 - (phone ? key + 10 : 0); // free: under the header, on a phone also above the music button
+    // the moving words sit at the foot of the screen, just above the music button
+    const pill = document.getElementById("playerPill"), marq = stage.querySelector(".marquee");
+    const mb = pill && pill.offsetWidth ? Math.max(18, innerHeight - pill.getBoundingClientRect().top + 10) : 18;
+    if (marq) stage.style.setProperty("--marq-bottom", mb + "px");
+    const from = (phone ? 62 : 91) + 12, to = H - 28 - (phone ? key + 10 : 0) - (marq ? marq.offsetHeight + mb - 28 - (phone ? key + 10 : 0) + 8 : 0); // free: under the header, above the moving words
     // the photo is a detail: about a third of the window, on the right
     const h = phone ? Math.min(H * 0.27, W * 0.58) : Math.min(H * 0.36, W * 0.24), w = h * 0.75, x = phone ? W / 2 - pad - w * 0.6 : W * 0.24;
     stage.style.setProperty("--print-w", w + "px"); stage.style.setProperty("--print-h", h + "px");
     // every word as wide as the window lets it be
     const sizes = crafts.map(({ word }) => { word.style.fontSize = "100px"; return Math.min(((W - 2 * pad) / word.firstElementChild.offsetWidth) * 100, H * 0.4); });
     const half = Math.max(...sizes) * 0.36, gap = phone ? 24 : Math.max(22, H * 0.05), tall = Math.max(...crafts.map((c) => c.text.offsetHeight));
-    const above = Math.max(half, h / 2), below = phone ? above : half, top = from + Math.max(0, (to - from - above - below - gap - tall) / 2);
+    const above = Math.max(half, h / 2), below = above, top = from + Math.max(0, (to - from - above - below - gap - tall) / 2);
     g = { W, H, w, h, x, y: top + above - H / 2 };
     stage.style.setProperty("--word-y", top + above + "px"); stage.style.setProperty("--text-y", top + above + below + gap + "px");
     crafts.forEach((c, i) => { c.word.style.fontSize = sizes[i] + "px"; pile.forEach((p) => { p.over.children[i].style.fontSize = sizes[i] + "px"; }); });

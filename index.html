@@ -23,61 +23,58 @@
       });
     })();
   </script>
-  <title>Dhrumil Kadchha — UI/UX Designer & Photographer</title>
+  <title>Dhrumil Kadchha</title>
   <meta name="description" content="Portfolio of Dhrumil Kadchha — UI/UX designer and photographer. Crafting interfaces, capturing light." />
   <meta name="theme-color" content="#080808" />
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2" />
-  <link rel="icon" type="image/png" sizes="512x512" href="favicon-512.png?v=2" />
-  <link rel="apple-touch-icon" href="favicon-180.png?v=2" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&display=swap" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Space+Grotesk:wght@300..600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
-  <link rel="preload" href="images/brand/dk-chrome.webp" as="image" type="image/webp" />
-  <link rel="stylesheet" href="css/islands.css?v=3" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3" />
+  <link rel="icon" type="image/png" sizes="512x512" href="favicon-512.png?v=3" />
+  <link rel="apple-touch-icon" href="favicon-180.png?v=3" />
+  <link rel="preload" href="fonts/bridger/CSBridgerMixDemo.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="fonts/bridger/CSBridgerMixL.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="fonts/urbanist/Urbanist-Variable.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="css/islands.css?v=5" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.css" />
-  <link rel="stylesheet" href="css/style.css?v=52" />
+  <link rel="stylesheet" href="css/style.css?v=73" />
 </head>
 <body>
 
   <!-- Loading screen (js/boot.js): the DK mark and the name, then the liquid glass runs up and leaves the page behind -->
+  <!-- Loading screen (js/boot.js): the name rises in, its letters full of photographs, while the counter counts to 100 -->
   <div class="boot" id="boot" role="status" aria-label="Loading">
-    <div class="boot__mark">
-      <img class="boot__logo" src="images/brand/dk-chrome.webp" alt="" width="719" height="620" />
-      <span class="boot__name" aria-hidden="true">Dhrumil Kadchha</span>
-    </div>
+    <div class="boot__bg"></div>
+    <div class="boot__count" aria-hidden="true"><span>00</span></div>
   </div>
 
   <!-- Grain -->
   <!-- <div class="grain" aria-hidden="true"></div> -->
 
   <!-- Custom cursor -->
+  <!-- The ASCII trail behind the page, where the mouse has just been (src/islands/trail.tsx, components/ui/ascii-field.tsx) -->
+  <div class="trail" id="asciiTrail" aria-hidden="true"></div>
+  <!-- The cursor (js/cursor.js): the dot is the pointer; the badge says what a press does; the word for the work and the photos -->
   <div class="cursor" id="cursor" aria-hidden="true">
     <div class="cursor__dot"></div>
-    <div class="cursor__label"><span id="cursorLabel">VIEW</span></div>
+    <div class="cursor__badge"><svg viewBox="0 0 24 24"><path id="cursorIcon" d=""/></svg></div>
+    <div class="cursor__label"><span id="cursorLabel">View</span></div>
   </div>
 
   <!-- Header -->
   <header class="header" id="header">
-    <a href="#top" class="header__logo" id="headerLogo" data-chrome-logo aria-label="Dhrumil Kadchha — Home">
-      <img src="images/brand/dk-nav.webp" alt="" width="204" height="176" />
+    <a href="#top" class="header__logo" id="headerLogo" aria-label="Dhrumil Kadchha — Home">
+      <span class="header__dk" aria-hidden="true"><span class="char">D</span><span class="char">K</span></span>
     </a>
 
     <nav class="header__nav" aria-label="Primary">
       <a href="#about" class="nav-link" data-nav>
-        <span class="nav-link__num">01</span>
         <span class="nav-link__label">About</span>
       </a>
       <a href="#work" class="nav-link" data-nav>
-        <span class="nav-link__num">02</span>
         <span class="nav-link__label">Work</span>
       </a>
       <a href="#archive" class="nav-link" data-nav>
-        <span class="nav-link__num">03</span>
         <span class="nav-link__label">Archive</span>
       </a>
       <a href="#contact" class="nav-link" data-nav>
-        <span class="nav-link__num">04</span>
         <span class="nav-link__label">Contact</span>
       </a>
     </nav>
@@ -98,7 +95,6 @@
           </svg>
         </button>
       </div>
-      <div class="header__clock" id="headerClock" aria-hidden="true"></div>
     </div>
 
     <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
@@ -115,10 +111,10 @@
     <div class="menu__bg"></div>
     <div class="menu__inner">
       <ul class="menu__list">
-        <li class="menu__item"><a href="#about" data-menu><span class="menu__num">01</span><span class="menu__txt">About</span></a></li>
-        <li class="menu__item"><a href="#work" data-menu><span class="menu__num">02</span><span class="menu__txt">Work</span></a></li>
-        <li class="menu__item"><a href="#archive" data-menu><span class="menu__num">03</span><span class="menu__txt">Archive</span></a></li>
-        <li class="menu__item"><a href="#contact" data-menu><span class="menu__num">04</span><span class="menu__txt">Contact</span></a></li>
+        <li class="menu__item"><a href="#about" data-menu><span class="menu__txt">About</span></a></li>
+        <li class="menu__item"><a href="#work" data-menu><span class="menu__txt">Work</span></a></li>
+        <li class="menu__item"><a href="#archive" data-menu><span class="menu__txt">Archive</span></a></li>
+        <li class="menu__item"><a href="#contact" data-menu><span class="menu__txt">Contact</span></a></li>
       </ul>
       <div class="menu__foot">
         <a class="menu__mail" href="mailto:dhrumilkadchha@gmail.com">dhrumilkadchha@gmail.com</a>
@@ -151,6 +147,11 @@
           <span class="hero__line"><span class="split" data-split>DHRUMIL</span></span>
           <span class="hero__line hero__line--offset"><span class="split" data-split>KADCHHA</span></span>
         </h1>
+        <!-- bottom left: the time in Bangalore, ticking (js/main.js), and where that is -->
+        <div class="hero__meta reveal-line">
+          <span class="chip chip--time" id="heroClock" aria-hidden="true"></span>
+          <a class="chip chip--place" href="https://www.google.com/maps/place/Bengaluru,+Karnataka,+India" target="_blank" rel="noopener" aria-label="Bangalore, Karnataka, India — opens in Google Maps"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.4"/></svg>Bangalore, KA, IN</a>
+        </div>
         <!-- below the name: where to find me, and the resume (the PDF in the root folder) -->
         <div class="hero__links reveal-line">
           <ul class="hero__socials" aria-label="Profiles">
@@ -162,39 +163,19 @@
           </ul>
           <a class="cv" href="Dhrumil-Kadchha-Resume.pdf" target="_blank" rel="noopener" aria-label="Resume, opens as a PDF">Resume<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10"/></svg></a>
         </div>
-        <div class="hero__bottom">
-          <p class="hero__desc reveal-line">Designing interfaces with intent. <span class="hand" data-write data-hold="3" data-words="Capturing light in between.|Noticing what others miss.">Capturing light in between.</span></p>
-        </div>
       </div>
     </section>
 
-    <!-- ============ MARQUEE ============ -->
-    <!-- the words fade out at both edges and stop while the pointer is on them -->
-    <div class="marquee" aria-hidden="true">
-      <div class="marquee__track" id="marqueeTrack">
-        <div class="marquee__group">
-          <span>Product Design</span><span class="is-hand">UX Research</span><span>Photography</span><span class="is-hand">Interaction</span><span>Design Systems</span><span class="is-hand">Agentic AI</span>
-        </div>
-        <div class="marquee__group">
-          <span>Product Design</span><span class="is-hand">UX Research</span><span>Photography</span><span class="is-hand">Interaction</span><span>Design Systems</span><span class="is-hand">Agentic AI</span>
-        </div>
-        <div class="marquee__group">
-          <span>Product Design</span><span class="is-hand">UX Research</span><span>Photography</span><span class="is-hand">Interaction</span><span>Design Systems</span><span class="is-hand">Agentic AI</span>
-        </div>
-        <div class="marquee__group">
-          <span>Product Design</span><span class="is-hand">UX Research</span><span>Photography</span><span class="is-hand">Interaction</span><span>Design Systems</span><span class="is-hand">Agentic AI</span>
-        </div>
-      </div>
-    </div>
-
     <!-- ============ ABOUT ============ -->
     <section class="about" id="about" aria-labelledby="aboutTitle">
-      <h2 class="sr-only" id="aboutTitle">About Dhrumil Kadchha</h2>
       <!-- The statement stays on screen while the scroll fills it in (js/about.js); where it is too tall for the screen it simply scrolls. -->
       <div class="say-stage">
         <div class="say-pin">
-          <div class="about__index mono">01 / About</div>
-
+          <!-- the heading stands with the statement, so the two are held on screen together, with no gap between them -->
+          <div class="about__head">
+            <p class="label reveal-label"><span class="label__tag"><span class="label__no">01</span><span class="label__name">About</span></span><span class="label__rule" aria-hidden="true"></span><span class="label__of" aria-hidden="true">01 / 04</span></p>
+            <h2 class="section-title" id="aboutTitle"><span class="title-run"><span class="split" data-split>ABOUT</span></span></h2>
+          </div>
           <!-- Everything from here to the end of the section follows the resume. When it changes, change both. -->
           <p class="say">Dhrumil Kadchha is a full-stack and AI/ML engineer, designer and photographer based in Bangalore, India. I'm in my final year of Computer Science, building full-stack products and agentic AI systems. At Mindteck I shipped a single sign-on portal, timesheet and vendor management, and received its Special Spot Award, normally reserved for full-time employees. Now I'm leading AegisAI, where AI agents investigate cyber fraud. One obsession: <span class="hand" data-write>noticing what others miss.</span></p>
         </div>
@@ -238,16 +219,27 @@
               <p class="craft__text">The best frames are never planned. Sixty of them live in the archive. On film, director of photography for The White Door and RUSH.</p>
             </li>
           </ul>
+          <!-- the moving words run along the foot of this screen (js/main.js); they fade at both edges and stop under the pointer -->
+          <div class="marquee" aria-hidden="true">
+            <div class="marquee__track" id="marqueeTrack">
+              <div class="marquee__group">
+                <span>Product Design</span><span class="is-hand">UX Research</span><span>Photography</span><span class="is-hand">Interaction</span><span>Design Systems</span><span class="is-hand">Agentic AI</span>
+              </div>
+              <div class="marquee__group">
+                <span>Product Design</span><span class="is-hand">UX Research</span><span>Photography</span><span class="is-hand">Interaction</span><span>Design Systems</span><span class="is-hand">Agentic AI</span>
+              </div>
+              <div class="marquee__group">
+                <span>Product Design</span><span class="is-hand">UX Research</span><span>Photography</span><span class="is-hand">Interaction</span><span>Design Systems</span><span class="is-hand">Agentic AI</span>
+              </div>
+              <div class="marquee__group">
+                <span>Product Design</span><span class="is-hand">UX Research</span><span>Photography</span><span class="is-hand">Interaction</span><span>Design Systems</span><span class="is-hand">Agentic AI</span>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
       <!-- Recognition, and what is being built now -->
-      <ul class="nums" aria-label="Recognition and current work">
-        <li class="num"><p class="num__v">18,860</p><h3 class="num__h">NASA Space Apps, Global Nominee</h3><p class="num__p">Meteor Madness was selected among 18,860 teams worldwide in 2025.</p><button type="button" class="num__go" data-case="meteor-madness">See the project<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10"/></svg></button></li>
-        <li class="num"><p class="num__v">4</p><h3 class="num__h">Special Spot Award, Mindteck</h3><p class="num__p">Four company systems in one internship. The award, signed by the CEO, is normally kept for full-time employees.</p></li>
-        <li class="num"><p class="num__v">6+1</p><h3 class="num__h">AegisAI, in progress</h3><p class="num__p">Six specialist agents, and one that tries to prove them wrong, turn fraud reports into case files.</p><a class="num__go" href="https://www.aegisai.co.in/" target="_blank" rel="noopener">Visit AegisAI<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10"/></svg></a></li>
-      </ul>
-
       <div class="facts">
         <section class="facts__row" aria-labelledby="factsXp">
           <div class="facts__side"><h3 class="facts__label mono" id="factsXp">Experience</h3><a class="cv" href="Dhrumil-Kadchha-Resume.pdf" target="_blank" rel="noopener" aria-label="Resume, opens as a PDF">Resume<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10"/></svg></a></div>
@@ -263,6 +255,14 @@
             <li class="log__row"><span class="log__name">Marwadi University</span><span class="log__what">Diploma<small>CGPA 9.11</small></span><span class="log__when mono">2021 to 2024</span></li>
           </ol>
         </section>
+        <section class="facts__row facts__row--wide" aria-labelledby="factsWins">
+          <h3 class="facts__label mono" id="factsWins">Achievements</h3>
+          <ul class="nums">
+            <li class="num"><p class="num__v">18,860</p><h3 class="num__h">NASA Space Apps, Global Nominee</h3><p class="num__p">Meteor Madness was selected among 18,860 teams worldwide in 2025.</p><button type="button" class="num__go" data-case="meteor-madness">See the project<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10"/></svg></button></li>
+            <li class="num"><p class="num__v">4</p><h3 class="num__h">Special Spot Award, Mindteck</h3><p class="num__p">Four company systems in one internship. The award, signed by the CEO, is normally kept for full-time employees.</p></li>
+            <li class="num"><p class="num__v">6+1</p><h3 class="num__h">AegisAI, in progress</h3><p class="num__p">Six specialist agents, and one that tries to prove them wrong, turn fraud reports into case files.</p><a class="num__go" href="https://www.aegisai.co.in/" target="_blank" rel="noopener">Visit AegisAI<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10"/></svg></a></li>
+          </ul>
+        </section>
         <section class="facts__row facts__row--wide" aria-labelledby="factsKit">
           <h3 class="facts__label mono" id="factsKit">Tools</h3>
           <!-- Drawn as folders by src/islands/tools.tsx; each name needs an icon in src/islands/tool-icons.tsx -->
@@ -277,14 +277,23 @@
           <div><dt class="mono">Film and theatre</dt><dd>Co-producer &amp; DOP, The White Door</dd><dd>DOP, RUSH</dd><dd>Theatre, CPA at DSU</dd></div>
           <div><dt class="mono">Based in</dt><dd>Bangalore, India</dd></div>
         </dl>
+        <!-- the three faces on this site, each written in itself (css: .fonts) -->
+        <section class="facts__row facts__row--wide fonts" aria-labelledby="factsType">
+          <h3 class="facts__label mono" id="factsType">Fonts used</h3>
+          <ul class="fonts__list">
+            <li><span class="fonts__name fonts__name--display">CS Bridger Mix</span><span class="fonts__by">Craft Supply Co.</span></li>
+            <li><span class="fonts__name">Urbanist</span><span class="fonts__by">Corey Hu</span></li>
+            <li><span class="fonts__name fonts__name--hand">Shadows Into Light</span><span class="fonts__by">Kimberly Geswein</span></li>
+          </ul>
+        </section>
       </div>
     </section>
 
     <!-- ============ SELECTED WORK ============ -->
     <section class="work" id="work">
       <div class="work__head">
-        <div class="about__index mono">02 / Selected Work</div>
-        <h2 class="section-title"><span class="split" data-split>WORK</span></h2>
+        <p class="label reveal-label"><span class="label__tag"><span class="label__no">02</span><span class="label__name">Selected Work</span></span><span class="label__rule" aria-hidden="true"></span><span class="label__of" aria-hidden="true">02 / 04</span></p>
+        <h2 class="section-title"><span class="title-run"><span class="split" data-split>WORK</span></span></h2>
       </div>
 
       <!-- Liquid-glass carousel (js/glass-carousel.js). The cards below stay as the
@@ -356,27 +365,26 @@
     <!-- ============ PHOTO ARCHIVE ============ -->
     <section class="archive" id="archive">
       <div class="archive__head">
-        <div class="about__index mono">03 / Photo Archives</div>
-        <h2 class="section-title"><span class="split" data-split>ARCHIVES</span></h2>
+        <p class="label reveal-label"><span class="label__tag"><span class="label__no">03</span><span class="label__name">Photo Archives</span></span><span class="label__rule" aria-hidden="true"></span><span class="label__of" aria-hidden="true">03 / 04</span></p>
+        <h2 class="section-title"><span class="title-run"><span class="split" data-split>ARCHIVES</span></span></h2>
         <p class="archive__sub reveal-line">Frames collected between projects. <span class="hand" data-write>Scroll to develop the contact sheet.</span></p>
       </div>
 
       <!-- Scatter -> contact sheet (scroll experience) -->
       <div class="sheet" id="sheet">
         <div class="sheet__grid" id="sheetGrid">
-          <figure class="sheet__cell" data-frame="0" role="button" tabindex="0" aria-label="Open photograph — iPhone 15 ・ 6mm ・ f/1.6" data-hover-label="OPEN"><img src="images/archive/thumb/p003.jpg" alt="iPhone 15 ・ 6mm ・ f/1.6"/></figure>
-          <figure class="sheet__cell" data-frame="1" role="button" tabindex="0" aria-label="Open photograph — iPhone 15 ・ 6mm ・ f/1.6" data-hover-label="OPEN"><img src="images/archive/thumb/p004.jpg" alt="iPhone 15 ・ 6mm ・ f/1.6"/></figure>
-          <figure class="sheet__cell" data-frame="2" role="button" tabindex="0" aria-label="Open photograph — Nikon D5100 ・ 50mm ・ f/9.0" data-hover-label="OPEN"><img src="images/archive/thumb/p005.jpg" alt="Nikon D5100 ・ 50mm ・ f/9.0"/></figure>
-          <figure class="sheet__cell" data-frame="3" role="button" tabindex="0" aria-label="Open photograph — iPhone 15 ・ 6mm ・ f/1.6" data-hover-label="OPEN"><img src="images/archive/thumb/p006.jpg" alt="iPhone 15 ・ 6mm ・ f/1.6"/></figure>
-          <figure class="sheet__cell" data-frame="4" role="button" tabindex="0" aria-label="Open photograph — iPhone 15 ・ 6mm ・ f/1.6" data-hover-label="OPEN"><img src="images/archive/thumb/p007.jpg" alt="iPhone 15 ・ 6mm ・ f/1.6"/></figure>
-          <figure class="sheet__cell" data-frame="5" role="button" tabindex="0" aria-label="Open photograph — iPhone 15 ・ 6mm ・ f/1.6" data-hover-label="OPEN"><img src="images/archive/thumb/p008.jpg" alt="iPhone 15 ・ 6mm ・ f/1.6"/></figure>
-          <figure class="sheet__cell" data-frame="6" role="button" tabindex="0" aria-label="Open photograph — iPhone 15 ・ 6mm ・ f/1.6" data-hover-label="OPEN"><img src="images/archive/thumb/p009.jpg" alt="iPhone 15 ・ 6mm ・ f/1.6"/></figure>
-          <figure class="sheet__cell" data-frame="7" role="button" tabindex="0" aria-label="Open photograph — iPhone 15 ・ 6mm ・ f/1.6" data-hover-label="OPEN"><img src="images/archive/thumb/p010.jpg" alt="iPhone 15 ・ 6mm ・ f/1.6"/></figure>
-          <figure class="sheet__cell" data-frame="8" role="button" tabindex="0" aria-label="Open photograph — iPhone 15 ・ 6mm ・ f/1.6" data-hover-label="OPEN"><img src="images/archive/thumb/p011.jpg" alt="iPhone 15 ・ 6mm ・ f/1.6"/></figure>
-          <figure class="sheet__cell" data-frame="9" role="button" tabindex="0" aria-label="Open photograph — iPhone 15 ・ 6mm ・ f/1.6" data-hover-label="OPEN"><img src="images/archive/thumb/p012.jpg" alt="iPhone 15 ・ 6mm ・ f/1.6"/></figure>
+          <figure class="sheet__cell" data-frame="0" role="button" tabindex="0" aria-label="Open photograph — iPhone 15 · 6mm · f/1.6" data-hover-label="OPEN"><img src="images/archive/thumb/p003.jpg" alt="iPhone 15 · 6mm · f/1.6"/></figure>
+          <figure class="sheet__cell" data-frame="1" role="button" tabindex="0" aria-label="Open photograph — iPhone 15 · 6mm · f/1.6" data-hover-label="OPEN"><img src="images/archive/thumb/p004.jpg" alt="iPhone 15 · 6mm · f/1.6"/></figure>
+          <figure class="sheet__cell" data-frame="2" role="button" tabindex="0" aria-label="Open photograph — Nikon D5100 · 50mm · f/9.0" data-hover-label="OPEN"><img src="images/archive/thumb/p005.jpg" alt="Nikon D5100 · 50mm · f/9.0"/></figure>
+          <figure class="sheet__cell" data-frame="3" role="button" tabindex="0" aria-label="Open photograph — iPhone 15 · 6mm · f/1.6" data-hover-label="OPEN"><img src="images/archive/thumb/p006.jpg" alt="iPhone 15 · 6mm · f/1.6"/></figure>
+          <figure class="sheet__cell" data-frame="4" role="button" tabindex="0" aria-label="Open photograph — iPhone 15 · 6mm · f/1.6" data-hover-label="OPEN"><img src="images/archive/thumb/p007.jpg" alt="iPhone 15 · 6mm · f/1.6"/></figure>
+          <figure class="sheet__cell" data-frame="5" role="button" tabindex="0" aria-label="Open photograph — iPhone 15 · 6mm · f/1.6" data-hover-label="OPEN"><img src="images/archive/thumb/p008.jpg" alt="iPhone 15 · 6mm · f/1.6"/></figure>
+          <figure class="sheet__cell" data-frame="6" role="button" tabindex="0" aria-label="Open photograph — iPhone 15 · 6mm · f/1.6" data-hover-label="OPEN"><img src="images/archive/thumb/p009.jpg" alt="iPhone 15 · 6mm · f/1.6"/></figure>
+          <figure class="sheet__cell" data-frame="7" role="button" tabindex="0" aria-label="Open photograph — iPhone 15 · 6mm · f/1.6" data-hover-label="OPEN"><img src="images/archive/thumb/p010.jpg" alt="iPhone 15 · 6mm · f/1.6"/></figure>
+          <figure class="sheet__cell" data-frame="8" role="button" tabindex="0" aria-label="Open photograph — iPhone 15 · 6mm · f/1.6" data-hover-label="OPEN"><img src="images/archive/thumb/p011.jpg" alt="iPhone 15 · 6mm · f/1.6"/></figure>
+          <figure class="sheet__cell" data-frame="9" role="button" tabindex="0" aria-label="Open photograph — iPhone 15 · 6mm · f/1.6" data-hover-label="OPEN"><img src="images/archive/thumb/p012.jpg" alt="iPhone 15 · 6mm · f/1.6"/></figure>
         
         </div>
-        <div class="sheet__caption mono" id="sheetCaption">CONTACT SHEET — 35MM ・ 2021—2026</div>
       </div>
 
       
@@ -390,44 +398,44 @@
           </div>
           <div class="exhibit__hud">
             <div class="exhibit__top">
-              <div class="exhibit__title mono">Exhibition <i aria-hidden="true"></i> <em id="exMode">SURF</em></div>
-              <div class="exhibit__count mono" aria-live="off"><span>A·</span><span id="exNow">01</span><span class="exhibit__of">/ 60</span></div>
-            </div>
-            <div class="exhibit__tools">
-              <div class="exhibit__settings">
-                <button class="exhibit__btn mono" id="exSettingsBtn" type="button" aria-expanded="false" aria-controls="exSettingsPanel">
-                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><line x1="3" y1="6" x2="17" y2="6"/><line x1="3" y1="14" x2="17" y2="14"/><circle cx="8" cy="6" r="2.2"/><circle cx="13" cy="14" r="2.2"/></svg>
-                  <span>View settings</span>
-                </button>
-                <div class="exhibit__panel" id="exSettingsPanel" role="dialog" aria-label="Surf view settings" data-lenis-prevent hidden>
-                  <fieldset class="exhibit__set exhibit__set--path">
-                    <legend>Path</legend>
-                    <label><input type="radio" name="exPath" value="climb" /><span>Climb</span></label>
-                    <label><input type="radio" name="exPath" value="sweep" checked /><span>Sweep</span></label>
-                    <label><input type="radio" name="exPath" value="orbit" /><span>Orbit</span></label>
-                  </fieldset>
-                  <div class="exhibit__set exhibit__set--blur">
-                    <label class="exhibit__switch"><input type="checkbox" id="exBlurOn" role="switch" checked /><i aria-hidden="true"></i><span>Depth blur</span></label>
-                    <label for="exBlur">Intensity</label><output id="exBlurVal" for="exBlur">0.5</output>
-                    <input type="range" id="exBlur" min="0.1" max="2" step="0.1" value="0.5" />
+              <div class="exhibit__title mono">Exhibition <i aria-hidden="true"></i> <em id="exMode">Surf</em></div>
+              <div class="exhibit__tools">
+                <div class="exhibit__settings">
+                  <button class="exhibit__btn mono" id="exSettingsBtn" type="button" aria-expanded="false" aria-controls="exSettingsPanel">
+                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><line x1="3" y1="6" x2="17" y2="6"/><line x1="3" y1="14" x2="17" y2="14"/><circle cx="8" cy="6" r="2.2"/><circle cx="13" cy="14" r="2.2"/></svg>
+                    <span>View settings</span>
+                  </button>
+                  <div class="exhibit__panel" id="exSettingsPanel" role="dialog" aria-label="Surf view settings" data-lenis-prevent hidden>
+                    <fieldset class="exhibit__set exhibit__set--path">
+                      <legend>Path</legend>
+                      <label><input type="radio" name="exPath" value="climb" /><span>Climb</span></label>
+                      <label><input type="radio" name="exPath" value="sweep" checked /><span>Sweep</span></label>
+                      <label><input type="radio" name="exPath" value="orbit" /><span>Orbit</span></label>
+                    </fieldset>
+                    <div class="exhibit__set exhibit__set--blur">
+                      <label class="exhibit__switch"><input type="checkbox" id="exBlurOn" role="switch" checked /><i aria-hidden="true"></i><span>Depth blur</span></label>
+                      <label for="exBlur">Intensity</label><output id="exBlurVal" for="exBlur">0.5</output>
+                      <input type="range" id="exBlur" min="0.1" max="2" step="0.1" value="0.5" />
+                    </div>
+                    <div class="exhibit__set"><label for="exSpeed">Speed</label><output id="exSpeedVal" for="exSpeed">1.0</output><input type="range" id="exSpeed" min="0" max="2" step="0.1" value="1" /></div>
+                    <div class="exhibit__set"><label for="exHeight">Height</label><output id="exHeightVal" for="exHeight">1.0</output><input type="range" id="exHeight" min="0" max="2" step="0.1" value="1" /></div>
+                    <div class="exhibit__set"><label for="exSlope">Slope</label><output id="exSlopeVal" for="exSlope">1.0</output><input type="range" id="exSlope" min="0" max="2" step="0.1" value="1" /></div>
+                    <div class="exhibit__set"><label for="exTwist">Twist</label><output id="exTwistVal" for="exTwist">1.0</output><input type="range" id="exTwist" min="0" max="2" step="0.1" value="1" /></div>
+                    <div class="exhibit__set"><label for="exDensity">Density</label><output id="exDensityVal" for="exDensity">1.0</output><input type="range" id="exDensity" min="0.5" max="2" step="0.1" value="1" /></div>
+                    <button class="exhibit__reset mono" id="exReset" type="button">Reset</button>
                   </div>
-                  <div class="exhibit__set"><label for="exSpeed">Speed</label><output id="exSpeedVal" for="exSpeed">1.0</output><input type="range" id="exSpeed" min="0" max="2" step="0.1" value="1" /></div>
-                  <div class="exhibit__set"><label for="exHeight">Height</label><output id="exHeightVal" for="exHeight">1.0</output><input type="range" id="exHeight" min="0" max="2" step="0.1" value="1" /></div>
-                  <div class="exhibit__set"><label for="exSlope">Slope</label><output id="exSlopeVal" for="exSlope">1.0</output><input type="range" id="exSlope" min="0" max="2" step="0.1" value="1" /></div>
-                  <div class="exhibit__set"><label for="exTwist">Twist</label><output id="exTwistVal" for="exTwist">1.0</output><input type="range" id="exTwist" min="0" max="2" step="0.1" value="1" /></div>
-                  <div class="exhibit__set"><label for="exDensity">Density</label><output id="exDensityVal" for="exDensity">1.0</output><input type="range" id="exDensity" min="0.5" max="2" step="0.1" value="1" /></div>
-                  <button class="exhibit__reset mono" id="exReset" type="button">Reset</button>
                 </div>
-              </div>
-              <div class="exhibit__zoom mono" aria-label="Zoom">
-                <button id="exZoomOut" type="button" aria-label="Zoom out">−</button>
-                <span id="exZoomVal">100%</span>
-                <button id="exZoomIn" type="button" aria-label="Zoom in">+</button>
+                <div class="exhibit__zoom mono" aria-label="Zoom">
+                  <button id="exZoomOut" type="button" aria-label="Zoom out">−</button>
+                  <span id="exZoomVal">100%</span>
+                  <button id="exZoomIn" type="button" aria-label="Zoom in">+</button>
+                </div>
               </div>
             </div>
             <div class="exhibit__foot">
-              <p class="exhibit__hint mono" id="exHint">SCROLL OR DRAG TO RIDE THE WAVE</p>
+              <p class="exhibit__hint mono" id="exHint">Scroll or drag to ride the wave</p>
               <div class="exhibit__modes" role="group" aria-label="Ways to view the photographs">
+                <i class="exhibit__thumb" aria-hidden="true"></i>
                 <button type="button" data-show="surf" aria-pressed="true"><span class="mono">Surf</span></button>
                 <button type="button" data-show="orbit" aria-pressed="false"><span class="mono">Orbit</span></button>
                 <button type="button" data-show="scatter" aria-pressed="false"><span class="mono">Scatter</span></button>
@@ -441,11 +449,11 @@
   
     <!-- ============ CONTACT ============ -->
     <footer class="contact" id="contact">
-      <div class="about__index mono">04 / Contact</div>
+      <p class="label reveal-label"><span class="label__tag"><span class="label__no">04</span><span class="label__name">Contact</span></span><span class="label__rule" aria-hidden="true"></span><span class="label__of" aria-hidden="true">04 / 04</span></p>
       <h2 class="contact__title">
         <span class="contact__line"><span class="split" data-split>LET'S</span></span>
         <span class="contact__line contact__line--hand"><span class="hand" data-write>create</span></span>
-        <span class="contact__line"><span class="split" data-split>TOGETHER</span></span>
+        <span class="contact__line"><span class="title-run"><span class="split" data-split>TOGETHER</span></span></span>
       </h2>
       <a href="mailto:dhrumilkadchha@gmail.com" class="contact__btn" id="magnetBtn">
         <span class="contact__btn-fill"></span>
@@ -508,7 +516,7 @@
     </button>
     <figure class="lightbox__stage">
       <div class="lightbox__imgwrap"><img id="lightboxImg" src="" alt=""/></div>
-      <figcaption class="lightbox__meta">
+      <figcaption class="lightbox__meta sr-only"><!-- read out, not shown: the viewer shows the photograph alone -->
         <span class="mono" id="lightboxNum">A·-1</span>
         <h3 id="lightboxTitle">—</h3>
         <span class="meta-text" id="lightboxPlace">—</span>
@@ -549,14 +557,14 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
-  <script src="js/phantom-gallery.js?v=1"></script>
+  <script src="js/phantom-gallery.js?v=3"></script>
   <script type="importmap">{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }</script>
-  <script type="module" src="js/main.js?v=46"></script>
-  <script type="module" src="js/nav-logo.js?v=6"></script>
-  <script type="module" src="js/music.js?v=6"></script>
+  <script type="module" src="js/main.js?v=72"></script>
+  <script type="module" src="js/music.js?v=7"></script>
   <script type="module" src="js/islands/handwriting.js?v=7"></script>
-  <script type="module" src="js/islands/nav.js?v=4"></script>
-  <script type="module" src="js/islands/tools.js?v=2"></script>
-  <script type="module" src="js/islands/opening.js?v=2"></script>
+  <script type="module" src="js/islands/nav.js?v=6"></script>
+  <script type="module" src="js/islands/tools.js?v=4"></script>
+  <script type="module" src="js/islands/opening.js?v=4"></script>
+  <script type="module" src="js/islands/trail.js?v=2"></script>
 </body>
 </html>

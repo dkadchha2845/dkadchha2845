@@ -25,7 +25,7 @@
    updated on its scroll event (js/main.js). Nothing here reads the
    layout while scrolling: where the block is comes from ScrollTrigger.
    ============================================================ */
-import { PHOTOS } from "./photos.js?v=1";
+import { PHOTOS } from "./photos.js?v=2";
 
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const FINE = matchMedia("(hover: hover) and (pointer: fine)").matches;
@@ -63,10 +63,10 @@ export function initExhibit({ lenis = null, openPhoto = () => {}, viewerOpen = (
   let view = "surf", live = null, near = false, onScreen = false, holding = false;
 
   /* ---------- shared bits ---------- */
-  const setCount = (i) => { if (i >= 0) nowEl.textContent = PHOTOS[i].num; };
+  const setCount = (i) => { if (i >= 0 && nowEl) nowEl.textContent = PHOTOS[i].num; }; // (the counter is gone from the page; kept for the hover)
   const cursor = (label) => {
     if (!FINE || !cursorEl) return;
-    if (label) { cursorLabel.textContent = label; cursorEl.classList.add("is-label"); }
+    if (label) { cursorLabel.textContent = label.charAt(0) + label.slice(1).toLowerCase(); cursorEl.classList.add("is-label"); } // "View", "Drag": sentence case, like every label
     else cursorEl.classList.remove("is-label");
   };
   const showZoom = (z) => { if (zoomVal) zoomVal.textContent = Math.round(z * 100) + "%"; };
@@ -85,11 +85,11 @@ export function initExhibit({ lenis = null, openPhoto = () => {}, viewerOpen = (
   /* ================= SURF ================= */
   const surfItems = PHOTOS.map((p) => ({ src: p.thumb, alt: `Photograph ${p.num}${p.cap ? ", " + p.cap : ""}`, aspect: p.ratio }));
   let surfModule = null;
-  const loadSurf = () => surfModule ? Promise.resolve(surfModule) : import("./islands/surf.js?v=1").then((m) => (surfModule = m));
+  const loadSurf = () => surfModule ? Promise.resolve(surfModule) : import("./islands/surf.js?v=2").then((m) => (surfModule = m));
   // fetch the wave's code while the page is idle, so arriving at the stage only has to draw it
   addEventListener("load", () => (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => loadSurf().catch(() => {}), { timeout: 4000 }), { once: true });
   const SURF = {
-    label: "SURF", hint: "SCROLL OR DRAG TO RIDE THE WAVE", native: true,
+    label: "Surf", hint: "Scroll or drag to ride the wave", native: true,
     mount(host) {
       const el = document.createElement("div");
       el.className = "exhibit__view exhibit__view--surf";
@@ -136,7 +136,7 @@ export function initExhibit({ lenis = null, openPhoto = () => {}, viewerOpen = (
 
   /* ================= ORBIT ================= */
   const ORBIT = {
-    label: "ORBIT", hint: "SCROLL OR DRAG TO TURN · PINCH TO SEE IT ALL", zoom: true,
+    label: "Orbit", hint: "Scroll or drag to turn · pinch to see it all", zoom: true,
     mount(host) {
       const el = document.createElement("div");
       el.className = "exhibit__view exhibit__view--orbit";
@@ -291,7 +291,7 @@ export function initExhibit({ lenis = null, openPhoto = () => {}, viewerOpen = (
 
   /* ================= SCATTER ================= */
   const SCATTER = {
-    label: "SCATTER", hint: "SCROLL OR DRAG · HOLD TO ZOOM OUT · CLICK TO OPEN", zoom: true,
+    label: "Scatter", hint: "Scroll or drag · hold to zoom out · click to open", zoom: true,
     mount(host) {
       const el = document.createElement("div");
       el.className = "exhibit__view exhibit__view--scatter";
@@ -327,13 +327,37 @@ export function initExhibit({ lenis = null, openPhoto = () => {}, viewerOpen = (
 
   const VIEWS = { surf: SURF, orbit: ORBIT, scatter: SCATTER };
 
-  /* ---------- switching views: the old one fades into a blur, the new one comes out of it ---------- */
+  /* ---------- switching views, in three beats (after the archive at tirthjivani.in):
+     the photographs on show dim and blur away; the pill slides to the new choice, stretching as it goes;
+     then the new view's photographs come in one after another, left to right, each sharpening out of a blur ---------- */
+  const PICS = ".surf-wave-card img, .orbit__item, .pg-thumb";
+  const MOVED = ".orbit__item"; // placed by their view's own transform: only their light and focus are animated here
+  function arrive(el) {
+    el.style.opacity = "0"; // until its photographs are found and held back, so none shows early
+    let tries = 0;
+    const go = () => {
+      if (!el.isConnected) return;
+      const vw = innerWidth, vh = innerHeight;
+      const pics = [...el.querySelectorAll(PICS)].map((p) => [p, p.getBoundingClientRect()]).filter(([, r]) => r.width > 2 && r.right > 0 && r.left < vw && r.bottom > 0 && r.top < vh);
+      if (!pics.length && tries++ < 30) { requestAnimationFrame(go); return; } // the wave lays its cards out a moment after it mounts
+      pics.sort((a, b) => a[1].left - b[1].left);
+      pics.forEach(([p], k) => p.animate(
+        p.matches(MOVED)
+          ? [{ opacity: 0, filter: "blur(16px)" }, { opacity: 1, filter: "blur(0px)" }]
+          : [{ opacity: 0, filter: "blur(16px)", transform: "scale(0.9)" }, { opacity: 1, filter: "blur(0px)", transform: "scale(1)" }],
+        { duration: 720, delay: Math.min(k * 42, 820), easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "backwards" }
+      ));
+      el.style.opacity = "";
+    };
+    requestAnimationFrame(go);
+    setTimeout(() => { el.style.opacity = ""; }, 900); // on the wall clock too
+  }
   function mountView(animate) {
     const v = VIEWS[view];
     live = v.mount(box);
     if (!live) return;
     root.dataset.view = view;
-    if (animate && !REDUCED) gsap.fromTo(live.el, { opacity: 0, scale: 1.05, filter: "blur(14px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.8, ease: "expo.out", clearProps: "filter,transform" });
+    if (animate && !REDUCED) arrive(live.el);
   }
   function dropView(animate) {
     const old = live;
@@ -341,27 +365,50 @@ export function initExhibit({ lenis = null, openPhoto = () => {}, viewerOpen = (
     if (!old) return;
     if (!animate || REDUCED) { old.unmount(); return; }
     old.el.style.pointerEvents = "none";
-    gsap.to(old.el, { opacity: 0, scale: 0.96, filter: "blur(14px)", duration: 0.42, ease: "power2.in" });
-    setTimeout(() => old.unmount(), 460); // on the wall clock, never only on a tween's end
+    gsap.to(old.el, { opacity: 0, scale: 0.97, filter: "blur(16px)", duration: 0.36, ease: "power2.in" });
+    setTimeout(() => old.unmount(), 400); // on the wall clock, never only on a tween's end
   }
+  // the pill behind the chosen view: it stretches over both, then lets go of the old one
+  const thumb = root.querySelector(".exhibit__thumb");
+  const placeThumb = (animate) => {
+    const b = pills.find((p) => p.dataset.show === view);
+    if (!thumb || !b || !b.offsetWidth) return;
+    const x = b.offsetLeft, w = b.offsetWidth;
+    gsap.killTweensOf(thumb);
+    if (!animate || REDUCED) { gsap.set(thumb, { x, width: w }); return; }
+    const from = gsap.getProperty(thumb, "x"), fw = parseFloat(thumb.style.width) || w;
+    gsap.timeline()
+      .to(thumb, { x: Math.min(from, x), width: Math.max(from + fw, x + w) - Math.min(from, x), duration: 0.2, ease: "power2.out" })
+      .to(thumb, { x, width: w, duration: 0.55, ease: "expo.out" });
+  };
+  placeThumb(false);
+  if (document.fonts) document.fonts.ready.then(() => placeThumb(false));
+  addEventListener("resize", () => placeThumb(false));
+  let pending = 0;
   function show(next) {
     if (!VIEWS[next] || next === view) return;
     dropView(true);
     view = next;
     pills.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.show === view)));
+    placeThumb(true);
     modeEl.textContent = VIEWS[view].label;
     hintEl.textContent = VIEWS[view].hint;
+    if (!REDUCED) gsap.fromTo([modeEl, hintEl], { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out", clearProps: "transform" });
     root.dataset.view = view;
     closeSettings();
-    if (near) mountView(true);
+    clearTimeout(pending);
+    if (near) pending = setTimeout(() => { if (near && !live) mountView(true); }, REDUCED ? 0 : 320); // after the old one has gone
   }
   pills.forEach((b) => b.addEventListener("click", () => show(b.dataset.show)));
 
   /* ---------- only while near: a view costs nothing when the stage is far away ---------- */
   // ScrollTrigger, not an IntersectionObserver: it checks again whenever the layout settles (pins above, a reload half way down)
   let dropTimer = 0;
+  let warm = false; // every view shows the same sixty small photographs: fetch them all once, quietly, as the stage comes near
+  const warmUp = () => { if (warm) return; warm = true; (window.requestIdleCallback || ((f) => setTimeout(f, 200)))(() => PHOTOS.forEach((p) => { const im = new Image(); im.decoding = "async"; im.src = p.thumb; })); };
   const setNear = (on) => {
     near = on;
+    if (near) warmUp();
     clearTimeout(dropTimer);
     if (near && !live) mountView(false);
     else if (!near && live) dropTimer = setTimeout(() => { if (!near) dropView(false); }, 1200);

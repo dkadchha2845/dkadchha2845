@@ -5,12 +5,14 @@
    draggable film-reel archive + lightbox.
    ============================================================ */
 import { createGlassCarousel, webglAvailable } from "./glass-carousel.js?v=5";
-import { runBoot } from "./boot.js?v=19";
+import { runBoot } from "./boot.js?v=23";
+import { initWobble } from "./wobble.js?v=6";
 import { initFlow } from "./flow.js?v=3";
-import { initAbout } from "./about.js?v=12";
+import { initAbout } from "./about.js?v=17";
 import { initTheme, getTheme } from "./theme.js?v=9";
-import { PHOTOS } from "./photos.js?v=1";
-import { initExhibit } from "./exhibit.js?v=1";
+import { initCursor, initBurst } from "./cursor.js?v=1";
+import { PHOTOS } from "./photos.js?v=2";
+import { initExhibit } from "./exhibit.js?v=8";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -63,34 +65,41 @@ function fitFontSize(containerEl, inners, getAvail, min, max) {
   containerEl.style.fontSize = clamp(size, min, max) + "px";
 }
 
+/* The name fills the width. Two lines where the words can still do that within the first screen (tall,
+   narrow screens); otherwise one line, so the two words stand together with no gap between them (the display
+   face is narrow: on a wide screen two lines across the width would be taller than the screen). */
 function fitHero() {
   const title = document.querySelector(".hero__title");
   if (!title) return;
-  const lines = [...title.querySelectorAll(".hero__line")];
-  const inners = lines.map((l) => l.firstElementChild || l);
-  fitFontSize(title, inners, (inner) => {
-    const line = inner.closest(".hero__line");
-    const padL = parseFloat(getComputedStyle(line).paddingLeft) || 0;
-    return title.clientWidth - padL;
-  }, 30, 400);
-  // the hero and the marquee share the first screen: what does not fit in height comes off the title
-  const strip = document.querySelector(".marquee"), room = window.innerHeight - (strip ? strip.offsetHeight : 0);
+  const inners = [...title.querySelectorAll(".hero__line")].map((l) => l.firstElementChild || l);
+  const content = title.closest(".hero__content"), room = window.innerHeight; // the hero is the whole first screen
   const roles = document.querySelector(".hero__eyebrow .hand"); // one role at a time, so one line, whatever the plain list would take
-  if (roles && !REDUCED) roles.style.whiteSpace = "nowrap";
-  const over = title.closest(".hero__content").offsetHeight - room, tall = title.offsetHeight;
-  if (roles) roles.style.whiteSpace = "";
-  if (over > 0) title.style.fontSize = Math.max(30, parseFloat(title.style.fontSize) * Math.max(0.4, (tall - over) / tall)) + "px";
+  const fill = (one) => {
+    title.classList.toggle("is-one", one);
+    title.style.fontSize = "100px";
+    const r = inners.map((i) => i.getBoundingClientRect()), avail = title.clientWidth;
+    const wide = one ? r[r.length - 1].right - r[0].left : Math.max(...r.map((b) => b.width)); // one line: both words and the space
+    const full = (100 * avail) / wide, fit = clamp(full, 30, 400); // full: the size at which the words fill the width
+    title.style.fontSize = fit + "px";
+    if (roles && !REDUCED) roles.style.whiteSpace = "nowrap";
+    const over = content.offsetHeight - room, tall = title.offsetHeight;
+    if (roles) roles.style.whiteSpace = "";
+    const size = over > 0 ? Math.max(30, fit * Math.max(0.15, (tall - over) / tall)) : fit; // what does not fit in height comes off the name
+    title.style.fontSize = size + "px";
+    return size / full; // 1: the words fill the width
+  };
+  if (fill(false) < 0.86) fill(true);
 }
 
 function fitHeadlines() {
   fitHero();
   document.querySelectorAll(".section-title").forEach((t) => {
-    const inner = t.querySelector(".split") || t;
+    const inner = t.querySelector(".title-run") || t.querySelector(".split") || t;
     fitFontSize(t, [inner], () => t.clientWidth, 40, 180);
   });
   const contact = document.querySelector(".contact__title");
   if (contact) {
-    const inners = [...contact.querySelectorAll(".split, .contact__line--hand .hand")];
+    const inners = [...contact.querySelectorAll(".contact__line > .split, .contact__line > .title-run, .contact__line--hand .hand")];
     if (inners.length) fitFontSize(contact, inners, () => contact.clientWidth, 32, 130);
   }
 }
@@ -168,6 +177,9 @@ function finishIntro() {
   setTimeout(revealHeroFinal, 700); // wall clock
   if (lenis) lenis.start();
   ScrollTrigger.refresh();
+  document.querySelector(".hero")?.classList.add("is-live"); // the title's lines stop clipping, so a wobbling letter is never cut
+  initWobble(document.querySelector(".hero__title"), { reduced: REDUCED });
+  initWobble(document.getElementById("headerLogo"), { reduced: REDUCED }); // the DK in the nav plays the same way
   initFlow({ reduced: REDUCED, sections: ["about", "work", "archive", "contact"].map((id) => document.getElementById(id)).filter(Boolean) });
 }
 
@@ -287,6 +299,7 @@ function buildScrollReveals() {
   });
 
   document.querySelectorAll(".section-title").forEach((el) => {
+    if (el.closest("#work")) return; // Work is simply there (see the carousel's entry: false)
     gsap.from(el.querySelectorAll(".char"), {
       yPercent: 120, rotate: 5, duration: 1.2, ease: EASE, stagger: 0.04,
       scrollTrigger: { trigger: el, start: "top 85%" },
@@ -381,7 +394,7 @@ function buildScrollReveals() {
     lens: { whiteGlow: 0.02, blueRing: 1.4, rimLine: 0.7 },
     autoplay: 110,
     reduced: REDUCED,
-    entry: true,
+    entry: false, // no entrance: the row is simply there; the blur between the sections (js/flow.js) is the only transition
     onActiveChange(i) { active = i; showTitle(i); announce(i, false); },
     onEntryDone(done) { if (done) nameIt(); },
     onFocusChange(open, i) {
@@ -398,7 +411,7 @@ function buildScrollReveals() {
     },
     onHover(state) {
       if (!cursor || !cursorLabel) return;
-      if (state) { cursorLabel.textContent = state === "open" ? "OPEN" : "VIEW"; cursor.classList.add("is-label"); }
+      if (state) { cursorLabel.textContent = state === "open" ? "Open" : "View"; cursor.classList.add("is-label"); }
       else cursor.classList.remove("is-label");
     },
     onOpen: openCase,
@@ -407,7 +420,6 @@ function buildScrollReveals() {
   window.__glass = engine;
   window.addEventListener("dk:theme", () => engine.setTheme({ light: getTheme() === "light", background: getTheme() === "light" ? "#ffffff" : "#080808" }));
   showTitle(0);
-  if (REDUCED) nameIt(); // no entrance to wait for
 
   openBtn.addEventListener("click", () => openCase(engine.focusedIndex()));
   closeBtn.addEventListener("click", () => engine.closeFocus());
@@ -433,7 +445,7 @@ function buildScrollReveals() {
     const r = stage.getBoundingClientRect();
     const vh = window.innerHeight;
     const shown = Math.min(r.bottom, vh) - Math.max(r.top, 0);
-    if (!played && shown > r.height * 0.35) { played = true; engine.playEntry(); }
+    if (!played && shown > r.height * 0.35) { played = true; nameIt(); } // no entrance (entry: false): the pen writes the name as the row comes on screen
     if (engine.isFocused() && (r.bottom < 0 || r.top > vh)) engine.closeFocus();
   };
   window.addEventListener("scroll", check, { passive: true });
@@ -481,7 +493,6 @@ mm.add("(max-width: 900px)", () => {
   /* Function-based FROM values: re-evaluated on every ScrollTrigger refresh
      (resize, font swap, pin recalc), so the scatter can never go stale or
      collapse mid-scroll — this was the source of the janky assemble. */
-  gsap.set("#sheetCaption", { opacity: 0, y: 20 });
   gsap.timeline({
     scrollTrigger: { trigger: "#sheet", start: "top top", end: "+=140%", pin: true, scrub: 0.8, invalidateOnRefresh: true },
   })
@@ -496,7 +507,6 @@ mm.add("(max-width: 900px)", () => {
       ease: "power2.out", duration: 1,
       stagger: { each: 0.05, from: "random" },
     })
-    .to("#sheetCaption", { opacity: 1, y: 0, duration: 0.3 }, ">-0.15");
 })();
 
 /* ------------------------------------------------------------
@@ -675,7 +685,8 @@ const lightbox = (function initLightbox() {
      width:auto/height:auto + max-height on the <img> does NOT respect the
      wrap's actual flex-shrunk box — only its own max-height/max-width. */
   function fitLightboxImage(natR) {
-    const metaH = ((lb.querySelector(".lightbox__meta") || {}).offsetHeight || 90) + ((lb.querySelector(".lightbox__strip") || {}).offsetHeight || 0);
+    const meta = lb.querySelector(".lightbox__meta:not(.sr-only)"), strip = lb.querySelector(".lightbox__strip");
+    const metaH = (meta ? meta.offsetHeight : 0) + (strip ? strip.offsetHeight : 0);
     const lbCS = getComputedStyle(lb);
     const padY = (parseFloat(lbCS.paddingTop) || 0) + (parseFloat(lbCS.paddingBottom) || 0);
     const gapH = parseFloat(getComputedStyle(stage).rowGap) || 20;
@@ -963,27 +974,11 @@ const PROJECT_ORDER = ["blends-website", "traffic-ai", "meteor-madness", "blends
 })();
 
 /* ------------------------------------------------------------
-   Custom cursor + magnetic button
+   The cursor (js/cursor.js: the dot, its badges, the burst on a click) + magnetic button
 ------------------------------------------------------------ */
+initBurst({ reduced: REDUCED });
 if (!TOUCH) {
-  const cursor = document.getElementById("cursor");
-  const label = document.getElementById("cursorLabel");
-  if (cursor) {
-    const c = { x: -100, y: -100, tx: -100, ty: -100 };
-    window.addEventListener("mousemove", (e) => { c.tx = e.clientX; c.ty = e.clientY; });
-    gsap.ticker.add(() => {
-      c.x += (c.tx - c.x) * 0.22; c.y += (c.ty - c.y) * 0.22;
-      cursor.style.transform = `translate3d(${c.x}px,${c.y}px,0)`;
-    });
-    const bind = (root) => {
-      root.querySelectorAll("[data-hover-label]").forEach((el) => {
-        el.addEventListener("mouseenter", () => { label.textContent = el.dataset.hoverLabel; cursor.classList.add("is-label"); });
-        el.addEventListener("mouseleave", () => cursor.classList.remove("is-label"));
-      });
-    };
-    bind(document);
-    window.__bindHover = bind; // rebind for content injected later (case study)
-  }
+  initCursor();
 
   const btn = document.getElementById("magnetBtn");
   if (btn) {
@@ -1110,24 +1105,42 @@ if (!TOUCH) {
 })();
 
 /* ------------------------------------------------------------
+   Section labels: the pill rises, the rule draws across, once
+------------------------------------------------------------ */
+(function labels() {
+  const els = document.querySelectorAll(".reveal-label");
+  if (!("IntersectionObserver" in window)) { els.forEach((e) => e.classList.add("is-in")); return; }
+  const io = new IntersectionObserver((list) => list.forEach((en) => {
+    if (en.isIntersecting) { en.target.classList.add("is-in"); io.unobserve(en.target); }
+  }), { rootMargin: "0px 0px -12% 0px" });
+  els.forEach((e) => io.observe(e));
+  setTimeout(() => els.forEach((e) => { if (e.getBoundingClientRect().top < innerHeight) e.classList.add("is-in"); }), 4000); // failsafe
+})();
+
+/* ------------------------------------------------------------
    IST clock
 ------------------------------------------------------------ */
 (function clock() {
   const els = [document.getElementById("clock"), document.getElementById("menuClock"), document.getElementById("clockGrid")].filter(Boolean);
-  const headerClock = document.getElementById("headerClock");
+  const headerClock = document.getElementById("heroClock");
   if (!els.length && !headerClock) return;
   const fmt = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", second: "2-digit" });
-  const headerFmt = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Asia/Kolkata", day: "2-digit", month: "short", year: "numeric",
-    hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true,
-  });
+  // in the pill at the foot of the hero (seconds in red): "21 Dec · 8:29:07 pm", each figure in its own box so the seconds do not jitter
+  const headerParts = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", second: "2-digit", hour12: true });
+  const figs = (n) => n.replace(/\d/g, '<span class="d">$&</span>');
+  const headerHTML = (d) => {
+    const p = Object.fromEntries(headerParts.formatToParts(d).map((x) => [x.type, x.value]));
+    return `<span><span class="clock__date">${p.day} ${p.month} · </span><span class="clock__time">${figs(`${p.hour}:${p.minute}:`)}<span class="clock__s">${figs(p.second)}</span><span class="clock__ampm"> ${(p.dayPeriod || "").toLowerCase()}</span></span></span>`;
+  };
   const update = () => {
     const now = new Date();
     const t = `${fmt.format(now)} IST`;
     els.forEach((e) => (e.textContent = t));
-    if (headerClock) headerClock.textContent = headerFmt.format(now);
+    if (headerClock) headerClock.innerHTML = headerHTML(now);
   };
-  update(); setInterval(update, 1000);
+  // on the turn of each second, so a second is never skipped or shown twice
+  const tick = () => { update(); setTimeout(tick, 1010 - (Date.now() % 1000)); };
+  tick();
 })();
 
 /* ------------------------------------------------------------

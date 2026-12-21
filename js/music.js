@@ -1,7 +1,10 @@
 /* ============================================================
    Music. The list is data/music.json: title, artist, src, and an
-   optional link (the arrow on the card). Nothing is downloaded
-   until someone presses play, and it never starts by itself.
+   optional link (the arrow on the card). It is on by default:
+   browsers let a page make sound only after the visitor's first
+   click, tap or key press, so it waits, showing "on", and starts on
+   that first press (unless that press is the one turning it off).
+   Turning it off is remembered. Nothing is downloaded until it starts.
 
      #soundToggle   the speaker in the nav: music on / off
      #player        the round grille in the corner; opens into the card
@@ -25,9 +28,9 @@ export const audio = (window.dkAudio = { on: false, bass: 0, mid: 0, high: 0 });
 
   const player = new Audio();
   player.preload = "none";
-  let tracks = [], now = 0, level = 0.7, want = false, ctx = null, gain = null, meter = null, freq = null, raf = 0, seeking = false, stopping = 0;
-  try { const s = JSON.parse(localStorage.getItem(KEY)) || {}; if (s.volume >= 0 && s.volume <= 1) level = s.volume; now = s.track | 0; } catch (e) {}
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ track: now, volume: level })); } catch (e) {} };
+  let tracks = [], now = 0, level = 0.7, want = false, auto = true, ctx = null, gain = null, meter = null, freq = null, raf = 0, seeking = false, stopping = 0;
+  try { const s = JSON.parse(localStorage.getItem(KEY)) || {}; if (s.volume >= 0 && s.volume <= 1) level = s.volume; now = s.track | 0; auto = s.on !== false; } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ track: now, volume: level, on: auto })); } catch (e) {} };
 
   /* ---- the sound ---- */
   function wire() { // on the first press: browsers only allow sound after one
@@ -61,15 +64,22 @@ export const audio = (window.dkAudio = { on: false, bass: 0, mid: 0, high: 0 });
   async function start() {
     if (!tracks.length) return;
     clearTimeout(stopping);
-    want = true; note.textContent = ""; state(); wire();
+    want = true; note.textContent = ""; state(); disarm();
+    if (!auto) { auto = true; save(); }
+    wire();
     const src = new URL(tracks[now].src, location.href).href;
     if (player.src !== src) player.src = src;
     if (!raf) raf = requestAnimationFrame(tick);
     try { if (ctx && ctx.state === "suspended") await ctx.resume(); await player.play(); fade(loud(), 0.7); }
-    catch (e) { if (e && e.name === "AbortError") return; want = false; state(); note.textContent = "This track could not be played."; }
+    catch (e) {
+      if (e && e.name === "AbortError") return;
+      if (e && e.name === "NotAllowedError") { arm(); return; } // the browser wants a press first: still on, still waiting
+      want = false; state(); note.textContent = "This track could not be played.";
+    }
   }
   function stop() {
-    want = false; state(); fade(0, 0.35);
+    want = false; state(); fade(0, 0.35); disarm();
+    if (auto) { auto = false; save(); }
     stopping = setTimeout(() => player.pause(), 380);
   }
   function pick(i, go = want) {
@@ -85,6 +95,18 @@ export const audio = (window.dkAudio = { on: false, bass: 0, mid: 0, high: 0 });
     const p = (player.currentTime / player.duration) * 100;
     seek.value = p; seek.style.setProperty("--p", p + "%");
   });
+
+  /* ---- on by default: the first press that the browser counts starts it ---- */
+  const PRESSES = ["pointerdown", "pointerup", "keydown", "click"];
+  let waiting = false;
+  function arm() { if (!waiting) { waiting = true; PRESSES.forEach((t) => addEventListener(t, first, true)); } }
+  function disarm() { if (waiting) { waiting = false; PRESSES.forEach((t) => removeEventListener(t, first, true)); } }
+  function first(e) {
+    if (navigator.userActivation && !navigator.userActivation.isActive) return; // a scroll, a touch that is not a tap yet, Esc
+    disarm();
+    if (!want || (e.target.closest && e.target.closest("#soundToggle, #trackPlay"))) return; // this press turns it off
+    start();
+  }
 
   /* ---- what it looks like ---- */
   const band = (lo, hi) => { let s = 0; const n = freq.length / (ctx.sampleRate / 2), a = Math.floor(lo * n), b = Math.max(a + 1, Math.ceil(hi * n)); for (let i = a; i < b; i++) s += freq[i]; return s / (b - a) / 255; };
@@ -139,7 +161,9 @@ export const audio = (window.dkAudio = { on: false, bass: 0, mid: 0, high: 0 });
       b.append(n, s); b.addEventListener("click", () => (i === now ? flip() : pick(i, true)));
       li.appendChild(b); list.appendChild(li);
     });
-    show(); state();
+    show();
+    if (auto) { want = true; arm(); } // on, waiting for the first press
+    state();
     document.documentElement.classList.add("has-music");
   }).catch(() => {});
 })();
