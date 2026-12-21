@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dhrumil Kadchha — film</title>
+<!-- The film, drawn frame by frame on one canvas. tools/film/render.mjs calls window.renderFrame(t)
+     for every frame and captures it; open this page in a browser and press Space to watch it live. -->
+<style>
+  @font-face { font-family: "CS Bridger Mix L"; src: url("../../fonts/bridger/CSBridgerMixL.woff2") format("woff2"); unicode-range: U+004C; }
+  @font-face { font-family: "CS Bridger Mix"; src: url("../../fonts/bridger/CSBridgerMixDemo.woff2") format("woff2"); }
+  @font-face { font-family: "Urbanist"; src: url("../../fonts/urbanist/Urbanist-Variable.woff2") format("woff2"); font-weight: 100 900; }
+  @font-face { font-family: "Shadows Into Light"; src: url("../../fonts/shadows-into-light/ShadowsIntoLight.ttf") format("truetype"); }
+  html, body { margin: 0; background: #000; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: auto; max-height: 100vh; object-fit: contain; }
+</style>
+</head>
+<body>
+<canvas id="film" width="1920" height="1080"></canvas>
+<script src="film.js"></script>
+</body>
+</html>

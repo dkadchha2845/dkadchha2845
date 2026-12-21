@@ -5,3 +5,10 @@ tools/readme/preview.html
 .venv/
 tools/readme/fonts/
 node_modules/
+# the film (tools/film): the rendered video is too big for GitHub, and the resized photos come from prep.py;
+# the screenshots of the live sites can't be regenerated, so they stay
+tools/film/out/
+tools/film/assets/*
+!tools/film/assets/site-*.jpg
+!tools/film/assets/tr-*.jpg
+!tools/film/assets/ae-*.jpg
