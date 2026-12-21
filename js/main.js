@@ -241,18 +241,24 @@ initType();
 })();
 
 /* ------------------------------------------------------------
-   Marquee — direction & speed react to scroll velocity
+   Marquee — direction & speed react to scroll velocity. While the
+   pointer is on it the words ease to a stop, and they move on when
+   it leaves.
 ------------------------------------------------------------ */
 (function initMarquee() {
   const track = document.getElementById("marqueeTrack");
   if (!track) return;
+  const strip = track.parentElement;
   const half = () => track.scrollWidth / 2;
-  let x = 0, dir = 1;
+  let x = 0, dir = 1, go = 1, want = 1;
+  strip.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") want = 0; });
+  strip.addEventListener("pointerleave", () => { want = 1; });
   gsap.ticker.add((time, dt) => {
     if (REDUCED) return;
+    go += (want - go) * Math.min(1, dt / 140); // about half a second to stop or to get going
     const v = lenis ? lenis.velocity : 0;
     if (Math.abs(v) > 0.5) dir = v > 0 ? 1 : -1;
-    const speed = 70 + Math.min(Math.abs(v) * 8, 380);
+    const speed = (70 + Math.min(Math.abs(v) * 8, 380)) * go;
     x -= dir * speed * (dt / 1000);
     const h = half();
     if (h > 0) { if (x <= -h) x += h; if (x > 0) x -= h; }

@@ -50,7 +50,7 @@
   --font-mono: "Space Mono", ui-monospace, "SFMono-Regular", monospace;
   --pad: clamp(20px, 4vw, 64px);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --strip: clamp(58px, 5.4vw, 88px); /* the moving line of words that closes the first screen */
+  --strip: clamp(46px, 4vw, 64px); /* the moving line of words that closes the first screen */
   --foot: clamp(28px, 4vh, 56px); /* what stands at the foot of the screen stands on this line */
   --tap: 44px; /* minimum touch target (Fitts's law / WCAG 2.5.5) */
 }
@@ -472,17 +472,34 @@ body:has(a:hover, button:hover) .cursor__dot { transform: scale(0); } /* links a
   .hero__desc .hand { margin: 0; }
 }
 
-/* ---------- Marquee ---------- */
-.marquee { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); overflow: hidden; display: flex; align-items: center; box-sizing: border-box; height: var(--strip); }
-.marquee__track { display: flex; width: max-content; will-change: transform; }
-.marquee__group { display: flex; align-items: center; gap: 36px; padding-right: 36px; white-space: nowrap; }
-.marquee__group span {
-  font-family: var(--font-display); font-weight: 600;
-  font-size: clamp(18px, 2.6vw, 34px);
-  text-transform: uppercase; letter-spacing: 0.02em;
+/* ---------- Marquee ----------
+   The words in their two fonts, one after another, fading out at both edges. js/main.js moves
+   them with the scroll speed and stops them while the pointer is on them. They sit greyed out,
+   the same colours with less light, and the word under the pointer comes up to full colour. */
+.marquee {
+  --marq-ink: #7a7a7a; --marq-hand: #9c2f2c;
+  --marq-ink: color-mix(in srgb, var(--ink) 48%, var(--bg));
+  --marq-hand: color-mix(in srgb, var(--accent-t) 60%, var(--bg));
+  overflow: hidden; display: flex; align-items: center; box-sizing: border-box; height: var(--strip);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
 }
-.marquee__group .is-hand { font-family: var(--font-hand); font-weight: 400; font-size: clamp(25px, 3.5vw, 46px); line-height: 1; letter-spacing: 0; text-transform: none; color: var(--accent-t); }
-.marquee__group em { color: var(--accent-t); font-style: normal; font-size: 18px; }
+.marquee__track { display: flex; width: max-content; will-change: transform; }
+.marquee__group { display: flex; align-items: center; white-space: nowrap; }
+.marquee__group span {
+  padding: 0 clamp(16px, 2.2vw, 32px);
+  font-family: var(--font-display); font-weight: 600;
+  font-size: clamp(13px, 1.5vw, 21px);
+  text-transform: uppercase; letter-spacing: 0.04em;
+  color: var(--marq-ink); transition: color 0.35s var(--ease);
+}
+.marquee__group .is-hand { font-family: var(--font-hand); font-weight: 400; font-size: clamp(18px, 2.1vw, 29px); line-height: 1; letter-spacing: 0; text-transform: none; color: var(--marq-hand); }
+@media (hover: hover) and (pointer: fine) {
+  .marquee__group span:hover { color: var(--ink); }
+  .marquee__group .is-hand:hover { color: var(--accent-t); }
+}
+/* on white, red with less light would turn pink: grey it toward mid-grey instead */
+[data-theme="light"] .marquee { --marq-hand: color-mix(in srgb, var(--accent-t) 62%, #8a8a8a); }
 
 /* ---------- About ---------- */
 .about { padding: clamp(110px, 20vh, 200px) 0 clamp(90px, 16vh, 180px); }
