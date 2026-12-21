@@ -1,0 +1,1 @@
+import{b as t,c as a}from"./chunk-GJJNLUVK.js";import{P as o}from"./chunk-V34YKDWZ.js";import"./chunk-EK7ODJWE.js";var d={create(r,e){!r.projection&&(e.drag||e.dragControls)&&o(r,r.current||void 0)}},i=Object.assign({},a,{drag:{Feature:t,ProjectionNode:d}});export{i as dragMeasure};
