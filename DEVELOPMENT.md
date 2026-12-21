@@ -68,8 +68,8 @@ caches — hard-refresh (⌘⇧R) after edits.
 - **Tools:** `components/ui/icon-folder.tsx` (React) drawn by `src/islands/tools.tsx`. Which tools and
   folders there are is the list `#toolFolders` in `index.html`; the logos are in
   `src/islands/tool-icons.tsx`. Run `npm run islands` after changing the logos.
-- **Theme:** the site opens in light. Whoever picks dark gets dark again next time (`js/theme.js` and the
-  small script in `<head>`). The photo archive page is always dark.
+- **Theme:** the site opens in dark. Whoever picks light gets light again next time (`js/theme.js` and the
+  small script in `<head>`).
 - **First screen:** the hero plus the marquee are exactly one window high (`--strip` is the marquee's
   height). `fitHero()` makes the title as big as the width and the height allow.
 - **Hero background:** ASCII characters falling like the Matrix: `GradientASCII` from React Bits

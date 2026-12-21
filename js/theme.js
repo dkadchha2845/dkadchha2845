@@ -1,5 +1,5 @@
 /* ============================================================
-   Theme: the site opens in light; dark is there for whoever picks it.
+   Theme: the site opens in dark; light is there for whoever picks it.
    The choice is saved and applied before first paint by the inline
    script in <head>. Switching lets the new
    theme out of the sun / moon button in flat square cells: the page
@@ -9,7 +9,7 @@
    or a browser without view transitions: at once.)
    Announces "dk:theme" so canvases can recolour.
    ============================================================ */
-const KEY = "dk-theme-2"; // also in <head>. "dk-theme" was saved while dark was the start: not read any more
+const KEY = "dk-theme-3"; // also in <head>. "dk-theme" and "dk-theme-2" were saved under earlier starts: not read any more
 const META = { dark: "#080808", light: "#ffffff" };
 const SPREAD = 1050;
 
