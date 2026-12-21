@@ -1,9 +1,9 @@
 # Dhrumil Kadchha — Portfolio
 
 Single-page portfolio for a UI/UX & product designer and photographer. Black, white and
-signal red (`#e52525`) in two themes ("Lights" switch, `js/theme.js`), cinematic GSAP motion, a WebGL particle-wave hero,
-real project case studies, and a photography archive (contact sheet + draggable
-film reel) built from real photos with real EXIF.
+signal red (`#e52525`) in two themes ("Lights" switch, `js/theme.js`), cinematic GSAP motion, a falling-ASCII hero,
+real project case studies, and a photography archive (a contact sheet and an exhibition of all
+sixty photos in three views, inside the page) built from real photos with real EXIF.
 
 **Stack:** vanilla HTML / CSS / JS (no build step on deploy) · GSAP + ScrollTrigger · Lenis smooth
 scroll · Three.js — all via CDN.
@@ -110,8 +110,27 @@ caches — hard-refresh (⌘⇧R) after edits.
 Drop photos into `images/archive/` and run `python3 tools/build-archive.py`
 (uses Pillow if present; falls back to `sips`). It extracts EXIF, measures
 dimensions, writes grid thumbnails + blur placeholders, and regenerates
-`data/archive.json`. The contact-sheet and film-reel markup in `index.html`
+`data/archive.json`. The contact-sheet markup in `index.html`
 is generated from that catalogue (see git-less backups before regenerating).
+`js/photos.js` is the list the exhibition and the photo viewer use (file, shape,
+caption, year); add a row there for a new photo.
+
+**The exhibition** (`#exhibit`, `js/exhibit.js`) is part of the home page; the
+old `/archive` address only sends you to `/#exhibit`. A tall block holds a
+screen-high stage (sticky) while the scroll moves the photos, in three views:
+
+- **Surf:** `surf-wave` (npm, by Tirth Jivani, MIT) through `src/islands/surf.tsx`,
+  loaded in idle time after the page. View settings (path, depth blur and its
+  intensity, speed, height, slope, twist, density) are saved per viewer under
+  `dk-surf`; it starts on the sweep path with the blur on at 0.5. A real wheel over
+  the wave rides it by itself; any other scroll is handed to it as wheel events
+  that stop at the view, so Lenis never sees them.
+- **Orbit:** a wheel of all sixty; drag, pinch, ctrl + wheel, +/- or a double click.
+- **Scatter:** `js/phantom-gallery.js` with `pageScroll: true`, so an up-and-down
+  wheel stays the page's and the page scroll pans the grid.
+
+A view only exists while the stage is near the screen. A click opens the photo
+viewer, which has all sixty and a strip of them.
 
 ## Motion / interaction map (`js/main.js`)
 
@@ -123,8 +142,8 @@ is generated from that catalogue (see git-less backups before regenerating).
 | WebGL hero | falling ASCII characters (GradientASCII with rain): cursor scramble, click ring, music |
 | Sticky header | always visible; frosted glass + hairline after 40px; red scroll-progress bar |
 | Work | pinned horizontal track; 3D card tilt; case-study overlay per project |
-| Archive | scatter→assemble contact sheet (function-based `fromTo`, resize-proof, pinned) + inertial draggable reel; every photo opens the lightbox via a **FLIP** clone flight |
-| Lightbox | full-res + EXIF strip, keyboard ←/→/Esc; all overlays close with a wall-clock failsafe (rAF-throttle-proof) |
+| Archive | scatter→assemble contact sheet (function-based `fromTo`, resize-proof, pinned), then the exhibition (`js/exhibit.js`): the stage opens out of a framed window, holds while the scroll drives Surf, Orbit or Scatter, and sinks back as it goes |
+| Lightbox | all sixty photos, a **FLIP** clone flight from what was clicked, a glass strip of all of them, keyboard ←/→/Esc; all overlays close with a wall-clock failsafe (rAF-throttle-proof) |
 | Contact | magnetic email button + detail grid (contact / availability / socials / live IST clock) |
 
 Reduced-motion is respected throughout (`prefers-reduced-motion`).

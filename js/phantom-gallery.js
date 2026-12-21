@@ -1,6 +1,7 @@
 /* ============================================================
    PHANTOM GALLERY — vanilla port of the React <PhantomGallery>
-   (Cue Foundations · cue129), for the archive's SCATTER mode.
+   (Cue Foundations · cue129), for the exhibition's SCATTER view
+   (js/exhibit.js), which sits inside the scrolling page.
 
    Infinite draggable image grid on a dark stage. A cursor
    spotlight brightens the local area; everything else sits in
@@ -16,6 +17,9 @@
      · trackpad / wheel pans, pinch (ctrl+wheel or two fingers) zooms
      · zoom API for the HUD, arrow-key panning, Esc to close focus
      · only the cells on screen exist, and the loop rests when idle
+     · pageScroll: true leaves an up-and-down wheel to the page (the
+       exhibition pans the grid with the page scroll itself), so only
+       a sideways swipe pans and a pinch zooms here
 
      var pg = PhantomGallery(hostEl, {
        items: [{ thumb, src, title, tag, desc }],
@@ -85,6 +89,7 @@
     var onZoom = opts.onZoom || noop;
     // onOpen(index, thumbEl): hand the click to an outside viewer instead of the built-in focus card
     var onOpen = typeof opts.onOpen === "function" ? opts.onOpen : null;
+    var pageScroll = !!opts.pageScroll;
     var REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!host || !N) return { setZoom: noop, zoom: function () { return 1; }, pan: noop, close: noop, focused: function () { return false; }, destroy: noop };
 
@@ -405,12 +410,15 @@
 
     /* ---------- trackpad / wheel: two-finger pan, pinch zoom ---------- */
     var onWheel = function (e) {
+      var zooming = e.ctrlKey || e.metaKey;
+      // in the page, an up-and-down wheel is the page's: it scrolls on, and the grid moves with it
+      if (pageScroll && !zooming && Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
       e.preventDefault();
       if (focusOn) return;
-      if (e.ctrlKey || e.metaKey) { setZoom(zoom * (1 - e.deltaY * 0.0035)); return; }
+      if (zooming) { setZoom(zoom * (1 - e.deltaY * 0.0035)); return; }
       if (inertiaActive || inertia.x || inertia.y) commitInertiaToBase();
       var unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? viewport.h : 1;
-      var dx = e.deltaX * unit, dy = e.deltaY * unit;
+      var dx = e.deltaX * unit, dy = pageScroll ? 0 : e.deltaY * unit;
       if (e.shiftKey && !dx) { dx = dy; dy = 0; }
       targetOffset.x -= dx;
       targetOffset.y -= dy;

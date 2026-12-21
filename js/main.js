@@ -5,10 +5,12 @@
    draggable film-reel archive + lightbox.
    ============================================================ */
 import { createGlassCarousel, webglAvailable } from "./glass-carousel.js?v=5";
-import { runBoot } from "./boot.js?v=18";
-import { initFlow } from "./flow.js?v=2";
-import { initAbout } from "./about.js?v=8";
-import { initTheme, getTheme } from "./theme.js?v=8";
+import { runBoot } from "./boot.js?v=19";
+import { initFlow } from "./flow.js?v=3";
+import { initAbout } from "./about.js?v=12";
+import { initTheme, getTheme } from "./theme.js?v=9";
+import { PHOTOS } from "./photos.js?v=1";
+import { initExhibit } from "./exhibit.js?v=1";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -594,25 +596,20 @@ mm.add("(max-width: 900px)", () => {
 })();
 
 /* ------------------------------------------------------------
-   Lightbox — open from a frame, prev/next, esc/backdrop close
+   Lightbox — the photo viewer for all sixty photographs (js/photos.js),
+   opened from the contact sheet and from the exhibition (js/exhibit.js).
+   Prev/next, a strip of all of them, esc/backdrop close.
 ------------------------------------------------------------ */
-(function initLightbox() {
+const lightbox = (function initLightbox() {
   const lb = document.getElementById("lightbox");
-  if (!lb) return;
-  const frames = gsap.utils.toArray(".frame");
-  /* The film reel is gone from the homepage; the contact sheet is the only
-     opener left. Synthesize its photo data from the cells so the viewer
-     keeps working without the reel markup. */
-  const sources = frames.length ? frames :
-    gsap.utils.toArray(".sheet__cell[data-frame]").map((cell) => {
-      const thumb = cell.querySelector("img");
-      return { dataset: {
-        img: (thumb?.getAttribute("src") || "").replace("/thumb/", "/"),
-        title: thumb?.alt || "",
-        place: "Photo Archive",
-        num: "A·" + String(parseInt(cell.dataset.frame, 10) + 1).padStart(2, "0"),
-      } };
-    });
+  if (!lb) return { open() {}, isOpen: () => false };
+  const frames = [];
+  const sources = PHOTOS.map((p) => ({ dataset: {
+    img: p.src,
+    title: p.cap || "Frame " + p.num,
+    place: p.year ? "Photo archive · " + p.year : "Photo archive",
+    num: "A·" + p.num,
+  } }));
   const img = document.getElementById("lightboxImg");
   const wrap = lb.querySelector(".lightbox__imgwrap");
   const backdrop = document.getElementById("lightboxBackdrop");
@@ -620,7 +617,40 @@ mm.add("(max-width: 900px)", () => {
   const titleEl = document.getElementById("lightboxTitle");
   const placeEl = document.getElementById("lightboxPlace");
   const stage = lb.querySelector(".lightbox__stage");
+  const strip = document.getElementById("lightboxStrip");
   let idx = -1, isOpen = false;
+
+  /* the strip: built the first time the viewer opens; the photo on show is marked and brought to the middle */
+  let thumbs = [];
+  function buildStrip() {
+    if (!strip || thumbs.length) return;
+    thumbs = PHOTOS.map((p, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "lightbox__thumb";
+      b.setAttribute("aria-label", `Photograph ${p.num} of ${PHOTOS.length}`);
+      const t = new Image();
+      t.alt = ""; t.loading = "lazy"; t.decoding = "async"; t.draggable = false; t.src = p.thumb;
+      b.append(t);
+      b.addEventListener("click", () => { if (i !== idx) go(i - idx, true); });
+      strip.append(b);
+      return b;
+    });
+    // a wheel over the strip runs along it
+    strip.addEventListener("wheel", (e) => {
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      e.preventDefault();
+      strip.scrollLeft += e.deltaY;
+    }, { passive: false });
+  }
+  function syncStrip(i, instant) {
+    if (!thumbs.length) return;
+    thumbs.forEach((b, k) => (k === i ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current")));
+    const b = thumbs[i];
+    const left = Math.max(0, b.offsetLeft + b.offsetWidth / 2 - strip.clientWidth / 2);
+    gsap.killTweensOf(strip, "scrollLeft");
+    if (instant || REDUCED) strip.scrollLeft = left;
+    else gsap.to(strip, { scrollLeft: left, duration: 0.7, ease: "power3.out" });
+  }
 
   const preload = (i) => { const f = sources[i]; if (f) { const im = new Image(); im.src = f.dataset.img; } };
 
@@ -645,7 +675,7 @@ mm.add("(max-width: 900px)", () => {
      width:auto/height:auto + max-height on the <img> does NOT respect the
      wrap's actual flex-shrunk box — only its own max-height/max-width. */
   function fitLightboxImage(natR) {
-    const metaH = (lb.querySelector(".lightbox__meta") || {}).offsetHeight || 90;
+    const metaH = ((lb.querySelector(".lightbox__meta") || {}).offsetHeight || 90) + ((lb.querySelector(".lightbox__strip") || {}).offsetHeight || 0);
     const lbCS = getComputedStyle(lb);
     const padY = (parseFloat(lbCS.paddingTop) || 0) + (parseFloat(lbCS.paddingBottom) || 0);
     const gapH = parseFloat(getComputedStyle(stage).rowGap) || 20;
@@ -660,6 +690,7 @@ mm.add("(max-width: 900px)", () => {
     idx = i; fill(i); isOpen = true;
     lb.classList.add("is-open");
     lb.setAttribute("aria-hidden", "false");
+    buildStrip(); syncStrip(i, true);
     if (lenis) lenis.stop();
     document.documentElement.style.cursor = "auto";
     gsap.killTweensOf([backdrop, stage, img]);
@@ -737,9 +768,10 @@ mm.add("(max-width: 900px)", () => {
     setTimeout(finish, 650);
   }
 
-  function go(dir) {
+  function go(dir, jump) {
     idx = (idx + dir + sources.length) % sources.length;
-    fill(idx);
+    fill(idx); syncStrip(idx);
+    if (jump) dir = Math.sign(dir);
     const applyFit = () => { const { w, h } = fitLightboxImage(img.naturalWidth / img.naturalHeight); img.style.width = w + "px"; img.style.height = h + "px"; };
     if (img.complete && img.naturalWidth > 0) applyFit();
     else img.addEventListener("load", applyFit, { once: true });
@@ -764,7 +796,8 @@ mm.add("(max-width: 900px)", () => {
 
   // Contact-sheet cells open the same viewer, flying from the clicked cell
   document.querySelectorAll(".sheet__cell[data-frame]").forEach((cell) => {
-    const go = () => open(parseInt(cell.dataset.frame, 10), cell.querySelector("img"));
+    const im = cell.querySelector("img"), at = PHOTOS.findIndex((p) => (im.getAttribute("src") || "").endsWith("/" + p.file + ".jpg"));
+    const go = () => open(at < 0 ? 0 : at, im);
     cell.addEventListener("click", go);
     cell.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); }
@@ -779,8 +812,13 @@ mm.add("(max-width: 900px)", () => {
     if (e.key === "Escape") close();
     else if (e.key === "ArrowRight") go(1);
     else if (e.key === "ArrowLeft") go(-1);
+    else return;
+    e.preventDefault(); // the exhibition's wave also listens for the arrows; this tells it they were the viewer's
   });
+  return { open, isOpen: () => isOpen };
 })();
+
+initExhibit({ lenis, openPhoto: (i, origin) => lightbox.open(i, origin), viewerOpen: () => lightbox.isOpen() });
 
 /* ------------------------------------------------------------
    Project case study (detail view) — opens from a work card
@@ -1068,154 +1106,6 @@ if (!TOUCH) {
       closeMenu();
       setTimeout(() => { if (t) { if (lenis) lenis.scrollTo(t, { duration: 1.4 }); else t.scrollIntoView({ behavior: "smooth" }); } }, 420);
     });
-  });
-})();
-
-/* ------------------------------------------------------------
-   Floating "Enter exhibition" pill. People scroll fast past the
-   pinned contact sheet and the card under it, so once you reach the
-   archive a small pill rises at the bottom and stays — through the
-   contact footer — except while the card itself is on screen (no
-   double button). Its thumbnail quietly flicks through the archive.
------------------------------------------------------------- */
-(function initExhibitionPill() {
-  const pill = document.getElementById("exPill");
-  const card = document.getElementById("exCard");
-  const archive = document.getElementById("archive");
-  if (!pill || !archive) return;
-
-  let reached = false;
-  let cardInView = false;
-  let shown = false;
-  // the thumbnail: a new frame wipes up over the last every couple of seconds while the pill is up
-  const frames = ["p001", "p014", "p027", "p005", "p033", "p041", "p019", "p052"].map((f) => `images/archive/thumb/${f}.jpg`);
-  const thumb = pill.querySelector(".ex-pill__thumb");
-  let at = 0;
-  let flickTimer = 0;
-  const apply = () => {
-    const on = reached && !cardInView;
-    if (on === shown) return;
-    shown = on;
-    pill.classList.toggle("is-shown", on);
-    pill.setAttribute("aria-hidden", on ? "false" : "true");
-    pill.tabIndex = on ? 0 : -1;
-    if (on) flick(); else clearTimeout(flickTimer);
-  };
-
-  // "reached" = the archive heading has scrolled up past the middle of the screen; stays true below it
-  const check = () => {
-    const vh = window.innerHeight;
-    const r = archive.getBoundingClientRect();
-    reached = r.top < vh * 0.5;
-    if (card) {
-      const c = card.getBoundingClientRect();
-      cardInView = c.height > 0 && c.top < vh * 0.88 && c.bottom > vh * 0.12;
-    }
-    apply();
-  };
-  window.addEventListener("scroll", check, { passive: true });
-  window.addEventListener("resize", check);
-  check();
-
-  if (lenis) lenis.on("scroll", check);
-
-  function flick() {
-    clearTimeout(flickTimer);
-    if (REDUCED || !shown) return;
-    flickTimer = setTimeout(() => {
-      if (!shown || document.hidden) { flick(); return; }
-      at = (at + 1) % frames.length;
-      const img = new Image();
-      img.alt = "";
-      img.src = frames[at];
-      const show = () => {
-        thumb.appendChild(img);
-        gsap.fromTo(img, { clipPath: "inset(100% 0% 0% 0%)", scale: 1.25 }, { clipPath: "inset(0% 0% 0% 0%)", scale: 1, duration: 0.7, ease: "expo.out" });
-        while (thumb.children.length > 2) thumb.firstElementChild.remove();
-        flick();
-      };
-      if (img.decode) img.decode().then(show, flick); else img.onload = show;
-    }, 2200);
-  }
-})();
-
-/* ------------------------------------------------------------
-   Exhibition wipe — premium transition into /archive.
-   Panels close over the page, then we navigate; the archive's
-   entrance opens them again on the other side.
------------------------------------------------------------- */
-(function initArchiveWipe() {
-  const links = document.querySelectorAll('a[href="/archive"], a[href="/archive/"]');
-  if (!links.length) return;
-
-  // Warm up the archive page + its first thumbnails while the user is here.
-  const prefetch = document.createElement("link");
-  prefetch.rel = "prefetch";
-  prefetch.href = "/archive/";
-  document.head.appendChild(prefetch);
-
-  /* The hand-off: a photo frame grows out of whatever was clicked (the CTA,
-     the floating pill) and settles dead centre at exactly the size and spot
-     the archive's loader starts from, while the page goes dark behind it.
-     The archive page then picks the same frame up and keeps going. */
-  const FIRST = "/images/archive/thumb/p001.jpg";
-  const warm = new Image();
-  warm.src = FIRST;
-
-  let wipe = null;
-  function buildWipe() {
-    wipe = document.createElement("div");
-    wipe.className = "exwipe";
-    wipe.setAttribute("aria-hidden", "true");
-    wipe.innerHTML =
-      '<div class="exwipe__bg"></div>' +
-      '<div class="exwipe__frame"><img src="' + FIRST + '" alt=""/></div>' +
-      '<div class="exwipe__row mono"><span>EXHIBITION</span><span>A·01</span></div>';
-    document.body.appendChild(wipe);
-  }
-  // same formula as the archive's --ent-h / --ent-w
-  const frameSize = () => {
-    const h = Math.min(window.innerHeight * (window.innerWidth <= 768 ? 0.48 : 0.44), window.innerWidth <= 768 ? 380 : 400);
-    return { w: h * 0.8, h };
-  };
-
-  links.forEach((a) => {
-    a.addEventListener("click", (e) => {
-      e.preventDefault();
-      let gone = false;
-      const go = () => { if (gone) return; gone = true; window.location.href = a.getAttribute("href"); };
-      try { sessionStorage.setItem("dk-wipe", "archive"); } catch (err) {}
-      if (REDUCED) { go(); return; }
-      if (!wipe) buildWipe();
-      wipe.classList.add("is-active");
-      if (lenis) lenis.stop();
-
-      const r = a.getBoundingClientRect();
-      const f = frameSize();
-      const frame = wipe.querySelector(".exwipe__frame");
-      const row = wipe.querySelector(".exwipe__row");
-      gsap.set(frame, { left: r.left + r.width / 2, top: r.top + r.height / 2, width: r.width, height: r.height, borderRadius: Math.min(r.height / 2, 60), xPercent: -50, yPercent: -50 });
-      gsap.set(frame.querySelector("img"), { scale: 1.35, opacity: 0 });
-      gsap.set(row, { width: f.w, top: window.innerHeight / 2 - f.h / 2 - 26, opacity: 0, y: 6 });
-      gsap.timeline()
-        .to(wipe.querySelector(".exwipe__bg"), { opacity: 1, duration: 0.55, ease: "power2.inOut" }, 0)
-        .to(frame, { left: window.innerWidth / 2, top: window.innerHeight / 2, width: f.w, height: f.h, borderRadius: 2, duration: 0.85, ease: "expo.inOut" }, 0)
-        .to(frame.querySelector("img"), { scale: 1, opacity: 1, duration: 0.85, ease: "expo.inOut" }, 0.05)
-        .to(row, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0.6)
-        .call(go, null, 1.0);
-      /* Navigation must survive a throttled rAF — same wall-clock rule
-         as every other overlay on this site. */
-      setTimeout(go, 1500);
-    });
-  });
-
-  // back/forward cache: never come back to a page still covered by the hand-off
-  window.addEventListener("pageshow", (ev) => {
-    if (ev.persisted && wipe) {
-      wipe.classList.remove("is-active");
-      gsap.set(wipe.querySelectorAll(".exwipe__bg, .exwipe__row"), { opacity: 0 });
-      if (lenis) lenis.start();
-    }
   });
 })();
 
