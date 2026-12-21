@@ -1,15 +1,17 @@
 /* ============================================================
-   Liquid glass: a hill of thick red glass that rises over the page,
-   covers it for a moment and runs off at the top. One element does it
-   everywhere: between two sections, driven by the scroll, and at the
-   end of the loading screen (js/boot.js), driven by the clock.
+   Prism glass: a hill of clear, thick glass that rises over the page
+   between two sections, blurs it for a moment and runs off at the top.
+   It has no colour of its own: the page shows through it, blurred, and
+   along its edges the light comes apart into a spectrum, the way it
+   does at the edge of a prism.
 
    The layers share one outline. Three .flow__glass layers blur the live
    page behind it (backdrop-filter, each cut a little further inside the
    outline and blurring more, so the blur comes on gradually instead of
-   along a line), and a WebGL canvas adds the light: the body of the
-   glass, its soft edges, and the glow of the darkroom lamp along the
-   crest. Without WebGL the glass is plain red.
+   along a line), and a WebGL canvas adds the light: the spectral
+   fringes along both edges (and a fainter echo inside them), a thin-film
+   sheen that moves with the folds of the glass, and the highlights.
+   Without WebGL it is the blur alone.
 
    Between sections it answers the scroll: the faster the page moves, the
    more the hill swells and sloshes, the further it leans, the faster the
@@ -23,6 +25,7 @@ const ease = (t) => { t = clamp(t); return t * t * (3 - 2 * t); };
 const FRAG = `
 precision highp float;
 uniform vec2 uRes, uF; uniform vec4 uEdge; uniform float uT, uS, uW, uK, uLight, uA, uGlow, uV, uC;
+vec3 spec(float h){ return clamp(abs(mod(h*6. + vec3(0., 4., 2.), 6.) - 3.) - 1., 0., 1.); } // red, yellow, green, cyan, blue, violet
 float wob(float x, float k){ x *= uK; return sin(x*3.1 + uT*.9 + k)*.5 + sin(x*5.7 - uT*1.25 + k*1.7)*.3 + sin(x*9.3 + uT*1.8 + k*2.3)*.14 + uV*sin(x*15.7 - uT*3.3 + k*3.1)*.2; }
 float bell(float x){ float a = (x - uC) / uW; return exp(-a*a); }
 float front(float x){ return uEdge.x + uEdge.y*bell(x) + uS*wob(x, 0.); }
@@ -33,7 +36,6 @@ void main(){
   float df = (front(uv.x) - uv.y) / sqrt(1. + sf*sf), db = (uv.y - back(uv.x)) / sqrt(1. + sb*sb);
   vec2 nf = normalize(vec2(-sf, 1.)), nb = normalize(vec2(sb, -1.));
   float d = min(df, db);
-  vec3 red = vec3(.898, .145, .145), hot = vec3(1., .90, .88), deep = mix(vec3(.30, .012, .022), vec3(.80, .045, .06), uLight);
 
   // the liquid inside moves slowly and travels with the hill
   vec2 p = vec2(uv.x*asp, uv.y - uEdge.x*.55) * 2.1;
@@ -49,19 +51,33 @@ void main(){
   float s2 = pow(max(dot(n, normalize(vec3(.55, -.62, 1.3))), 0.), 11.);
   float lamp = exp(-pow((df - .07 - uF.x*.6) / (.06 + uF.x*.8), 2.)) * (.22 + .78*bell(uv.x));
 
-  vec3 col = mix(deep, red, clamp(smoothstep(.40, .0, d) + fold*.30, 0., 1.));
-  col = mix(col, hot, clamp(lamp*.45 + s1*.26 + fold*s1*.25, 0., .8));
-  col += red * s2 * .3;
-  float body = mix(.90, mix(.66, .60, uLight), smoothstep(0., .34, d));
+  // the prism: across a band inside each edge the light splits, red at the edge through to violet further in
+  float wf = .05 + uF.x*.9, wb = .04 + uF.y*.9, kf = df / wf, kb = db / wb;
+  float hf = clamp(kf, 0., 1.), hb = clamp(kb, 0., 1.);
+  float bandF = pow(max(sin(3.14159*hf), 0.), 1.5) * step(0., df), bandB = pow(max(sin(3.14159*hb), 0.), 1.5) * step(0., db);
+  // a fainter second fringe further in: the light bouncing once inside the glass
+  float hf2 = clamp(kf - 1.3, 0., 1.), hb2 = clamp(kb - 1.3, 0., 1.);
+  float echoF = pow(max(sin(3.14159*hf2), 0.), 2.) * .38, echoB = pow(max(sin(3.14159*hb2), 0.), 2.) * .3;
+  float drift = sin(uv.x*4.1 + uT*.35)*.05 + g.x*.035;
+  vec3 prism = spec(hf*.8 + drift) * bandF + spec(hf2*.8 + .08 + drift) * echoF
+             + (spec(hb*.8 + drift) * bandB + spec(hb2*.8 + .08 + drift) * echoB) * .8;
+  prism = mix(prism, vec3(dot(prism, vec3(.333))), .22); // a touch softer than a pure spectrum
+  // the thin film: a faint rainbow moving with the folds of the glass
+  vec3 film = spec(p.x*.16 + p.y*.12 + uT*.04) * (fold*.7 + .06);
+  // highlights: two lights on the curved surface, and a line of light along the crest
+  vec3 shine = vec3(s1*.5 + s2*.2 + lamp*.14) + spec(uv.x*.7 + uT*.05) * lamp * .2;
   // soft edges: each one fades out over its own width (uF), reaching a little past the outline
   float soft = smoothstep(-uF.x*.5, uF.x, df) * smoothstep(-uF.y*.5, uF.y, db);
-  float a = clamp(body + lamp*.08 + s1*.1, 0., 1.) * soft;
-
-  // the glow it throws ahead of itself, and a fainter one behind; inside the outline both are 1, so there is no seam
-  float glow = (df < db ? exp(min(df, 0.) / (.07 + uF.x)) * .5 : exp(min(db, 0.) / (.04 + uF.y)) * .26) * uGlow;
+  vec3 light = (prism * mix(.5, .46, uLight) + film * mix(.16, .1, uLight) + shine * (1. - uLight*.6)) * soft;
+  // ahead of the glass, a faint haze of colour
+  float haze = df < 0. ? exp(df / (.05 + uF.x)) * .16 * uGlow : 0.;
+  light += spec(.02 - df*2.5) * haze * (1. - soft);
+  // the body is all but clear: a breath of white on a dark page, of shade on a light one; the blur behind does the rest
+  float body = mix(.05, .035, uLight) * soft;
   float noise = (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 90.; // hides the steps in the gradients
-  a = clamp(max(a, glow * (1. - soft)) + noise * .6, 0., 1.);
-  gl_FragColor = vec4(clamp(mix(red, col, soft) + noise, 0., 1.) * a, a) * uA;
+  float a = clamp(max(max(light.r, light.g), light.b) + body + noise*.5, 0., 1.);
+  vec3 col = clamp(light + vec3(1. - uLight) * body, 0., 1.);
+  gl_FragColor = vec4(min(col, vec3(a)), a) * uA;
 }`;
 
 function shader(canvas) {
@@ -119,7 +135,7 @@ export function getFlow() {
       if (!shown) { el.style.display = "block"; shown = true; }
       const w = innerWidth, h = innerHeight, crest = CREST + lean * 0.13, sb = slosh * (1 + speed * 0.8);
       const soft = 0.035 + 0.075 * speed, [ff, fb] = feather || [soft, soft];
-      const blur = Math.round(14 + 20 * speed);
+      const blur = Math.round(18 + 22 * speed);
       for (const l of layers) {
         const top = front - l.at * ff, foot = back + l.at * fb;
         if (top - foot < 0.002) { l.node.style.clipPath = "inset(50%)"; continue; }
@@ -127,7 +143,7 @@ export function getFlow() {
         l.node.style.clipPath = `polygon(${edge(top, rise, slosh, time, 0, crest, speed).join(",")},${tail.reverse().join(",")})`;
         l.node.style.opacity = alpha;
         const px = Math.max(1, Math.round(blur * l.part));
-        if (px !== l.px) { l.px = px; l.node.style.backdropFilter = l.node.style.webkitBackdropFilter = `blur(${px}px) saturate(1.5)`; }
+        if (px !== l.px) { l.px = px; l.node.style.backdropFilter = l.node.style.webkitBackdropFilter = `blur(${px}px) saturate(1.35) brightness(1.04)`; }
       }
       if (view) {
         const { gl, u } = view, dpr = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(2.4e6 / (w * h)));
@@ -185,7 +201,7 @@ export function initFlow({ sections, reduced = false }) {
     lean += (Math.sign(v) * speed - lean) * Math.min(1, dt * 4);
     time += dt * (1 + 2.4 * speed);                                // the liquid inside turns faster
     slosh += (0.012 + 0.04 * speed - slosh) * Math.min(1, dt * 5);
-    // a jump across several sections (the menu) must not flash red once for each of them
+    // a jump across several sections (the menu) must not flash the glass once for each of them
     alpha += (1 - ease((pace - 2.6) / 2.4) - alpha) * Math.min(1, dt * 14);
     // the edge that trails the movement smears the most
     const soft = 0.035 + 0.075 * speed, drag = soft * (1 + 1.4 * Math.abs(lean));

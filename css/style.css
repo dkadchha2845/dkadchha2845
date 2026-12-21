@@ -142,18 +142,10 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
    forces everything visible — the page is never stuck blank.
    ============================================================ */
 .js .reveal-line { opacity: 0; transform: translateY(28px); }
-/* outline -> solid, scrubbed through --fill (0..100) so it follows the theme */
-.js .contact__line:not(.contact__line--hand) .char {
-  --fill: 0;
-  color: color-mix(in srgb, var(--ink) calc(var(--fill) * 1%), transparent);
-  -webkit-text-stroke: calc(1.5px * (1 - var(--fill) / 100)) var(--ink);
-}
 
 .fx-failsafe .reveal-line { opacity: 1 !important; transform: none !important; }
 .fx-failsafe .hero__title .char,
-.fx-failsafe .section-title .char,
-.fx-failsafe .contact__line .char { transform: none !important; }
-.fx-failsafe .contact__line .char { color: var(--ink) !important; -webkit-text-stroke-width: 0 !important; }
+.fx-failsafe .section-title .char { transform: none !important; }
 .fx-failsafe .boot, .fx-failsafe .flow { display: none !important; }
 .fx-failsafe .frame__media img { filter: none !important; }
 .fx-failsafe :is(.say > *, .log__row, .num, .craft__text) { opacity: 1 !important; transform: none !important; }
@@ -198,12 +190,12 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 }
 .boot__count span { display: inline-block; min-width: 3ch; } /* Urbanist has no even-width figures: keep the pill still while it counts */
 
-/* ---------- Liquid glass (js/flow.js) ----------
-   Between the sections and at the end of the loading screen. The blur is cut to the same outline the canvas draws. */
+/* ---------- Prism glass (js/flow.js) ----------
+   Between the sections: clear glass, the page blurred behind it, a spectrum along its edges. The blur is cut to the same outline the canvas draws. */
 .flow { position: fixed; inset: 0; z-index: 50; display: none; pointer-events: none; }
 .flow__glass { position: absolute; inset: 0; } /* js/flow.js sets each layer's blur and cut */
 .flow__light { position: absolute; inset: 0; width: 100%; height: 100%; }
-.flow.is-plain .flow__glass:nth-last-child(2) { background: rgba(var(--accent-rgb), 0.78); } /* the innermost layer only */
+.flow.is-plain .flow__glass:nth-last-child(2) { background: rgba(var(--ink-rgb), 0.05); } /* the innermost layer only: clear glass, a breath of tint */
 
 /* ---------- Cursor (js/cursor.js) ----------
    With a mouse the dot is the pointer (the system arrow is hidden), above everything, overlays included.
@@ -1256,66 +1248,18 @@ button.log__name:hover svg { transform: translate(3px, -3px); }
   .case__caps { grid-template-columns: 1fr; }
 }
 
-/* ---------- Contact ---------- */
-.contact {
-  padding: clamp(100px, 18vh, 200px) var(--pad) calc(var(--foot) + 96px); /* room under the footer row for what floats there */
-  text-align: center;
-  border-top: 1px solid var(--line);
-  position: relative;
-}
-.contact__title {
-  font-family: var(--font-display); font-weight: 600;
-  font-size: clamp(40px, 9vw, 130px);
-  line-height: 0.95; letter-spacing: -0.015em;
-  margin: clamp(30px, 6vh, 70px) 0;
-  white-space: nowrap;
-}
-.contact__line { display: block; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.05em; }
-.contact__line .char { display: inline-block; }
-.contact__line--hand { overflow: visible; margin: -0.04em 0 0.02em; }
-.contact__line--hand .hand { font-size: 1.15em; }
-.contact__btn {
-  position: relative; display: inline-block;
-  border: 1px solid var(--ink); border-radius: 999px;
-  padding: clamp(18px, 2.5vw, 28px) clamp(36px, 5vw, 64px);
-  font-size: clamp(15px, 1.6vw, 20px); font-weight: 500;
-  letter-spacing: -0.01em;
-  overflow: hidden;
-  will-change: transform;
-}
-.contact__btn-fill {
-  position: absolute; inset: 0;
-  background: var(--accent);
-  border-radius: 999px;
-  transform: translateY(101%);
-  transition: transform 0.5s var(--ease);
-}
-.contact__btn-text { position: relative; z-index: 1; transition: color 0.3s; }
-.contact__btn:hover .contact__btn-fill { transform: translateY(0); }
-.contact__btn:hover .contact__btn-text { color: var(--on-accent); }
-.contact__foot {
-  display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
-  margin-top: clamp(70px, 12vh, 140px);
-  padding-top: 24px;
-  border-top: 1px solid var(--line);
-}
-.contact__socials { display: flex; gap: 24px; }
-.contact__socials a {
-  display: inline-flex; align-items: center; min-height: var(--tap);
-  font-family: var(--font-text); font-size: 14px; letter-spacing: 0.005em; color: var(--ink-dim);
-  transition: color 0.3s;
-}
-.contact__socials a:hover { color: var(--accent-t); }
+/* ---------- Contact: the footer alone, the full width of the window ---------- */
+.contact { position: relative; border-top: 1px solid var(--line); }
 
 /* ---------- Link hover polish (slide-in underline) ---------- */
-.menu__mail, .menu__socials a, .contact__socials a, .contact__link {
+.menu__mail, .menu__socials a {
   background-image: linear-gradient(currentColor, currentColor);
   background-repeat: no-repeat;
   background-size: 0% 1px;
   background-position: left 100%;
   transition: background-size 0.45s var(--ease), color 0.3s var(--ease);
 }
-.menu__mail:hover, .menu__socials a:hover, .contact__socials a:hover, .contact__link:hover { background-size: 100% 1px; }
+.menu__mail:hover, .menu__socials a:hover { background-size: 100% 1px; }
 
 /* ---------- Lightbox FLIP clone (thumbnail → stage flight) ---------- */
 .lightbox__flip {
@@ -1325,24 +1269,89 @@ button.log__name:hover svg { transform: translate(3px, -3px); }
   will-change: left, top, width, height;
 }
 
-/* ---------- Contact detail grid ---------- */
-.contact__grid {
-  max-width: 1180px;
-  margin: clamp(48px, 8vh, 96px) auto 0;
-  display: grid; grid-template-columns: repeat(4, 1fr);
-  border: 1px solid var(--line); overflow: hidden;
-  text-align: left;
+/* ---------- The footer: components/ui/ridgeline-dither-footer.tsx, mounted by src/islands/footer.tsx ----------
+   The component brings its own .rdf- rules; these put it in the site's type. */
+.site-foot { position: relative; }
+/* The site's ASCII trail (.trail, behind the whole page) shows through the footer too: the footer paints no
+   background of its own, and the range is blended with what is behind it (lighten on black, darken on white).
+   Its paper is the page's colour, so the range itself looks the same; only the characters come through,
+   over the mountains as well. Nothing between here and the page may isolate the blend. */
+.foot.rdf-root { background: transparent; isolation: auto; }
+.foot .rdf-scene { z-index: auto; }
+.foot .rdf-scene canvas { mix-blend-mode: lighten; }
+[data-theme="light"] .foot .rdf-scene canvas { mix-blend-mode: darken; }
+.site-foot__plain { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 24px; padding: 56px var(--pad) 80px; color: var(--ink-dim); font-size: 14px; }
+/* edge to edge: no frame lines, the same side margin as the header */
+.foot.rdf-root { --rdf-pad: var(--pad); }
+.foot .rdf-frame::before, .foot .rdf-frame::after { display: none; }
+.foot .rdf-top { gap: clamp(24px, 3vw, 48px); padding-top: clamp(64px, 9vw, 120px); }
+.foot .rdf-brand { gap: 20px; }
+.foot .rdf-name { font-family: var(--font-display); font-weight: 600; font-size: clamp(40px, 4.4vw, 64px); line-height: 0.9; letter-spacing: 0.01em; text-transform: uppercase; color: var(--ink); white-space: nowrap; transition: color 0.4s var(--ease); }
+.foot .rdf-logo:hover .rdf-name { color: var(--accent-t); }
+.foot .rdf-tag { font-size: 15px; line-height: 1.5; max-width: 34ch; color: var(--ink-dim); }
+.foot .rdf-social { gap: 2px; margin-left: -12px; }
+.foot .rdf-social a { width: var(--tap); height: var(--tap); border-radius: 50%; }
+.foot .rdf-social a:hover { color: var(--accent-t); background: rgba(var(--accent-rgb), 0.1); }
+.foot .rdf-social svg { width: 18px; height: 18px; }
+/* the contact block (src/islands/footer.tsx): numbered rows on hairlines, like the site's section labels */
+.foot .rdf-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); align-items: start; }
+/* three sizes only: every answer (--fi-val), every note and pill (--fi-note), every label (--fi-label) */
+.fi { --fi-val: clamp(20px, 1.6vw, 26px); --fi-note: 15px; --fi-label: 14px; margin: 0; border-top: 1px solid var(--line); }
+.fi__row {
+  position: relative; display: grid; grid-template-columns: clamp(120px, 11vw, 170px) minmax(0, 1fr); gap: 24px;
+  align-items: baseline; padding: clamp(18px, 2vw, 24px) 0; border-bottom: 1px solid var(--line);
 }
-/* each cell draws its own right and bottom rule, so nothing shows before it fades in */
-.contact__cell { box-shadow: 1px 0 0 var(--line), 0 1px 0 var(--line); padding: clamp(20px, 3vw, 32px); display: flex; flex-direction: column; gap: 12px; }
-.contact__cell h3::before { content: ""; display: inline-block; width: 18px; height: 1px; background: var(--accent); vertical-align: middle; margin-right: 10px; }
-.contact__link { font-size: clamp(16px, 1.3vw, 18px); font-weight: 500; letter-spacing: -0.015em; width: max-content; min-height: var(--tap); display: inline-flex; align-items: center; }
-.contact__links { display: flex; flex-direction: column; gap: 0; align-items: flex-start; }
-.contact__val { font-size: clamp(16px, 1.3vw, 18px); font-weight: 500; letter-spacing: -0.015em; line-height: 1.3; display: flex; align-items: flex-start; gap: 10px; }
-.contact__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: pulse 2s infinite; flex-shrink: 0; margin-top: calc(0.65em - 4px); /* sits on the first line, not between lines */ }
-.contact__sub { margin-top: auto; padding-top: 16px; }
-@media (max-width: 900px) { .contact__grid { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 560px) { .contact__grid { grid-template-columns: 1fr; } }
+/* a thin red rule runs along the row under the pointer */
+.fi__row::after { content: ""; position: absolute; left: 0; bottom: -1px; width: 100%; height: 1px; background: var(--accent); transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.7s var(--ease); }
+.fi__row:hover::after { transform: scaleX(1); }
+.fi__row dt { display: inline-flex; align-items: baseline; gap: 12px; font-size: var(--fi-label); font-weight: 500; line-height: 1.2; color: var(--ink-dim); }
+.fi__no { color: var(--accent-t); font-weight: 600; font-variant-numeric: tabular-nums; }
+.fi__row dd { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; min-width: 0; }
+.fi__val, .fi__mail, .fi__clock, .fi__status { font-size: var(--fi-val); font-weight: 500; letter-spacing: -0.015em; line-height: 1.2; color: var(--ink); }
+.fi__row small { font-size: var(--fi-note); line-height: 1.2; color: var(--ink-dim); }
+
+/* the email; its letters scramble on hover and the arrow turns to point at it */
+.fi__mail { display: inline-flex; align-items: baseline; gap: 0.3em; max-width: 100%; transition: color 0.35s var(--ease); }
+.fi__big { position: relative; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fi__big::after { content: ""; position: absolute; left: 0; bottom: 0.02em; width: 100%; height: 1.5px; background: currentColor; transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.6s var(--ease); }
+.fi__arrow { flex: none; align-self: center; width: 0.6em; height: 0.6em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.5s var(--ease); }
+.fi__mail:hover, .fi__mail:focus-visible { color: var(--accent-t); }
+.fi__mail:hover .fi__big::after, .fi__mail:focus-visible .fi__big::after { transform: scaleX(1); }
+.fi__mail:hover .fi__arrow { transform: rotate(45deg); }
+
+/* the time in Bangalore: each figure in its own box so it does not jitter, the seconds in red */
+.fi__clock { display: inline-flex; align-items: baseline; }
+.fi__clock .d { display: inline-block; width: 0.58em; text-align: center; }
+.fi__s { color: var(--accent-t); display: inline-flex; }
+.fi__tz { margin-left: 0.45em; font-size: var(--fi-note); letter-spacing: 0; color: var(--ink-dim); }
+
+/* open for: the status, then the work as pills that light red */
+/* the dot hangs in the gutter, so the words line up with every other answer */
+.fi__status { position: relative; }
+.fi__status i { position: absolute; left: -16px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: var(--accent); animation: pulse 2s infinite; }
+.fi__chips { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; flex-basis: 100%; }
+.fi__chips li {
+  padding: 9px 16px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: var(--fi-note); font-weight: 500; line-height: 1; color: var(--ink);
+  transition: background-color 0.35s var(--ease), border-color 0.35s var(--ease), color 0.35s var(--ease), transform 0.45s var(--ease);
+}
+.fi__chips li:hover { background: var(--accent); border-color: var(--accent); color: #fff; transform: translateY(-3px) rotate(calc((var(--k) - 2.5) * 0.8deg)); }
+@media (max-width: 960px) { .foot .rdf-top { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) {
+  .fi { --fi-val: clamp(18px, 5.4vw, 22px); }
+  .fi__row { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .fi__status { padding-left: 16px; }
+  .fi__status i { left: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .fi__status i { animation: none; } .fi__row::after, .fi__big::after, .fi__arrow, .fi__chips li { transition: none; } }
+.foot .rdf-bar { font-size: 13px; color: var(--ink-dim); }
+.foot__top { display: inline-flex; align-items: center; gap: 8px; min-height: var(--tap); color: inherit; transition: color 0.3s var(--ease); }
+.foot__top svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.45s var(--ease); }
+.foot__top:hover { color: var(--accent-t); }
+.foot__top:hover svg { transform: translateY(-3px); }
+@media (max-width: 760px) {
+  .foot .rdf-name { font-size: clamp(36px, 11vw, 52px); }
+  .foot .rdf-bar { padding-bottom: 8px; }
+}
 
 /* ---------- Responsive ---------- */
 @media (max-width: 900px) {
@@ -1361,7 +1370,6 @@ button.log__name:hover svg { transform: translate(3px, -3px); }
   .reel__hint { order: 2; }
   .reel__count { order: 3; margin-left: auto; }
   .reel__progress { order: 1; flex-basis: 100%; }
-  .contact__foot { flex-direction: column; }
 }
 
 /* ---------- Reduced motion ---------- */

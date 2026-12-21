@@ -85,7 +85,7 @@ export function initExhibit({ lenis = null, openPhoto = () => {}, viewerOpen = (
   /* ================= SURF ================= */
   const surfItems = PHOTOS.map((p) => ({ src: p.thumb, alt: `Photograph ${p.num}${p.cap ? ", " + p.cap : ""}`, aspect: p.ratio }));
   let surfModule = null;
-  const loadSurf = () => surfModule ? Promise.resolve(surfModule) : import("./islands/surf.js?v=2").then((m) => (surfModule = m));
+  const loadSurf = () => surfModule ? Promise.resolve(surfModule) : import("./islands/surf.js?v=3").then((m) => (surfModule = m));
   // fetch the wave's code while the page is idle, so arriving at the stage only has to draw it
   addEventListener("load", () => (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => loadSurf().catch(() => {}), { timeout: 4000 }), { once: true });
   const SURF = {

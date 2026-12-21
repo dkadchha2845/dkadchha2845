@@ -7,12 +7,12 @@
 import { createGlassCarousel, webglAvailable } from "./glass-carousel.js?v=5";
 import { runBoot } from "./boot.js?v=23";
 import { initWobble } from "./wobble.js?v=6";
-import { initFlow } from "./flow.js?v=3";
+import { initFlow } from "./flow.js?v=4";
 import { initAbout } from "./about.js?v=18";
 import { initTheme, getTheme } from "./theme.js?v=9";
 import { initCursor, initBurst } from "./cursor.js?v=1";
 import { PHOTOS } from "./photos.js?v=2";
-import { initExhibit } from "./exhibit.js?v=8";
+import { initExhibit } from "./exhibit.js?v=9";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -97,11 +97,6 @@ function fitHeadlines() {
     const inner = t.querySelector(".title-run") || t.querySelector(".split") || t;
     fitFontSize(t, [inner], () => t.clientWidth, 40, 180);
   });
-  const contact = document.querySelector(".contact__title");
-  if (contact) {
-    const inners = [...contact.querySelectorAll(".contact__line > .split, .contact__line > .title-run, .contact__line--hand .hand")];
-    if (inners.length) fitFontSize(contact, inners, () => contact.clientWidth, 32, 130);
-  }
 }
 
 /* ------------------------------------------------------------
@@ -157,7 +152,7 @@ let introDone = false;
 function initType() {
   // Character splitting is width-independent, so it's safe to run immediately.
   document.querySelectorAll(".hero__title .split").forEach((el) => heroChars.push(...splitChars(el)));
-  document.querySelectorAll(".section-title .split, .contact__line .split").forEach((el) => splitChars(el));
+  document.querySelectorAll(".section-title .split").forEach((el) => splitChars(el));
   // the title waits until the loading screen lets the page through
   if (!REDUCED) gsap.set(".hero__title .char", { opacity: 0 });
 }
@@ -286,10 +281,6 @@ initType();
 function buildScrollReveals() {
   if (REDUCED) {
     gsap.set(".reveal-line", { opacity: 1, y: 0 });
-    document.querySelectorAll(".contact__line--hand .hand").forEach((el) => (el.style.transform = "none"));
-    document.querySelectorAll(".contact__line .char").forEach((el) => {
-      el.style.setProperty("--fill", "100");
-    });
     return;
   }
 
@@ -310,22 +301,6 @@ function buildScrollReveals() {
   gsap.utils.toArray(".log, .nums").forEach((list) => {
     gsap.from(list.children, { y: 34, opacity: 0, duration: 0.9, ease: EASE, stagger: 0.08, clearProps: "transform,opacity", scrollTrigger: { trigger: list, start: "top 86%" } });
   });
-
-  const contactTl = gsap.timeline({ scrollTrigger: { trigger: ".contact__title", start: "top 80%" }, defaults: { ease: EASE } });
-  contactTl
-    .from(".contact__line .char", { yPercent: 120, duration: 1.2, stagger: 0.04 });
-
-  // Ghost-outline → solid fill, scrubbed continuously with scroll (not a
-  // one-shot reveal): letters wipe solid left-to-right as the footer scrolls
-  // through view, "create" settles in alongside it on the same scrub clock.
-  gsap.timeline({
-    scrollTrigger: { trigger: ".contact", start: "top 75%", end: "top 15%", scrub: 0.6 },
-    defaults: { ease: "none" },
-  })
-    .to(".contact__line:not(.contact__line--hand) .char", {
-      "--fill": 100, stagger: 0.02,
-    }, 0)
-    .from(".contact__line--hand .hand", { scale: 0.8, rotate: -6, duration: 1 }, 0);
 }
 
 /* ------------------------------------------------------------
@@ -979,15 +954,6 @@ const PROJECT_ORDER = ["blends-website", "traffic-ai", "meteor-madness", "blends
 initBurst({ reduced: REDUCED });
 if (!TOUCH) {
   initCursor();
-
-  const btn = document.getElementById("magnetBtn");
-  if (btn) {
-    btn.addEventListener("mousemove", (e) => {
-      const r = btn.getBoundingClientRect();
-      gsap.to(btn, { x: (e.clientX - (r.left + r.width / 2)) * 0.25, y: (e.clientY - (r.top + r.height / 2)) * 0.35, duration: 0.4, ease: "power2.out" });
-    });
-    btn.addEventListener("mouseleave", () => gsap.to(btn, { x: 0, y: 0, duration: 0.7, ease: "elastic.out(1, 0.4)" }));
-  }
 
   /* Work-card image tilt — subtle 3D response to the cursor */
   if (!REDUCED) {
