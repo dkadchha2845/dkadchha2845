@@ -129,11 +129,10 @@ export function initAbout({ reduced = false } = {}) {
     if (getComputedStyle(stage).position !== "sticky") { g = null; return; }
     const W = stage.clientWidth, H = stage.clientHeight, phone = W < 720, css = getComputedStyle(crafts[0].text), pad = parseFloat(css.left) || 20;
     const key = document.getElementById("playerPill")?.offsetHeight || 64;
-    // the moving words sit at the foot of the screen, just above the music button
-    const pill = document.getElementById("playerPill"), marq = stage.querySelector(".marquee");
-    const mb = pill && pill.offsetWidth ? Math.max(18, innerHeight - pill.getBoundingClientRect().top + 10) : 18;
+    // the moving words sit right on the foot of the screen (the music button floats over their faded right end)
+    const marq = stage.querySelector(".marquee"), mb = 0;
     if (marq) stage.style.setProperty("--marq-bottom", mb + "px");
-    const from = (phone ? 62 : 91) + 12, to = H - 28 - (phone ? key + 10 : 0) - (marq ? marq.offsetHeight + mb - 28 - (phone ? key + 10 : 0) + 8 : 0); // free: under the header, above the moving words
+    const from = (phone ? 62 : 91) + 12, to = H - 28 - (phone ? key + 10 : 0) - (marq ? Math.max(0, marq.offsetHeight + 8 - 28 - (phone ? key + 10 : 0)) : 0); // free: under the header, above the moving words
     // the photo is a detail: about a third of the window, on the right
     const h = phone ? Math.min(H * 0.27, W * 0.58) : Math.min(H * 0.36, W * 0.24), w = h * 0.75, x = phone ? W / 2 - pad - w * 0.6 : W * 0.24;
     stage.style.setProperty("--print-w", w + "px"); stage.style.setProperty("--print-h", h + "px");

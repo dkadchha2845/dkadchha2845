@@ -96,7 +96,7 @@ caches — hard-refresh (⌘⇧R) after edits.
   gradient. The cursor scrambles the characters (they light up red), a click sends a ring out, and
   the music makes it rain faster. What the site changed in the component is marked `dk:`. Run
   `npm run islands` after editing.
-- **Marquee:** along the foot of the pinned "What I do" screen, just above the music button (`js/about.js` sets `--marq-bottom` and keeps the words and photos above it); without the pinned screen it sits under the three words. The words in Urbanist and the handwriting, small and greyed out (the same colours with less light; on
+- **Marquee:** along the foot of the pinned "What I do" screen, right on its bottom edge (`js/about.js` sets `--marq-bottom: 0` and keeps the words and photos above it); without the pinned screen it sits under the three words. The words in Urbanist and the handwriting, small and greyed out (the same colours with less light; on
   white the red is greyed toward mid-grey, not pink), fading out at both edges. The word under the
   pointer comes up to full colour. `js/main.js` moves them with the scroll speed and stops them while
   the pointer is on them.
