@@ -208,7 +208,7 @@ export function IconFolder(props: IconFolderProps) {
       className={`relative isolate h-[286px] w-full max-w-[420px] cursor-pointer select-none outline-none [-webkit-tap-highlight-color:transparent] focus-visible:rounded-3xl focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 ${className}`}
       style={{
         color: t.ink,
-        fontFamily: "'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+        fontFamily: "var(--font-body, 'Urbanist', ui-sans-serif, system-ui, sans-serif)", // dk: the site's own face (the original asked for Geist)
         letterSpacing: "-0.05em",
         outlineColor: t.focus,
         zIndex: lift ? 2 : undefined,

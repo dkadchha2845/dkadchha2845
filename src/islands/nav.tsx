@@ -28,14 +28,13 @@ function Nav({ items }: { items: NavItem[] }) {
 
 const nav = document.querySelector<HTMLElement>(".header__nav")
 if (nav) {
-  const items = [...nav.querySelectorAll<HTMLAnchorElement>("a")].map((a, i) => {
+  const items = [...nav.querySelectorAll<HTMLAnchorElement>("a")].map((a) => {
     const name = a.querySelector(".nav-link__label")?.textContent || a.textContent || ""
     return {
       name,
       href: a.getAttribute("href") || "#",
       label: (
         <>
-          <span className="nav-link__num">{String(i + 1).padStart(2, "0")}</span>
           <span className="nav-link__label">{name}</span>
         </>
       ),

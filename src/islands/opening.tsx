@@ -28,7 +28,7 @@ const music = (): Beat | null => (window as unknown as { dkAudio?: Beat }).dkAud
 // trail and head: the greys of the page in each theme, and its red (css/style.css)
 const LIGHT: { rain: [string, string]; ink: number } = { rain: ["#9b9b9b", "#e52525"], ink: 0.8 }
 const DARK: { rain: [string, string]; ink: number } = { rain: ["#5c5c5c", "#e52525"], ink: 0.9 }
-const MONO = '"Space Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
+const MONO = '"Urbanist", ui-sans-serif, system-ui, sans-serif' // the site's own face (it used to be Space Mono); every character sits in its own cell, so it need not be monospaced
 
 // the loading screen is gone, or nearly: the characters may come in
 const opened = () =>

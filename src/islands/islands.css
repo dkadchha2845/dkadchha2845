@@ -5,3 +5,4 @@
 @import "../../components/ui/gradient-ascii.css"; /* the React Bits component brings its own small stylesheet */
 @source inline("inline-block");
 @source "../../components/ui/icon-folder.tsx";
+@source "../../components/ui/ascii-field.tsx";
