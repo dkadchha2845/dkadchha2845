@@ -46,9 +46,13 @@ caches — hard-refresh (⌘⇧R) after edits.
 - **Loading screen:** `js/boot.js`. The DK mark (there from the first paint) and the name, small, then
   the liquid glass runs up the window once and leaves the page behind. About 1.6 s, less on a reload in
   the same session; none with reduced motion. Every exit is also on a wall clock.
-- **Liquid glass:** `js/flow.js`. The red hill of the darkroom as thick glass: a backdrop blur and a
-  WebGL canvas share one outline. It crosses the window together with the line between two sections
-  (no extra scroll length), and it fades out on fast jumps so the menu never makes the page flash.
+- **Liquid glass:** `js/flow.js`. The red hill of the darkroom as thick glass: three backdrop-blur layers
+  (each cut further inside the outline and blurring more, so the blur comes on without a line) and a
+  WebGL canvas share one outline, with soft edges. It crosses the window together with the line between
+  two sections (no extra scroll length), and it fades out on fast jumps so the menu never makes the page
+  flash. The scroll speed drives it: faster means a bigger swell, more slosh, a lean, a faster swirl
+  inside, more blur and a longer smear on the trailing edge. Section positions are measured on refresh
+  and resize, never while scrolling.
 - **About:** `#about` in `index.html`, moved by `js/about.js`. Its text follows the resume, so change both
   together. The small photos land one after another while the big words change. They are in `images/about/`
   (3:4 crop); each word can have any number of them, and the scroll length follows. They show in black and white,

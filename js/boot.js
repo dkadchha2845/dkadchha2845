@@ -8,7 +8,7 @@
    Every exit is also on a wall clock, so a throttled tab can never
    leave the page covered.
    ============================================================ */
-import { getFlow, pose } from "./flow.js?v=2";
+import { getFlow, pose } from "./flow.js?v=3";
 
 /* onOpen: the page is about to show. onNear: most of it is there. onDone: the loading screen is gone. */
 export function runBoot({ reduced = false, onOpen = () => {}, onNear = () => {}, onDone = () => {} } = {}) {
