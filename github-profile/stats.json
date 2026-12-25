@@ -1,6 +1,6 @@
 {
  "user": "dkadchha2845",
- "synced": "2026-12-24",
+ "synced": "2026-12-25",
  "created": "2021-12-24",
  "contributions_year": 475,
  "commits_year": 349,
@@ -8,9 +8,9 @@
  "stars": 12,
  "contributions_all": 496,
  "streak": {
-  "current": 9,
-  "current_start": "2026-12-15",
-  "current_end": "2026-12-23",
+  "current": 0,
+  "current_start": null,
+  "current_end": null,
   "longest": 9,
   "longest_start": "2026-12-15",
   "longest_end": "2026-12-23"
@@ -1963,6 +1963,11 @@
    ],
    [
     "2026-12-24",
+    0,
+    "NONE"
+   ],
+   [
+    "2026-12-25",
     0,
     "NONE"
    ]
